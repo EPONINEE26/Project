@@ -1,0 +1,34 @@
+{% load brand_format %}
+{% comment %}2026-11-05 연령대 기반 추천 업종: market/age_recommend.py가 상주·직장인구 연령 분포 × 업종별 연령 친화도로 계산{% endcomment %}
+<section class="panel age-recommend" aria-labelledby="age-recommend-title">
+    <div class="industry-head"><b id="age-recommend-title">👥 연령대 기반 추천 업종</b><small>상주인구·직장인구의 연령 분포와 업종별 주 고객 연령을 맞춰 본 순위</small></div>
+    {% if rec.available %}
+        <div class="age-groups">
+            {% for g in rec.groups %}
+                <article class="age-group">
+                    <h4>{{ g.label }} <small>{{ g.stat.total|number }}{{ g.stat.unit|default:'명' }} · 상권 인구 중 {{ g.weight_pct }}%</small></h4>
+                    <ul class="age-bars">
+                        {% for b in g.bars %}<li><span>{{ b.label }}</span><i style="--w:{{ b.width }}%"></i><b>{{ b.width }}%</b></li>{% endfor %}
+                    </ul>
+                </article>
+            {% endfor %}
+        </div>
+        <ol class="age-rec-list">
+            {% for row in rec.rows %}
+                <li>
+                    <span class="age-rec-rank">{{ forloop.counter }}</span>
+                    <div><b>{{ row.category }}</b><small>주 고객층 {{ row.driver }}{% if row.brands %} · 등록 브랜드 {{ row.brands|number }}개{% endif %}</small></div>
+                    <em title="0~100, 연령 분포와 업종 연령 친화도가 겹치는 정도">{{ row.score }}점</em>
+                    {% if row.brands %}<a href="?category={{ row.category|urlencode }}">브랜드 보기</a>{% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+        <p class="industry-note">
+            {{ rec.period }} · {{ rec.sources|join:', ' }} · 인구 수 비율로 상주·직장인구를 가중 ·
+            {% if rec.uses_sales %}일부 업종은 이 상권 실제 연령별 매출({{ rec.sales_period }}) 기준 · {% endif %}
+            업종별 연령 친화도는 <b>프차 탄탄 참고 규칙(통계 아님)</b>이며 매출·수익을 예측한 결과가 아닙니다. 위의 경쟁 밀도와 함께 보세요.
+        </p>
+    {% else %}
+        <p class="industry-empty">{{ rec.note }}</p>
+    {% endif %}
+</section>
