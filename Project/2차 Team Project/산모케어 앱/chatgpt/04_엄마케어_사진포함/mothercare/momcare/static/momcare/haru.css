@@ -1,0 +1,234 @@
+@font-face { font-family: "Haru Pen"; src: url("haru-pen.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+.haru-home {
+  --ink: #362a22;
+  --muted: #635347;
+  --accent: #5a3b2c;
+  --paper: #faf6ed;
+  --line: #d9c9b4;
+  --hand: "Haru Pen", "나눔손글씨 펜", "Nanum Pen Script", "궁서", serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+.haru-home main, .haru-bar, .haru-footer { max-width: 1200px; margin: 0 auto; padding-inline: 28px; }
+.haru-home main { padding-block: 28px 48px; }
+.haru-header { background: #fffaf1; border-color: #e6d9c7; }
+.haru-bar { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.haru-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font: 800 1.65rem/1.1 var(--hand); text-decoration: none; white-space: nowrap; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; background: #f4c4b3; border-radius: 11px; font: 800 1.42rem/1 sans-serif; }
+.haru-nav { gap: 7px; }
+.haru-nav a, .haru-account { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; border-radius: 12px; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.haru-nav a[aria-current="page"], .haru-nav a:hover { background: #f0e4d3; }
+.haru-account { border: 1px solid var(--line); color: var(--accent); background: #fffaf1; }
+.haru-bar form { margin: 0; }
+.haru-skip { position: absolute; z-index: 5; top: 8px; left: 8px; padding: 10px; background: #fff; transform: translateY(-180%); }
+.haru-skip:focus { transform: none; }
+.haru-hero { min-height: 445px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; border: 1px solid #e1d2bb; border-radius: 27px; background: #eddfc7; padding: 32px 35px 32px 47px; gap: 18px; }
+.haru-date { color: var(--muted); font-weight: 700; }
+.haru-intro h1 { font: 700 clamp(3rem, 6.4vw, 5.4rem)/.97 var(--hand); letter-spacing: -.035em; margin: 0 0 18px; }
+.haru-intro em { color: #744b39; font-style: normal; }
+.hero-copy { color: var(--muted); font-size: 1rem; margin-bottom: 23px; }
+.haru-primary, .haru-outline { display: inline-flex; align-items: center; gap: 12px; min-height: 45px; padding: 8px 15px; border: 1px solid var(--accent); border-radius: 10px; font-size: .95rem; font-weight: 750; text-decoration: none; }
+.haru-primary { background: var(--accent); color: #fff9ee; }
+.haru-outline { background: #fffaf1; color: var(--accent); }
+.haru-primary:hover { background: #472d20; }
+.haru-outline:hover { background: #f2e6d7; }
+.scrapbook { position: relative; min-height: 365px; }
+.scrap-photo { position: absolute; margin: 0; padding: 9px 9px 5px; background: #fffefa; box-shadow: 0 5px 14px #674a3527; width: 48%; }
+.scrap-photo:before { content: ""; position: absolute; left: 27%; top: -7px; width: 46%; height: 19px; background: #efa98fdb; }
+.photo-window { position: relative; overflow: hidden; aspect-ratio: 1 / 1; background: #d4e2d5; }
+.photo-window img { position: absolute; inset: 0 auto auto 0; width: 200%; max-width: none; height: 100%; object-fit: cover; }
+.scrap-photo figcaption { padding: 5px 3px 1px; color: var(--ink); font: 600 clamp(1.05rem, 2.4vw, 1.9rem)/1 var(--hand); }
+.scrap-first { left: 4%; top: 7%; transform: rotate(-8deg); }
+.scrap-second { right: 3%; top: 18%; transform: rotate(8deg); }
+.scrap-second:before { background: #95bfa5de; }
+.scrap-second .photo-window { background: #e0daee; }
+.scrap-second img { left: -100%; }
+.scrap-note { position: absolute; top: 73%; right: 7%; display: grid; gap: 2px; min-width: 142px; background: #fff0ae; color: #443322; padding: 10px 15px; border-radius: 2px; box-shadow: 0 4px 8px #674a3520; transform: rotate(-5deg); text-decoration: none; }
+.scrap-note > span { font: 600 1.43rem/1 var(--hand); }
+.scrap-note strong { font-size: .86rem; }
+.sample-label { position: absolute; bottom: -1%; left: 4%; color: var(--muted); font-size: .77rem; }
+.haru-dashboard { display: grid; grid-template-columns: 1.12fr 1fr; gap: 16px; margin-top: 18px; }
+.haru-panel { background: #fffaf1; border: 1px solid var(--line); border-radius: 18px; padding: 20px 24px; }
+.haru-panel h2, .haru-menu h2 { font-size: 1.28rem; letter-spacing: -.035em; }
+.sticker-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+.sticker-grid a { text-align: center; text-decoration: none; color: var(--ink); min-height: 70px; border-radius: 12px; padding: 5px 1px 0; }
+.sticker-grid a:hover { background: #f1e8da; }
+.sticker { display: grid; place-items: center; width: clamp(42px, 7vw, 59px); aspect-ratio: 1; margin: 0 auto 5px; border: 2px solid #fffefa; border-radius: 50%; box-shadow: 0 2px 4px #63493239; font: 650 1.6rem/.95 var(--hand); }
+.coral { background: #f4ae99; }
+.lilac { background: #c9c0eb; }
+.mint { background: #abd1ba; }
+.lemon { background: #f7dc83; }
+.sticker-grid strong { font-size: .85rem; }
+.care-callout { background: #f0ebf5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.care-callout p { color: var(--muted); margin-bottom: 0; }
+.haru-menu { margin-top: 25px; }
+.haru-menu-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.haru-menu-grid a { display: grid; gap: 2px; background: #fffaf1; border: 1px solid var(--line); border-radius: 12px; padding: 14px; color: var(--ink); text-decoration: none; }
+.haru-menu-grid a:hover { background: #f2e6d7; }
+.haru-menu-grid span { color: var(--muted); font-size: .86rem; }
+.haru-summary { margin-top: 18px; }
+.haru-footer { border-color: var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.haru-home :focus-visible { outline: 3px solid #634230; outline-offset: 4px; }
+.haru-home [id] { scroll-margin-top: 18px; }
+@media (min-width: 1000px) {
+  .scrapbook { min-height: 418px; }
+  .scrap-note { top: auto; right: auto; left: 8%; bottom: 3%; }
+  .sample-label { left: auto; right: 3%; bottom: 0; }
+}
+@media (max-width: 820px) {
+  .haru-hero { padding: 26px; }
+  .scrapbook { min-height: 290px; }
+  .haru-dashboard { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .haru-home main, .haru-bar, .haru-footer { padding-inline: 14px; }
+  .haru-home main { padding-block: 13px 30px; }
+  .haru-bar { min-height: 0; flex-wrap: wrap; gap: 3px 10px; padding-block: 9px 3px; }
+  .haru-nav { order: 3; width: 100%; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 2px; }
+  .haru-nav a { padding-inline: 1px; font-size: .82rem; }
+  .haru-hero { grid-template-columns: 1fr; min-height: 0; padding: 20px; gap: 7px; }
+  .haru-intro h1 { font-size: clamp(2.9rem, 13vw, 4.35rem); margin-bottom: 12px; }
+  .scrapbook { min-height: min(77vw, 330px); }
+  .scrap-note { min-width: 0; right: 2%; padding: 7px 10px; }
+  .sample-label { bottom: 0; }
+  .haru-dashboard { margin-top: 12px; }
+  .haru-panel { padding: 16px; }
+  .haru-menu-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+
+
+.haru-dashboard { grid-template-columns: minmax(0, 1fr); }
+.care-breadcrumb { display: flex; gap: 9px; margin-bottom: 14px; font-size: .9rem; color: var(--muted); }
+.care-hero { background: #eee3d2; border: 1px solid #e0cdb3; border-radius: 23px; padding: clamp(24px, 5vw, 52px); margin-bottom: 20px; }
+.care-hero h1 { font: 700 clamp(3.1rem, 7vw, 5.35rem)/1 var(--hand); margin-bottom: 8px; }
+.care-hero p { color: var(--muted); margin-bottom: 0; }
+.care-feature-grid { display:grid; gap:14px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.care-feature { display:flex; flex-direction:column; min-height:142px; padding: 22px; border-radius: 16px; border: 1px solid var(--line); color: var(--ink); text-decoration:none; background:#fffaf1; }
+.care-feature:hover { border-color:var(--accent); }
+.care-feature h2 { font-size: 1.27rem; margin-bottom: 4px; }
+.care-feature p { color: var(--muted); margin: 0 0 10px; }
+.care-feature span { margin-top:auto; font-weight:750; color:var(--accent); }
+.care-feature.peach { background: #f6e4da; }
+.care-feature.lavender { background: #f0eaf6; }
+.care-feature.sage { background: #edf1e7; }
+.care-feature.sun { background: #f8edcd; }
+.care-feature.quiet { grid-column: 1 / -1; min-height: 0; }
+.care-page .panel { border-radius: 16px; background: #fffaf1; }
+.care-page .panel input[type="number"], .care-page .panel select { min-height: 44px; }
+.care-page .panel button { min-height: 44px; }
+.care-page .category { background: #ede5d8; }
+.care-navback { margin-bottom: 13px; }
+@media (max-width: 600px) { .care-feature-grid { grid-template-columns: minmax(0, 1fr); } .care-feature { min-height: 0; padding: 16px; } }
+
+.help-faq details, .inquiry-item { border-top: 1px solid var(--line); }
+.help-faq summary, .inquiry-item summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 700; }
+@media (max-width: 600px) { .haru-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 하루안아 메인과 엄마케어 화면 */
+.haru-redesign { --ink:#302923; --muted:#60534a; --accent:#4c392e; --paper:#faf7f1; --line:#e2d8ca; }
+.haru-redesign .haru-header { background:#fffdf7; }
+.haru-redesign .haru-bar { min-height:68px; }
+.haru-redesign .haru-nav a { font-size:.91rem; }
+.haru-redesign .haru-nav a[aria-current="page"] { background:#eee4d6; }
+.haru-redesign .haru-hero { background:#eee2cf; min-height:0; border-radius:25px; }
+.haru-redesign .haru-intro h1 { font-size:clamp(3.4rem,7vw,6rem); }
+.haru-redesign .haru-intro em { color:#834f40; }
+.haru-redesign .hero-copy { margin-bottom:18px; }
+.haru-redesign .haru-primary { border-radius:24px; padding-inline:18px; }
+.haru-redesign #quick-record { display:grid; grid-template-columns: 215px 1fr; align-items:center; gap:12px; }
+.haru-redesign #quick-record h2 { margin:0; }
+.haru-redesign .sticker-grid a { display:flex; align-items:center; justify-content:center; gap:8px; min-height:60px; padding:4px; }
+.haru-redesign .sticker { margin:0; width:46px; font-size:1.45rem; }
+.haru-redesign .haru-menu-grid a { position:relative; padding:17px 34px 17px 17px; background:#fffdf8; }
+.haru-redesign .haru-menu-grid a::after { content:"→"; position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--accent); }
+.haru-redesign .haru-menu-grid a:hover { background:#f5ede1; }
+
+.mom-welcome { display:grid; grid-template-columns:1fr 1.05fr; min-height:290px; background:#eee5f0; border:1px solid #e0d4e3; border-radius:24px; overflow:hidden; }
+.mom-intro { padding:clamp(24px,4.5vw,56px); align-self:center; }
+.mom-intro h1 { color:#3c2b3d; font:700 clamp(3.2rem,6.6vw,5.7rem)/.95 var(--hand); margin:0 0 12px; }
+.mom-intro p { margin:0 0 17px; color:#53475a; font-weight:650; }
+.mom-intro .haru-primary { background:#513d55; border-color:#513d55; }
+.mom-intro .haru-primary:hover { background:#403043; }
+.mom-image { position:relative; min-height:100%; background:#d8c5d1; }
+.mom-image img { display:block; position:absolute; width:100%; height:100%; object-fit:cover; object-position:center 47%; }
+.mom-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:16px; }
+.mom-action { min-height:104px; display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:17px 20px; color:var(--ink); border:1px solid var(--line); border-radius:17px; text-decoration:none; }
+.mom-action-mood { background:#f2e7e0; }
+.mom-action-ai { background:#e8eee5; }
+.mom-action:hover, .mom-link-list a:hover { border-color:#826953; }
+.mom-icon { display:grid; place-items:center; width:46px; height:46px; border-radius:50%; background:#fffaf2; font:700 1.5rem/1 sans-serif; }
+.mom-action h2 { font-size:1.18rem; margin:0 0 3px; }
+.mom-action p { font-size:.87rem; margin:0; color:var(--muted); }
+.mom-arrow { font-weight:750; }
+.mom-directory { margin-top:24px; }
+.mom-directory h2 { font-size:1.22rem; }
+.mom-link-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.mom-link-list a { display:grid; grid-template-columns:1fr auto; gap:2px 7px; align-items:center; background:#fffdf8; border:1px solid var(--line); border-radius:13px; padding:13px 15px; color:var(--ink); text-decoration:none; min-height:68px; }
+.mom-link-list span { grid-row:2; color:var(--muted); font-size:.84rem; }
+.mom-link-list b { grid-column:2; grid-row:1/3; }
+@media(max-width:720px) {
+  .haru-redesign #quick-record { grid-template-columns:1fr; }
+  .haru-redesign .sticker-grid a { display:grid; justify-items:center; gap:4px; }
+  .mom-welcome { grid-template-columns:1fr; }
+  .mom-image { min-height:clamp(150px,48vw,270px); }
+  .mom-actions, .mom-link-list { grid-template-columns:1fr; }
+}
+@media(max-width:600px) {
+  .haru-redesign .haru-intro h1 { font-size:clamp(3.15rem,13vw,4.35rem); }
+  .haru-redesign .haru-nav a { font-size:.82rem; }
+  .mom-action { min-height:78px; padding:12px 14px; }
+}
+
+.mom-image { margin:0; }
+.mom-image figcaption { position:absolute; bottom:8px; right:8px; padding:3px 8px; border-radius:5px; color:#3c3029; background:#fff9ef; font-size:.75rem; }
+
+.baby-today { margin-top:16px; }
+.baby-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+.baby-metrics span { display:grid; gap:2px; padding:8px; background:#f3ede3; border-radius:10px; }
+
+/* 사진을 대신하는 종이 조각 배경 */
+.paper-art { position:relative; min-height:235px; overflow:hidden; isolation:isolate; }
+.paper-art span,.paper-art i,.paper-art b { position:absolute; display:block; border-radius:28px; }
+.paper-art span { inset:11% 29% 17% 12%; background:#c8d9c4; transform:rotate(-13deg); }
+.paper-art i { inset:24% 11% 9% 37%; background:#d9cbe7; transform:rotate(12deg); }
+.paper-art b { width:24%; aspect-ratio:1; top:13%; right:10%; border-radius:50%; background:#f3c5ad; opacity:.85; }
+.paper-art-care { background:#e5d8ea; }
+.paper-art-care span { background:#ceb7d6; }
+.paper-art-care i { background:#f7e0d1; }
+.haru-redesign .haru-menu-grid > a:hover,
+.haru-redesign .haru-menu-grid > a:focus-visible { background:#f5ede1; }
+@media(max-width:720px) { .paper-art { min-height:140px; } }
+.baby-plan { margin-top:12px;border-top:1px solid var(--line); }
+.baby-plan summary { padding:10px 0;cursor:pointer;font-weight:700; }
+
+/* 앱 카드의 기본색과 상호작용은 여섯 개 모두 동일 */
+.haru-redesign .haru-menu-grid > a {
+  min-height:90px;
+  align-content:center;
+  padding-left:58px;
+  transition:background-color .18s ease,border-color .18s ease;
+}
+.haru-redesign .haru-menu-grid > a::before {
+  content:"";
+  position:absolute;
+  left:15px;
+  top:50%;
+  width:28px;
+  height:28px;
+  border:5px solid var(--tile-mark,#d9c7e4);
+  border-radius:9px;
+  transform:translateY(-50%) rotate(-10deg);
+}
+.haru-menu-grid > a:nth-child(2) { --tile-mark:#b8d2b2; }
+.haru-menu-grid > a:nth-child(3) { --tile-mark:#edc1ad; }
+.haru-menu-grid > a:nth-child(4) { --tile-mark:#ead591; }
+.haru-menu-grid > a:nth-child(5) { --tile-mark:#bfcbe5; }
+.haru-menu-grid > a:nth-child(6) { --tile-mark:#d9c7e4; }
+.haru-redesign .haru-menu-grid > a:hover,
+.haru-redesign .haru-menu-grid > a:focus-visible { border-color:#af9278; }
+@media(max-width:600px) {
+  .haru-redesign .haru-menu-grid > a { padding-left:14px;min-height:82px; }
+  .haru-redesign .haru-menu-grid > a::before { display:none; }
+}
+@media(prefers-reduced-motion:reduce) { .haru-redesign .haru-menu-grid > a { transition:none; } }

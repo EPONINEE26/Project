@@ -1,0 +1,32 @@
+{% extends 'momcare/base.html' %}
+{% load static %}
+{% block content %}
+<h1>이유식·알레르기</h1>
+<form method="post">
+  {% csrf_token %}
+<label for="id_day">
+  날짜
+</label>
+<input id="id_day" name="day" type="date">
+<label for="id_food">
+  음식
+</label>
+<input id="id_food" name="food" type="text">
+<label for="id_reaction">
+  반응
+</label>
+<input id="id_reaction" name="reaction" type="text">
+  <button type="submit">저장</button>
+</form>
+<section>
+{% for row in rows %}
+  <article>
+    <p>날짜 {{ row.day }}</p>
+    <p>음식 {{ row.food }}</p>
+    <p>반응 {{ row.reaction }}</p>
+  </article>
+{% empty %}
+  <p>아직 기록이 없습니다.</p>
+{% endfor %}
+</section>
+{% endblock %}

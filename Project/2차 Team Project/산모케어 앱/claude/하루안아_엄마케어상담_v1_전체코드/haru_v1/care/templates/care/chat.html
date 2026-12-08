@@ -1,0 +1,55 @@
+{# haru/care/templates/care/chat.html : AI 육아상담 #}
+{% extends 'care/base.html' %}
+{% block title %}AI 육아상담 · 하루안아{% endblock %}
+{% block content %}
+<div class="pagehead"><a class="back" href="{% url 'index' %}" aria-label="홈으로">‹</a><h1>AI 육아상담</h1></div>
+<h2 class="h2">주제별 자료</h2>
+<nav class="chips" aria-label="육아 주제">{% for t in topics %}<a href="?topic={{ t }}" {% if t == topic %}class="on"{% endif %}>{{ t }}</a>{% endfor %}</nav>
+
+<form method="post" class="card searchrow">
+  {% csrf_token %}
+  <label for="question" class="sr">궁금한 점</label>
+  <input type="text" id="question" name="question" value="{{ question }}" placeholder="예: 아기 열이 나요">
+  <button type="submit" class="btn brand">자료 찾기</button>
+</form>
+{% if message %}<div class="msg warn" role="alert">{{ message }}</div>{% endif %}
+{% for a in answers %}
+<div class="card item"><b>{{ a.title }}</b><div>{{ a.answer }}</div>
+  <div class="sub">출처: {% if a.source_url %}<a class="link" href="{{ a.source_url }}" target="_blank" rel="noopener">{{ a.source_name }}</a>{% else %}{{ a.source_name }}{% endif %}</div></div>
+{% endfor %}
+
+<h2 class="h2">AI에게 직접 질문하기</h2>
+<div class="card">
+  {% csrf_token %}
+  <p class="sub">로그인한 뒤 아래 동의를 선택했을 때만 질문이 OpenAI로 전달돼요. 이름, 연락처 같은 개인정보는 적지 마세요.</p>
+  <label for="aiq">질문</label>
+  <textarea id="aiq" placeholder="예: 신생아 수유 간격이 궁금해요"></textarea>
+  <label for="agree">AI 전송 동의</label>
+  <select id="agree">
+    <option value="no">동의하지 않아요</option>
+    <option value="yes">이 질문을 OpenAI로 보내는 것에 동의해요 (질문은 우리 서버에 저장되지 않아요)</option>
+  </select>
+  <button type="button" class="btn brand full" id="aiBtn">AI에게 질문하기</button>
+  <div id="aiResult" aria-live="polite"></div>
+</div>
+<script>
+  // 추가: 버튼을 누르면 질문과 동의 값을 /chat/ai/ 로 보내고, 돌아온 답변을 화면에 표시 (ajax)
+  $('#aiBtn').on('click', function () {
+    var question = $('#aiq').val();                           // 입력한 질문
+    var agree = $('#agree').val();                            // 동의 선택값 (yes 또는 no)
+    var token = $('[name=csrfmiddlewaretoken]').val();        // 장고 보안 토큰
+    $('#aiResult').text('답변을 만드는 중이에요...');
+    $.ajax({
+      url: '{% url "care_chat_ai" %}',
+      type: 'POST',
+      data: { question: question, agree: agree, csrfmiddlewaretoken: token },
+      success: function (data) {
+        $('#aiResult').html(data);
+      },
+      error: function () {
+        $('#aiResult').text('서버 통신에 실패했어요. 서버가 켜져 있는지 확인해 주세요.');
+      }
+    });
+  });
+</script>
+{% endblock %}

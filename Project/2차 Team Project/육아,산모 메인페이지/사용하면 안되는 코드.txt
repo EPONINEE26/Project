@@ -1,0 +1,1027 @@
+사용하면 안되는 코드 (한번도 배운 적 없음)
+무조건 밑으로 코드 쓰라는 말도 개무시하고 맘대로 하지 말기!!! 
+html 코드 무조건 밑으로 쓰기 
+
+from django.contrib.auth.models import User
+from django.db import IntegrityError
+from django.http import HttpResponseNotAllowed
+from django.shortcuts import redirect, render
+
+from member.models import Member
+from momcare.session_owner import session_owner
+
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
+
+from django.db import IntegrityError
+from django.http import HttpResponseNotAllowed, Http404, JsonResponse
+from django.shortcuts import redirect, render
+
+from momcare.models import CareLog, Comment, GrowthRecord, Post, SupportInquiry, BabyPlan
+from momcare.resources import FAQ
+
+from momcare.session_owner import session_owner
+
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
+
+from django.db import IntegrityError
+from django.http import HttpResponseNotAllowed, Http404, JsonResponse
+from django.shortcuts import redirect, render
+
+from momcare.models import CareLog, Comment, GrowthRecord, Post, SupportInquiry, BabyPlan
+from momcare.resources import FAQ
+
+from django.contrib.auth.models import User
+from collections import Counter
+from datetime import timedelta
+from sklearn.linear_model import LinearRegression
+KOREA_TIME = timezone(timedelta(hours=9))
+
+import uuid
+from datetime import datetime, timedelta, timezone
+from io import BytesIO
+
+from PIL import Image
+
+from django.db import IntegrityError
+from django.http import HttpResponseNotAllowed, Http404, HttpResponse
+from django.shortcuts import redirect, render
+
+from momcare.record_analysis import estimate_record_count
+from momcare.models import Checklist, Family, FamilyMember, FoodRecord, GrowthRecord, Photo
+
+from momcare.session_owner import session_owner
+KOREA_TIME = timezone(timedelta(hours=9))
+
+from django.apps import AppConfig
+
+
+
+        if qs:
+            # 기존 기록과 연결할 회원 번호가 없으면 처음 로그인할 때 생성
+            owners = User.objects.filter(username=qs.id)
+            if not owners:
+                try:
+                    User.objects.create_user(username=qs.id, first_name=qs.nickname)
+                except IntegrityError:
+                    pass
+            owner = User.objects.filter(username=qs.id, is_active=True, is_staff=False).first()
+            if owner:
+                request.session.clear()
+                request.session["session_id"] = qs.id
+                request.session["session_nickname"] = qs.nickname
+                context = {"temp": 1, "id": id}
+                return render(request, "member/login.html", context)
+        context = {"temp": 0, "id": id}
+        return render(request, "member/login.html", context)
+    return HttpResponseNotAllowed(["GET", "POST"])
+
+return HttpResponseNotAllowed(["POST"])
+
+
+from django.contrib.auth.models import User
+from django.db import IntegrityError
+from django.http import HttpResponseNotAllowed
+from django.shortcuts import redirect, render
+
+from member.models import Member
+from momcare.session_owner import session_owner
+
+
+def login(request):
+    if request.method == "GET":
+        return render(request, "member/login.html")
+    if request.method == "POST":
+        id = request.POST.get("id", "").strip()
+        pw = request.POST.get("pw", "")
+        qs = Member.objects.filter(id=id, pw=pw).first()
+        if qs:
+            # 기존 기록과 연결할 회원 번호가 없으면 처음 로그인할 때 생성
+            owners = User.objects.filter(username=qs.id)
+            if not owners:
+                try:
+                    User.objects.create_user(username=qs.id, first_name=qs.nickname)
+                except IntegrityError:
+                    pass
+            owner = User.objects.filter(username=qs.id, is_active=True, is_staff=False).first()
+            if owner:
+                request.session.clear()
+                request.session["session_id"] = qs.id
+                request.session["session_nickname"] = qs.nickname
+                context = {"temp": 1, "id": id}
+                return render(request, "member/login.html", context)
+        context = {"temp": 0, "id": id}
+        return render(request, "member/login.html", context)
+    return HttpResponseNotAllowed(["GET", "POST"])
+
+
+def logout(request):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    request.session.clear()
+    context = {"temp": 2}
+    return render(request, "member/login.html", context)
+
+
+def signup(request):
+    owner = session_owner(request)
+    if owner:
+        return redirect("momcare:home")
+    id = ""
+    nickname = ""
+    error = ""
+    if request.method == "POST":
+        id = request.POST.get("id", "").strip()
+        nickname = request.POST.get("nickname", "").strip()
+        pw = request.POST.get("pw", "")
+        pw_again = request.POST.get("pw_again", "")
+        if not 1 <= len(id) <= 30 or not id.isalnum():
+            error = "실습용 아이디는 1~30자의 글자나 숫자로 입력하세요."
+        elif not 1 <= len(nickname) <= 60:
+            error = "실습용 닉네임을 1~60자로 입력하세요."
+        elif not 1 <= len(pw) <= 100:
+            error = "실습용 비밀번호는 1~100자로 입력하세요."
+        elif pw != pw_again:
+            error = "비밀번호 확인이 일치하지 않습니다."
+        elif Member.objects.filter(id=id) or User.objects.filter(username=id):
+            error = "이미 사용 중인 아이디입니다."
+        else:
+            try:
+                Member.objects.create(id=id, pw=pw, nickname=nickname)
+            except IntegrityError:
+                error = "이미 사용 중인 아이디입니다."
+            else:
+                return redirect("member:login")
+    return render(request, "member/signup.html", {
+        "title": "실습용 회원가입", "username": id, "nickname": nickname,
+        "error": error, "button": "실습 계정 만들기",
+    })
+
+{% extends 'momcare/care_base.html' %}
+{% block title %}상담 기관 안내 · 엄마케어{% endblock %}
+{% block care_content %}
+<h1>상담 기관 안내</h1>
+<p class="alert">자신이나 아기의 안전이 지금 위협받는다면 <a href="tel:119">119에 연락</a>하세요.</p>
+<div class="columns">
+  <article class="panel"><h2>보건복지상담센터</h2><p>출산·건강·복지 지원과 상담 서비스 안내</p><p><a href="tel:129">129 전화</a></p><a href="https://www.129.go.kr/counsel/counsel01.do">공식 상담 안내</a></article>
+  <article class="panel"><h2>정신건강복지센터</h2><p>지역의 정신건강 상담 및 정신의료기관 안내</p><a href="https://www.mohw.go.kr/menu.es?mid=a10706040100">보건복지부 센터 이용 안내</a></article>
+</div>
+{% endblock %}
+
+{% extends 'momcare/base.html' %}
+{% block title %}{{ title }} · 엄마케어{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if kind == 'food' %}<p>먹은 음식과 식사 후 관찰한 내용을 기록하세요. 알레르기 진단은 의료진에게 받으세요.</p>{% endif %}
+<div class="columns">
+  <section class="panel">
+    <h2>새 기록</h2>
+    <form method="post" {% if kind == 'photo' %}enctype="multipart/form-data"{% endif %}>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save">
+      {% if error %}<p role="alert">{{ error }}</p>{% endif %}<p><label>날짜 <input name="day" type="date" required value="{{ values.day }}"></label></p>{% if kind == "growth" %}<p><label>키(cm) <input name="height" type="number" step="0.1" value="{{ values.height }}"></label></p><p><label>몸무게(kg) <input name="weight" type="number" step="0.01" value="{{ values.weight }}"></label></p><p><label>수면(시간) <input id="id_sleep" name="sleep" type="number" step="0.1" value="{{ values.sleep }}"></label></p><p><label>수유 횟수 <input id="id_feeding" name="feeding" type="number" value="{{ values.feeding }}"></label></p><p><label>배변 횟수 <input id="id_diaper" name="diaper" type="number" value="{{ values.diaper }}"></label></p><p><label>메모 <input name="note" maxlength="200" value="{{ values.note }}"></label></p>{% elif kind == "photo" %}<p><label>제목 <input name="title" maxlength="80" required value="{{ values.title }}"></label></p><p><label>사진 <input type="file" name="image" accept="image/png,image/jpeg,image/webp" required></label></p>{% elif kind == "food" %}<p><label>먹은 재료 또는 음식 <input id="id_food" name="food" maxlength="80" required value="{{ values.food }}"></label></p><p><label>식사 후 관찰한 내용 <input name="observation" maxlength="300" value="{{ values.observation }}"></label></p>{% elif kind == "task" %}<p><label>할 일 또는 일정 <input name="title" maxlength="100" required value="{{ values.title }}"></label></p>{% endif %}
+      {% if kind == 'photo' %}<p>JPG, PNG, WEBP · 최대 5MB</p>{% endif %}
+      {% if member %}
+      <p><label><input type="checkbox" name="share" value="yes"> {{ member.family.name }} 그룹에 공유</label></p>
+      {% endif %}
+      <button type="submit">저장</button>
+    </form>
+  </section>
+  {% if kind == 'growth' %}
+  <section class="panel">
+    <h2>내가 입력한 아기 수면 요약</h2>
+    {% if count %}
+    <p>최근 {{ count }}개 기록 평균 <strong>{{ average }}시간</strong></p>
+    {% else %}<p>수면 시간을 저장하면 여기에 평균이 표시됩니다.</p>{% endif %}
+    <h3>오늘 생활기록 입력 건수 예측</h3>
+    {% if linear_count is None %}
+    <p>지난 7일 중 3일 이상 입력한 내 기록이 필요합니다.</p>
+    {% else %}
+    <p>머신러닝 <strong>{{ linear_count }}건</strong></p>
+    {% endif %}
+    <p>앱에 입력할 건수의 추정치입니다.</p>
+  </section>
+  {% endif %}
+</div>
+<section>
+  <h2>저장한 기록</h2>
+  <div class="columns">
+    {% for item in items %}
+    <article class="panel">
+      <p class="category">{{ item.day|date:"Y-m-d" }} · {% if item.family_id %}가족 공유{% else %}개인 기록{% endif %}</p>
+      {% if kind == 'growth' %}
+        {% if item.height != None %}<div>키 {{ item.height }}cm</div>{% endif %}
+        {% if item.weight != None %}<div>몸무게 {{ item.weight }}kg</div>{% endif %}
+        {% if item.sleep != None %}<div>수면 {{ item.sleep }}시간</div>{% endif %}
+        {% if item.feeding != None %}<div>수유 {{ item.feeding }}회</div>{% endif %}
+        {% if item.diaper != None %}<div>배변 {{ item.diaper }}회</div>{% endif %}
+        {% if item.note %}<p>{{ item.note }}</p>{% endif %}
+      {% elif kind == 'photo' %}
+        <h3>{{ item.title }}</h3>
+        <img class="album-photo" src="{% url 'momcare:photo_file' item.pk %}" alt="{{ item.title }}" loading="lazy">
+      {% elif kind == 'food' %}
+        <h3>{{ item.food }}</h3>
+        {% if item.observation %}<p>{{ item.observation }}</p>{% endif %}
+      {% elif kind == 'task' %}
+        <h3>{{ item.title }}</h3>
+        <p>{% if item.done %}완료{% else %}미완료{% endif %}</p>
+        <form method="post" action="{% url 'momcare:task_update' item.pk %}">{% csrf_token %}
+          <button class="secondary" type="submit" name="done" value="{% if item.done %}no{% else %}yes{% endif %}">{% if item.done %}완료 취소{% else %}완료 표시{% endif %}</button>
+        </form>
+      {% endif %}
+      {% if item.owner_id == owner_id %}
+      <form class="record-delete" action="{% url 'momcare:record_delete' kind item.pk %}" method="post">
+        {% csrf_token %}<button class="link" type="submit">기록 삭제</button>
+      </form>
+      {% endif %}
+    </article>
+    {% empty %}<p>등록된 기록이 없습니다.</p>{% endfor %}
+  </div>
+</section>
+{% load static %}
+<script src="{% static 'admin/js/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'momcare/home.js' %}"></script>
+{% endblock %}
+
+{% extends 'momcare/base.html' %}
+{% block title %}{{ post.title }} · 엄마케어{% endblock %}
+{% block content %}
+<p><a href="{% url 'momcare:board' %}">← 게시판 목록</a></p>
+<article class="panel">
+  <h1>{{ post.title }}</h1>
+  <p>{{ post.author.username }} · {{ post.created_at|date:"Y-m-d H:i" }}</p>
+  <p class="preserve">{{ post.body }}</p>
+  {% if user == post.author %}
+  <div class="filters">
+    <a href="{% url 'momcare:post_edit' post.pk %}">수정</a>
+    <form method="post" action="{% url 'momcare:post_delete' post.pk %}" onsubmit="return confirm('이 글과 댓글을 삭제할까요?')">
+      {% csrf_token %}<button type="submit" class="secondary">삭제</button>
+    </form>
+  </div>
+  {% endif %}
+</article>
+<section class="panel">
+  <h2>댓글</h2>
+  {% for comment in comments %}
+    <div class="row"><strong>{{ comment.author.username }}</strong> · {{ comment.created_at|date:"Y-m-d H:i" }}<p class="preserve">{{ comment.body }}</p></div>
+  {% empty %}<p>등록된 댓글이 없습니다.</p>{% endfor %}
+  {% if request.session.session_id %}
+  <form method="post">{% csrf_token %}{% if error %}<p role="alert">{{ error }}</p>{% endif %}<p><label>댓글 <textarea name="body" maxlength="500" rows="2" required>{{ comment_body }}</textarea></label></p><button type="submit">댓글 등록</button></form>
+  {% else %}<a href="{% url 'member:login' %}?next={% url 'momcare:post_detail' post.pk %}">로그인하고 댓글 쓰기</a>{% endif %}
+</section>
+{% endblock %}
+
+{% extends 'momcare/care_base.html' %}
+{% block title %}산후우울 자가체크 · 엄마케어{% endblock %}
+{% block care_content %}
+<section class="panel">
+  <h1>산후우울 자가체크</h1>
+  <p>상담이 필요한지 생각해보는 간단한 질문입니다. 의료기관의 표준 선별검사와 진단은 의료진에게 받으세요. 응답은 저장하지 않습니다.</p>
+  <p class="alert">자신이나 아기의 안전이 지금 위협받는다면 <a href="tel:119">119에 연락</a>하세요.</p>
+  <form method="post">{% csrf_token %}{% if error %}<p role="alert">{{ error }}</p>{% endif %}<p><label>출산 후 슬프거나 불안한 기분이 이어지나요? <select name="low" required><option value="">선택</option><option value="no">아니요</option><option value="yes">예</option></select></label></p><p><label>평소 즐기던 일에 흥미가 줄었나요? <select name="interest" required><option value="">선택</option><option value="no">아니요</option><option value="yes">예</option></select></label></p><p><label>기분 변화로 일상생활이 힘든가요? <select name="daily" required><option value="">선택</option><option value="no">아니요</option><option value="yes">예</option></select></label></p><p><label>지금 자신이나 아기를 해칠 생각이 있나요? <select name="urgent" required><option value="">선택</option><option value="no">아니요</option><option value="yes">예</option></select></label></p><button type="submit">안내 보기</button></form>
+  {% if result %}<p class="note" role="status">{{ result }}</p>{% endif %}
+  <p><a href="{% url 'momcare:support' %}">상담 기관 안내</a> · <a href="https://www.cdc.gov/reproductive-health/depression/">산후우울 자료 · 미국 CDC</a></p>
+</section>
+{% endblock %}
+
+{% extends 'momcare/care_base.html' %}
+{% block title %}1:1 문의 · 하루안아{% endblock %}
+{% block content %}
+<p><a href="{% url 'momcare:customer_center' %}">← 고객센터</a></p>
+<h1>1:1 문의</h1>
+<div class="columns">
+  <section class="panel">
+    <h2>문의 접수</h2>
+    <p>비밀번호나 의료정보는 입력하지 마세요.</p>
+    <form method="post">{% csrf_token %}{% if error %}<p role="alert">{{ error }}</p>{% endif %}<p><label>문의 유형 <select name="category" required><option value="">선택</option>{% for key, label in topics %}<option value="{{ key }}"{% if key == category %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label></p><p><label>제목 <input name="title" maxlength="100" required value="{{ inquiry_title }}"></label></p><p><label>내용 <textarea name="body" maxlength="2000" rows="5" required>{{ body }}</textarea></label></p><button type="submit">문의 등록</button></form>
+  </section>
+  <section class="panel">
+    <h2>내 문의 내역</h2>
+    {% for entry in entries %}
+      <details class="inquiry-item">
+        <summary>{{ entry.title }} · {% if entry.response %}답변 완료{% else %}접수됨{% endif %}</summary>
+        <p>{{ entry.get_category_display }} · {{ entry.created_at|date:"Y-m-d H:i" }}</p>
+        <p>{{ entry.body|linebreaksbr }}</p>
+        {% if entry.response %}<p class="note"><strong>관리자 답변</strong><br>{{ entry.response|linebreaksbr }}</p>{% endif %}
+      </details>
+    {% empty %}<p>등록한 문의가 없습니다.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}
+
+
+def home(request):
+    owner = session_owner(request)
+    summary = {}
+    if owner:
+        # 기록 조회와 평균 계산에 사용하는 최근 7개 수면값
+        logs = CareLog.objects.filter(user=owner).order_by("-day")[:7]
+        sleep_hours = []
+        for log in logs:
+            sleep_hours.append(log.sleep_hours)
+
+        if sleep_hours:
+            summary = {
+                "count": len(sleep_hours),
+                "average": round(sum(sleep_hours) / len(sleep_hours), 1),
+                "latest": sleep_hours[0],
+                "low": min(sleep_hours),
+                "high": max(sleep_hours),
+            }
+
+    return render(request, "momcare/home.html", {"summary": summary})
+
+
+def status(request):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    today = datetime.now(KOREA_TIME).date()
+    current = CareLog.objects.filter(user=owner, day=today)
+    sleep_hours = ""
+    mood_value = ""
+    error = ""
+    if current:
+        sleep_hours = current[0].sleep_hours
+        mood_value = str(current[0].mood)
+    if request.method == "POST":
+        sleep_hours = request.POST.get("sleep_hours", "").strip()
+        mood_value = request.POST.get("mood", "")
+        if sleep_hours.isdecimal() and len(sleep_hours) <= 2 and int(sleep_hours) <= 24 and mood_value in ["1", "2", "3"]:
+            if current:
+                current.update(sleep_hours=int(sleep_hours), mood=int(mood_value))
+            else:
+                try:
+                    CareLog.objects.create(user=owner, day=today, sleep_hours=int(sleep_hours), mood=int(mood_value))
+                except IntegrityError:
+                    current.update(sleep_hours=int(sleep_hours), mood=int(mood_value))
+            return redirect("momcare:status")
+        error = "수면 시간은 0~24 사이의 정수로 입력하고 기분을 선택하세요."
+    logs = CareLog.objects.filter(user=owner).order_by("-day")[:7]
+    average = None
+    if logs:
+        total = 0
+        for log in logs:
+            total += log.sleep_hours
+        average = round(total / len(logs), 1)
+    return render(request, "momcare/status.html", {"logs": logs, "average": average, "sleep_hours": sleep_hours, "mood_value": mood_value, "error": error})
+
+
+def mood(request):
+    error = ""
+    result = ""
+    if request.method == "POST":
+        answers = {}
+        for key in ["low", "interest", "daily", "urgent"]:
+            answers[key] = request.POST.get(key, "")
+            if answers[key] not in ["yes", "no"]:
+                error = "모든 문항에 답해 주세요."
+        if not error:
+            if answers["urgent"] == "yes":
+                result = "지금은 즉시 도움을 받으세요. 자신이나 아기의 안전이 위협받으면 119에 연락하세요. 가까운 사람에게 지금 와 달라고 요청하세요."
+            elif "yes" in [answers["low"], answers["interest"], answers["daily"]]:
+                result = "표시한 어려움을 산부인과·정신건강의학과 또는 지역 정신건강복지센터에 알려보세요."
+            else:
+                result = "평소와 다른 변화가 느껴지거나 걱정된다면 응답과 관계없이 의료진이나 상담기관에 문의하세요."
+    return render(request, "momcare/mood.html", {"error": error, "result": result})
+
+
+def articles(request):
+    category = request.GET.get("category", "")
+    frame = pd.read_csv(settings.BASE_DIR / "momcare/data/articles.csv")
+    if category in ["영양", "운동"]:
+        frame = frame[frame["category"] == category]
+    return render(request, "momcare/articles.html", {"articles": frame.to_dict("records"), "category": category})
+
+
+def support(request):
+    return render(request, "momcare/support.html")
+
+
+def clinics(request):
+    frame = pd.read_csv(settings.BASE_DIR / "momcare/data/hospitals.csv")
+    regions = sorted(frame["region"].unique())
+    region = request.GET.get("region", "")
+    if region:
+        frame = frame[frame["region"] == region]
+    clinics = frame.to_dict("records")
+    for clinic in clinics:
+        clinic["map_url"] = "https://map.kakao.com/link/search/" + quote(clinic["address"])
+    return render(request, "momcare/clinics.html", {"clinics": clinics, "regions": regions, "region": region})
+
+
+def chat(request):
+    return render(request, "momcare/chat.html", {
+        "faq": FAQ,
+    })
+
+
+def chat_answer(request):
+    owner = session_owner(request)
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    topic = request.POST.get("topic", "")
+    question = request.POST.get("question", "").strip()
+    if topic in FAQ and not question:
+        return JsonResponse(FAQ[topic])
+    if not question or len(question) > 300:
+        return JsonResponse({"error": "질문을 1~300자로 입력하세요."}, status=400)
+    if not owner:
+        return JsonResponse({"error": "직접 질문하려면 로그인하세요."}, status=403)
+    # 질문에서 자료 검색에 쓰는 단어 확인
+    keywords = {
+        "sleep": ["수면", "재워", "자는 자세", "잠자리", "낮잠"],
+        "vaccine": ["예방접종", "접종", "백신"],
+        "nutrition": ["모유 수유", "수유 중", "산모 식사", "수유할 때"],
+        "night": ["휴일", "야간", "달빛", "진료기관", "소아과"],
+    }
+    normalized = question.replace(" ", "")
+    blocked = ["응급", "고열", "열이", "열나요", "토해", "호흡", "약", "아파", "증상", "출혈", "경련"]
+    if any(word in normalized for word in blocked):
+        return JsonResponse({"error": "아기 증상이나 약은 의료진에게 문의하세요. 긴급 상황은 119로 연락하세요."}, status=422)
+    matches = []
+    for key, words in keywords.items():
+        if any(word.replace(" ", "") in normalized for word in words):
+            matches.append(key)
+    if len(matches) == 1:
+        return JsonResponse(FAQ[matches[0]])
+    return JsonResponse({"error": "한 가지 주제를 질문하거나 위의 자료를 선택하세요."}, status=422)
+
+
+def board(request):
+    query = request.GET.get("q", "").strip()[:100]
+    posts = Post.objects.all()
+    if query:
+        posts = posts.filter(title__icontains=query)
+    page_size = 12
+    last_page = max(1, (posts.count() + page_size - 1) // page_size)
+    requested = request.GET.get("page", "1")
+    page_number = 1
+    if requested.isdecimal() and len(requested) <= 10:
+        page_number = int(requested)
+    page_number = max(1, min(page_number, last_page))
+    start = (page_number - 1) * page_size
+    page_posts = posts[start:start + page_size]
+    return render(request, "momcare/board.html", {
+        "page": page_posts, "query": query, "page_number": page_number,
+        "last_page": last_page, "previous_page": page_number - 1,
+        "next_page": page_number + 1,
+    })
+
+
+def post_detail(request, pk):
+    owner = session_owner(request)
+    posts = Post.objects.filter(pk=pk)[:1]
+    if not posts:
+        raise Http404
+    post = posts[0]
+    comment_body = ""
+    error = ""
+    if request.method == "POST":
+        if not owner:
+            return redirect("member:login")
+        comment_body = request.POST.get("body", "").strip()
+        if 1 <= len(comment_body) <= 500:
+            Comment.objects.create(post=post, author=owner, body=comment_body)
+            return redirect("momcare:post_detail", pk=pk)
+        error = "댓글을 1~500자로 입력하세요."
+    comments = post.comments.all()
+    return render(request, "momcare/post.html", {"post": post, "comment_body": comment_body, "comments": comments, "error": error})
+
+
+def post_write(request):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    title = ""
+    body = ""
+    error = ""
+    if request.method == "POST":
+        title = request.POST.get("title", "").strip()
+        body = request.POST.get("body", "").strip()
+        if 1 <= len(title) <= 100 and 1 <= len(body) <= 2000:
+            post = Post.objects.create(author=owner, title=title, body=body)
+            return redirect("momcare:post_detail", pk=post.pk)
+        error = "제목과 내용을 길이 제한에 맞춰 입력하세요."
+    return render(request, "momcare/form.html", {"title": "게시글 쓰기", "post_inputs": True, "post_title": title, "post_body": body, "error": error, "button": "등록"})
+
+
+def post_edit(request, pk):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    posts = Post.objects.filter(pk=pk, author=owner)
+    if not posts:
+        raise Http404
+    title = posts[0].title
+    body = posts[0].body
+    error = ""
+    if request.method == "POST":
+        title = request.POST.get("title", "").strip()
+        body = request.POST.get("body", "").strip()
+        if 1 <= len(title) <= 100 and 1 <= len(body) <= 2000:
+            posts.update(title=title, body=body)
+            return redirect("momcare:post_detail", pk=pk)
+        error = "제목과 내용을 길이 제한에 맞춰 입력하세요."
+    return render(request, "momcare/form.html", {"title": "게시글 수정", "post_inputs": True, "post_title": title, "post_body": body, "error": error, "button": "저장"})
+
+
+def post_delete(request, pk):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    posts = Post.objects.filter(pk=pk, author=owner)[:1]
+    if not posts:
+        raise Http404
+    post = posts[0]
+    post.delete()
+    return redirect("momcare:board")
+
+
+
+def care(request):
+    owner = session_owner(request)
+    baby = None
+    plan = None
+    if owner:
+        # 내 계정이 오늘 입력한 가장 최근 생활기록 조회
+        babies = GrowthRecord.objects.filter(owner=owner, day=datetime.now(KOREA_TIME).date())[:1]
+        plans = BabyPlan.objects.filter(user=owner)[:1]
+        if babies:
+            baby = babies[0]
+        if plans:
+            plan = plans[0]
+    return render(request, "momcare/care.html", {"baby": baby, "plan": plan})
+
+
+def customer_center(request):
+    return render(request, "momcare/customer_center.html")
+
+
+def inquiries(request):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    category = ""
+    title = ""
+    body = ""
+    error = ""
+    if request.method == "POST":
+        category = request.POST.get("category", "")
+        title = request.POST.get("title", "").strip()
+        body = request.POST.get("body", "").strip()
+        valid_category = False
+        for key, label in SupportInquiry.TOPICS:
+            if key == category:
+                valid_category = True
+        if valid_category and 1 <= len(title) <= 100 and 1 <= len(body) <= 2000:
+            SupportInquiry.objects.create(author=owner, category=category, title=title, body=body)
+            return redirect("momcare:inquiries")
+        error = "문의 유형, 제목, 내용을 확인하세요."
+    entries = SupportInquiry.objects.filter(author=owner).order_by("-created_at", "-pk")
+    return render(request, "momcare/inquiries.html", {"topics": SupportInquiry.TOPICS, "category": category,
+                  "inquiry_title": title, "body": body, "error": error, "entries": entries})
+
+
+def baby_plan(request):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    plans = BabyPlan.objects.filter(user=owner)
+    values = {"feeding_at": "", "sleep_at": "", "diaper_at": ""}
+    error = ""
+    if request.method == "POST":
+        dates = {}
+        for key in values:
+            value = request.POST.get(key, "")
+            values[key] = value
+            dates[key] = None
+            if value:
+                try:
+                    dates[key] = datetime.strptime(value, "%Y-%m-%dT%H:%M").replace(tzinfo=KOREA_TIME)
+                except ValueError:
+                    error = "날짜와 시간을 올바르게 입력하세요."
+        if not error:
+            if plans:
+                plans.update(feeding_at=dates["feeding_at"], sleep_at=dates["sleep_at"], diaper_at=dates["diaper_at"])
+            else:
+                try:
+                    BabyPlan.objects.create(user=owner, feeding_at=dates["feeding_at"], sleep_at=dates["sleep_at"], diaper_at=dates["diaper_at"])
+                except IntegrityError:
+                    plans.update(feeding_at=dates["feeding_at"], sleep_at=dates["sleep_at"], diaper_at=dates["diaper_at"])
+            return redirect("momcare:care")
+    elif plans:
+        if plans[0].feeding_at:
+            values["feeding_at"] = plans[0].feeding_at.astimezone(KOREA_TIME).strftime("%Y-%m-%dT%H:%M")
+        if plans[0].sleep_at:
+            values["sleep_at"] = plans[0].sleep_at.astimezone(KOREA_TIME).strftime("%Y-%m-%dT%H:%M")
+        if plans[0].diaper_at:
+            values["diaper_at"] = plans[0].diaper_at.astimezone(KOREA_TIME).strftime("%Y-%m-%dT%H:%M")
+    return render(request, "momcare/baby_plan.html", {"values": values, "error": error})
+
+
+def session_owner(request):
+    id = request.session.get("session_id")
+    if id:
+        owners = User.objects.filter(username=id, is_active=True, is_staff=False)
+        if owners:
+            return owners[0]
+    return None
+
+
+from django.conf import settings
+from django.db import models
+
+
+class CareLog(models.Model):
+    MOODS = [(1, "힘들어요"), (2, "보통이에요"), (3, "괜찮아요")]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    day = models.DateField()
+    sleep_hours = models.PositiveSmallIntegerField()
+    mood = models.PositiveSmallIntegerField(choices=MOODS)
+
+    class Meta:
+        unique_together = [("user", "day")]
+        ordering = ["-day"]
+
+
+class Post(models.Model):
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    title = models.CharField(max_length=100)
+    body = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+
+class Comment(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    body = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+
+
+class Family(models.Model):
+    name = models.CharField("가족 이름", max_length=40)
+    code = models.CharField(max_length=32, unique=True)
+
+
+class FamilyMember(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    family = models.ForeignKey(Family, on_delete=models.CASCADE)
+
+
+class FamilyRecord(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    family = models.ForeignKey(Family, on_delete=models.CASCADE, null=True, blank=True)
+    day = models.DateField("날짜")
+
+    class Meta:
+        abstract = True
+        ordering = ["-day", "-id"]
+
+
+class GrowthRecord(FamilyRecord):
+    height = models.DecimalField("키(cm)", max_digits=5, decimal_places=1, null=True, blank=True)
+    weight = models.DecimalField("몸무게(kg)", max_digits=5, decimal_places=2, null=True, blank=True)
+    sleep = models.DecimalField("수면(시간)", max_digits=4, decimal_places=1, null=True, blank=True)
+    feeding = models.PositiveSmallIntegerField("수유 횟수", null=True, blank=True)
+    diaper = models.PositiveSmallIntegerField("배변 횟수", null=True, blank=True)
+    note = models.CharField("메모", max_length=200, blank=True)
+
+
+class Photo(FamilyRecord):
+    title = models.CharField("제목", max_length=80)
+    content_type = models.CharField(max_length=15)
+    data = models.BinaryField()
+
+
+class FoodRecord(FamilyRecord):
+    food = models.CharField("먹은 재료 또는 음식", max_length=80)
+    observation = models.CharField("식사 후 관찰한 내용", max_length=300, blank=True)
+
+
+class Checklist(FamilyRecord):
+    title = models.CharField("할 일 또는 일정", max_length=100)
+    done = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["done", "day", "id"]
+
+
+class SupportInquiry(models.Model):
+    TOPICS = [
+        ("account", "로그인·계정"),
+        ("family", "가족 공유"),
+        ("record", "기록·사진"),
+        ("technical", "이용 오류"),
+        ("other", "기타"),
+    ]
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    category = models.CharField("문의 유형", max_length=15, choices=TOPICS)
+    title = models.CharField("제목", max_length=100)
+    body = models.TextField("내용")
+    response = models.TextField("관리자 답변", blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+
+class BabyPlan(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    feeding_at = models.DateTimeField("다음 수유 계획", blank=True, null=True)
+    sleep_at = models.DateTimeField("다음 수면 계획", blank=True, null=True)
+    diaper_at = models.DateTimeField("다음 기저귀·배변 확인 계획", blank=True, null=True)
+
+
+def membership(request):
+    owner = session_owner(request)
+    members = FamilyMember.objects.filter(user=owner)[:1]
+    if members:
+        return members[0]
+    return None
+
+
+def family(request):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    member = membership(request)
+    error = ""
+    if request.method == "POST" and not member:
+        # 같은 계정의 동시 가입 요청을 DB의 고유 제약으로 제한
+        action = request.POST.get("action")
+        if action == "create":
+            name = request.POST.get("name", "").strip()
+            if 1 <= len(name) <= 40:
+                group = Family.objects.create(name=name, code=uuid.uuid4().hex)
+                try:
+                    FamilyMember.objects.create(user=owner, family=group)
+                except IntegrityError:
+                    group.delete()
+                return redirect("momcare:family")
+            error = "가족 이름을 1~40자로 입력하세요."
+        elif action == "join":
+            groups = Family.objects.filter(code=request.POST.get("code", "").strip())[:1]
+            if groups:
+                group = groups[0]
+                try:
+                    FamilyMember.objects.create(user=owner, family=group)
+                except IntegrityError:
+                    return redirect("momcare:family")
+                return redirect("momcare:family")
+            error = "유효한 가족 초대 코드를 입력하세요."
+    members = []
+    if member:
+        members = FamilyMember.objects.filter(family=member.family)
+    return render(request, "momcare/family.html", {"member": member, "members": members, "error": error})
+
+
+def visible_records(request, model, member):
+    owner = session_owner(request)
+    # 가족 가입 전에 생성한 개인 기록의 공개 범위 유지
+    mine = model.objects.filter(owner=owner)
+    if not member:
+        return mine
+    shared = model.objects.filter(family=member.family)
+    # 번호만 가져와 내 기록과 가족 공유 기록을 한 목록으로 조회
+    ids = []
+    for row in mine.values("id"):
+        ids.append(row["id"])
+    for row in shared.values("id"):
+        ids.append(row["id"])
+    return model.objects.filter(id__in=ids)
+
+
+def save_record(request, kind, member):
+    owner = session_owner(request)
+    values = {"day": datetime.now(KOREA_TIME).strftime("%Y-%m-%d")}
+    if request.method != "POST" or request.POST.get("action") != "save":
+        return values, ""
+
+    for key in ["day", "height", "weight", "sleep", "feeding", "diaper", "note", "title", "food", "observation"]:
+        values[key] = request.POST.get(key, "").strip()
+    try:
+        day = datetime.strptime(values["day"], "%Y-%m-%d").date()
+    except ValueError:
+        return values, "날짜를 확인하세요."
+    group = None
+    if member and request.POST.get("share") == "yes":
+        group = member.family
+
+    if kind == "growth":
+        numbers = {}
+        for key, low, high, decimals in [("height", 0.1, 999.9, 1), ("weight", 0.01, 999.99, 2),
+                                         ("sleep", 0, 24, 1), ("feeding", 0, 100, 0), ("diaper", 0, 100, 0)]:
+            value = values[key]
+            numbers[key] = None
+            if value:
+                try:
+                    number = float(value)
+                    if not low <= number <= high or number != round(number, decimals):
+                        return values, "숫자 범위와 소수 자릿수를 확인하세요."
+                    numbers[key] = number
+                except ValueError:
+                    return values, "숫자 형식을 확인하세요."
+        if len(values["note"]) > 200:
+            return values, "메모는 200자까지 입력하세요."
+        if not any([number is not None for number in numbers.values()]) and not values["note"]:
+            return values, "기록 항목을 하나 이상 입력하세요."
+        GrowthRecord.objects.create(owner=owner, family=group, day=day, height=numbers["height"],
+                                    weight=numbers["weight"], sleep=numbers["sleep"], feeding=numbers["feeding"],
+                                    diaper=numbers["diaper"], note=values["note"])
+    elif kind == "photo":
+        photo = request.FILES.get("image")
+        if not 1 <= len(values["title"]) <= 80 or not photo or photo.size > 5 * 1024 * 1024:
+            return values, "제목과 5MB 이하의 사진을 선택하세요."
+        data = photo.read()
+        try:
+            with Image.open(BytesIO(data)) as picture:
+                if picture.width * picture.height > 25000000:
+                    return values, "사진 크기는 2,500만 픽셀 이하로 선택하세요."
+                picture.load()
+                content_type = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}.get(picture.format)
+        except (OSError, ValueError, Image.DecompressionBombError):
+            return values, "사진 파일을 확인하세요."
+        if not content_type:
+            return values, "JPG, PNG 또는 WEBP 사진을 선택하세요."
+        Photo.objects.create(owner=owner, family=group, day=day, title=values["title"], content_type=content_type, data=data)
+    elif kind == "food":
+        if not 1 <= len(values["food"]) <= 80 or len(values["observation"]) > 300:
+            return values, "음식 이름과 관찰 내용을 확인하세요."
+        FoodRecord.objects.create(owner=owner, family=group, day=day, food=values["food"], observation=values["observation"])
+    elif kind == "task":
+        if not 1 <= len(values["title"]) <= 100:
+            return values, "할 일을 1~100자로 입력하세요."
+        Checklist.objects.create(owner=owner, family=group, day=day, title=values["title"])
+    return values, ""
+
+
+def growth(request):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    member = membership(request)
+    values, error = save_record(request, "growth", member)
+    if request.method == "POST" and request.POST.get("action") == "save" and not error:
+        return redirect("momcare:growth")
+
+    # 현재 계정이 남긴 수면 기록의 통계
+    records = GrowthRecord.objects.filter(owner=owner, sleep__isnull=False).order_by("-day", "-id")[:7]
+    average = None
+    if records:
+        total = 0
+        for record in records:
+            total += float(record.sleep)
+        average = round(total / len(records), 1)
+
+    today = datetime.now(KOREA_TIME).date()
+    start = today - timedelta(days=7)
+    own_records = GrowthRecord.objects.filter(owner=owner, day__gte=start, day__lt=today)
+    days = []
+    for record in own_records:
+        days.append(record.day.isoformat())
+    linear_count = estimate_record_count(days, today)
+
+    return render(request, "momcare/records.html", {
+        "title": "성장 · 생활기록", "kind": "growth", "values": values, "error": error, "member": member,
+        "owner_id": owner.pk, "items": visible_records(request, GrowthRecord, member), "average": average,
+        "count": len(records),
+        "linear_count": linear_count,
+    })
+
+
+def photos(request):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    member = membership(request)
+    values, error = save_record(request, "photo", member)
+    if request.method == "POST" and request.POST.get("action") == "save" and not error:
+        return redirect("momcare:photos")
+    return render(request, "momcare/records.html", {
+        "title": "사진", "kind": "photo", "values": values, "error": error, "member": member,
+        "owner_id": owner.pk, "items": visible_records(request, Photo, member).defer("data"),
+    })
+
+
+def photo_file(request, pk):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    items = visible_records(request, Photo, membership(request)).filter(pk=pk)[:1]
+    if not items:
+        raise Http404
+    item = items[0]
+    response = HttpResponse(bytes(item.data), content_type=item.content_type)
+    response["Cache-Control"] = "private, no-store"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+def foods(request):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    member = membership(request)
+    values, error = save_record(request, "food", member)
+    if request.method == "POST" and request.POST.get("action") == "save" and not error:
+        return redirect("momcare:foods")
+    return render(request, "momcare/records.html", {
+        "title": "이유식·알레르기", "kind": "food", "values": values, "error": error, "member": member,
+        "owner_id": owner.pk, "items": visible_records(request, FoodRecord, member),
+    })
+
+
+def checklist(request):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    member = membership(request)
+    values, error = save_record(request, "task", member)
+    if request.method == "POST" and request.POST.get("action") == "save" and not error:
+        return redirect("momcare:checklist")
+    return render(request, "momcare/records.html", {
+        "title": "일정 · 체크리스트", "kind": "task", "values": values, "error": error, "member": member,
+        "owner_id": owner.pk, "items": visible_records(request, Checklist, member),
+    })
+
+
+def task_update(request, pk):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    items = visible_records(request, Checklist, membership(request)).filter(pk=pk)[:1]
+    if not items:
+        raise Http404
+    item = items[0]
+    item.done = request.POST.get("done") == "yes"
+    item.save(update_fields=["done"])
+    return redirect("momcare:checklist")
+
+
+def record_delete(request, kind, pk):
+    owner = session_owner(request)
+    if not owner:
+        return redirect("member:login")
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    sections = {
+        "growth": (GrowthRecord, "momcare:growth"),
+        "photo": (Photo, "momcare:photos"),
+        "food": (FoodRecord, "momcare:foods"),
+        "task": (Checklist, "momcare:checklist"),
+    }
+    if kind not in sections:
+        raise Http404
+    model, page = sections[kind]
+    items = model.objects.filter(pk=pk, owner=owner)[:1]
+    if not items:
+        raise Http404
+    item = items[0]
+    item.delete()
+    return redirect(page)
+
+class MomcareConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'momcare'
+
+{% extends 'momcare/base.html' %}
+{% block title %}{{ post.title }} · 엄마케어{% endblock %}
+{% block content %}
+<p><a href="{% url 'momcare:board' %}">← 게시판 목록</a></p>
+<article class="panel">
+  <h1>{{ post.title }}</h1>
+  <p>{{ post.author.username }} · {{ post.created_at|date:"Y-m-d H:i" }}</p>
+  <p class="preserve">{{ post.body }}</p>
+  {% if user == post.author %}
+  <div class="filters">
+    <a href="{% url 'momcare:post_edit' post.pk %}">수정</a>
+    <form method="post" action="{% url 'momcare:post_delete' post.pk %}" onsubmit="return confirm('이 글과 댓글을 삭제할까요?')">
+      {% csrf_token %}<button type="submit" class="secondary">삭제</button>
+    </form>
+  </div>
+  {% endif %}
+</article>
+<section class="panel">
+  <h2>댓글</h2>
+  {% for comment in comments %}
+    <div class="row"><strong>{{ comment.author.username }}</strong> · {{ comment.created_at|date:"Y-m-d H:i" }}<p class="preserve">{{ comment.body }}</p></div>
+  {% empty %}<p>등록된 댓글이 없습니다.</p>{% endfor %}
+  {% if request.session.session_id %}
+  <form method="post">{% csrf_token %}{% if error %}<p role="alert">{{ error }}</p>{% endif %}<p><label>댓글 <textarea name="body" maxlength="500" rows="2" required>{{ comment_body }}</textarea></label></p><button type="submit">댓글 등록</button></form>
+  {% else %}<a href="{% url 'member:login' %}?next={% url 'momcare:post_detail' post.pk %}">로그인하고 댓글 쓰기</a>{% endif %}
+</section>
+{% endblock %}
+

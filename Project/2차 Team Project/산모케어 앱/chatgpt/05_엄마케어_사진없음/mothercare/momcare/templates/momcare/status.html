@@ -1,0 +1,37 @@
+{% extends 'momcare/base.html' %}
+{% load static %}
+{% block content %}
+<h1>산모 건강 체크</h1>
+<form method="post">
+  {% csrf_token %}
+<label for="id_day">
+  날짜
+</label>
+<input id="id_day" name="day" type="date">
+<label for="id_sleep">
+  수면
+</label>
+<input id="id_sleep" name="sleep" type="text">
+<label for="id_mood">
+  기분
+</label>
+<input id="id_mood" name="mood" type="text">
+<label for="id_note">
+  메모
+</label>
+<input id="id_note" name="note" type="text">
+  <button type="submit">저장</button>
+</form>
+<section>
+{% for row in rows %}
+  <article>
+    <p>날짜 {{ row.day }}</p>
+    <p>수면 {{ row.sleep }}</p>
+    <p>기분 {{ row.mood }}</p>
+    <p>메모 {{ row.note }}</p>
+  </article>
+{% empty %}
+  <p>아직 기록이 없습니다.</p>
+{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{# momcare_pjt/care/templates/care/index.html : 첫 화면 #}
+{% extends 'care/base.html' %}
+{% block content %}
+<h2>산모 케어(엄마케어·상담)</h2>
+<div class="grid">
+  <a href="{% url 'chat' %}"><div class="card"><b>AI 육아질문상담</b><br>육아 궁금증을 질문합니다.</div></a>
+  <a href="{% url 'body_check' %}"><div class="card"><b>산모 상태 체크</b><br>산후 위험 증상을 확인합니다.</div></a>
+  <a href="{% url 'mind_check' %}"><div class="card"><b>산후우울 자가체크</b><br>마음 상태를 점검합니다.</div></a>
+  <a href="{% url 'info' %}"><div class="card"><b>영양·운동 정보</b><br>회복을 위한 생활 정보입니다.</div></a>
+  <a href="{% url 'institutions' %}"><div class="card"><b>상담 기관 안내</b><br>연락처를 검색합니다.</div></a>
+  <a href="{% url 'pediatric' %}"><div class="card"><b>야간·휴일 소아진료 안내</b><br>상황별 대응을 확인합니다.</div></a>
+  <a href="{% url 'board_list' %}"><div class="card"><b>커뮤니티 게시판</b><br>경험을 나눕니다.</div></a>
+</div>
+{% endblock %}

@@ -1,0 +1,909 @@
+1. 디장고가 메인 프로그램 (제일 많이 사용) (Open AI는 절대 너가 사용하지마!!! 내가 너에게 권한을 줄 때에만 사용하고 이 말이 없을 경우에는 절대 절대 사용하지마!) 
+2. 그 외 파이썬, 판다스, 자바스크립트, 딥러닝, 머신러닝, SQL, Open AI 등은 서브 프로그램
+3. 디장고는 하기 코드까지만 배웠으니 배운 코드 참고해서 다시 만들어!!! 
+4. 더이상 질문 없게 기초 지식이 없는 사람도 한 번 보면 100% 이해할 수 있는 코드 설명서 (코드 + 주석 + 이 코드의 의미 순으로 작성) 작성해!!! 
+5. 바로 답하지 말고 충분히 체크하고 확인한 후에 처리 시작해!!!
+6, 모든 페이즈 한 눈에 볼 수 있게 옆으로 다 쓰지 말고 base.html 처럼 밑으로 나옇해서 하나씩 다 볼 수 있게 변경 요망 
+7. 옆으로 다 나열을 하니 모든 코드 체크 불가능 
+8. 동일하게 쓰인 코드는 한 곳에만 작성했으니 제대로 참고해서 처리해!!!  
+9. 코드에 있는 글자가 사이트 페이지가 안 보이는 글자들 많음 
+# 화면 미리보기 · 입력과 저장은 실행용 ZIP에서 이용하세요.
+-> 이 기능은 보이면 안되는데, 어디서 빼야하는지? 
+# 우리 가족 메뉴 / 엄마케어·상담 이 부분 빼야하는데 어디서 찾는지? 아에 모든 페이지에서 이 글자 안 보임
+10. 코드 설명서에 이 코드가 왜 쓰였는지에 대한 설명이 하나도 없고 의미 설명도 하나도 없음
+11. 첨부판 txt 파일 보고 확인해서 다시 제작해!!! 이번데도 제대로 안 할 경우 강제리셋인줄 알아!!! 
+그러니 제데로 일 좀 해!!! 
+
+[육아.상담케어 메인페이지] 
+
+배운 코드 
+from django.shortcuts import render
+from django.http import JsonResponse
+import os
+import base64
+from pathlib import Path
+from dotenv import load_dotenv
+from openai import OpenAI
+from openai import OpenAI, APIError
+
+# 전역변수
+BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
+env_file = BASE_DIR/'.env'
+load_dotenv(env_file)
+ora_conn = os.getenv('ora_conn')
+# print('확인 : ',BASE_DIR)
+
+def blist(request):
+        # db접속
+        conn = oracledb.connect(ora_conn)
+        cursor = conn.cursor()
+        # sql = 'select * from board'
+        sql = '''select bno, a.id, nickname, btitle, bcontent,
+                bgroup, bstep, bindent, bhit
+                from board a, member b
+                where a.id = b.id'''
+        print("test : ",sql)
+        cursor.execute(sql)
+        # 컬럼정보
+        columns = [col[0] for col in cursor.description]
+        rows = cursor.fetchall()
+        print('확인 : ',columns)
+        rows_list = [dict(zip(columns,rows))for row in rows]
+        cursor.close()
+        conn.close()
+        context = {'blist':rows_list}
+        return render (request,'blist.html',context)
+
+
+def blist2(request):
+        qs = Board.objects.all().order_by('-bgroup','bstep')
+        context = {'list': qs}
+        return render(request, 'blist.html', context)
+
+==============================================
+from django.shortcuts import render
+from django.http import JsonResponse
+import os
+import base64
+from pathlib import Path
+from dotenv import load_dotenv
+from openai import OpenAI
+from openai import OpenAI, APIError
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR.parent.parent / '.env')  
+api_key=os.getenv('open_ai_key')
+
+# BASE_DIR = Path(__file__).resolve().parent.parent
+
+# load_dotenv(BASE_DIR / '.env')
+# api_key = os.getenv('open_ai_key')
+
+def blist(request):
+    # 게시판 화면 출력
+    return render(request, 'blist.html')
+
+
+# def bopeni(request):
+    # open ai api 모델 전달
+    # response
+    # ajax 사용 
+
+def blist(request):
+    return render(request, 'blist.html')
+
+
+def bopeni(request):
+    # open ai api 모델 전달
+    # response
+    # ajax 사용
+
+    # GET: 파일 첨부 화면 출력
+    if request.method == 'GET':
+        return render(request, 'blist.html')
+
+    try:
+        # POST: 첨부 파일 가져오기
+        bfile = request.FILES['bfile']
+        img_base64 = base64.b64encode(bfile.read()).decode('utf-8')
+
+        # 첨부 이미지 분석 요청
+        client = OpenAI(api_key=api_key)
+        response = client.responses.create(
+            model='gpt-5.6',
+            input=[
+                {
+                    'role': 'user',
+                    'content': [
+                        {
+                            'type': 'input_text',
+                            'text': '첨부 이미지를 한국어 두 문장으로 설명해 줘.'
+                        },
+                        {
+                            'type': 'input_image',
+                            'image_url': 'data:' + bfile.content_type + ';base64,' + img_base64
+                        }
+                    ]
+                }
+            ]
+        )
+    except Exception as e:
+        print(f'에러코드:{e}')
+        return render(request, 'blist.html')
+
+    # 분석문을 게시판에 전달. 게시판에서 이 값으로 AJAX 실행
+    context = {'result': response.output_text}
+    return render(request, 'blist.html', context)
+
+
+def ajax_data(request):
+    # AJAX가 보낸 분석문을 JSON으로 반환
+    result = request.POST.get('result')
+    context = {'result': result}
+    return JsonResponse(context)    
+ ===========================================   
+ import openai                        
+from openai import OpenAI            
+from django.shortcuts import render  
+from django.http import JsonResponse  
+
+# 내 컴퓨터에 등록된 OPENAI_API_KEY를 자동으로 불러와 GPT와 연결
+client = OpenAI()
+
+
+# 1. 기본 메인 페이지 (/tour/)
+def tour(request):
+    return render(request, 'tour.html')
+
+
+# 2. [여행일정] 페이지 (/tour/tlist/)
+def tlist(request):
+    result = ""
+
+    try:
+        response = client.responses.create(
+            model='gpt-5.6',
+            instructions=(
+                "당신은 경주 여행 전문가입니다. "
+                "경주 1박 2일 여행일정을 알려주세요. "
+                "[1일차 오전/오후/저녁], [2일차 오전/오후] 시간대별 동선 위주로 알려주세요. "
+                "초보자도 이해하기 쉽게 간략하게 답해주세요."
+            ),
+            input="경주 1박 2일 여행일정 추천",
+            max_output_tokens=500,
+        )
+        result = response.output_text.strip()
+        if not result:
+            raise RuntimeError('응답결과 내용이 없습니다.')
+
+    except openai.APIConnectionError as error:
+        result = f"인터넷 연결, 방화벽 문제 등 확인요망 : {error}"
+    except openai.RateLimitError as error:
+        result = f"요청량 또는 프로젝트 사용한도 확인 : {error}"
+    except openai.APIError as error:
+        result = f"인증, 권한 등 api 오류 확인 : {error}"
+
+    # 원본 코드의 변수명(result) 그대로 tour.html의 {{ result }} 자리에 전달
+    context = {
+        'result': result,
+    }
+    return render(request, 'tour.html', context)
+
+
+# 3. [여행지] 페이지 (/tour/tplace/)
+def tplace(request):
+    result = ""
+
+    try:
+        response = client.responses.create(
+            model='gpt-5.6',
+            instructions=(
+                "당신은 경주 여행 전문가입니다. "
+                "경주 1박 2일 필수 여행지를 알려주세요. "
+                "[역사유적지], [야경명소], [사진찍기 좋은 곳]을 위주로 알려주세요. "
+                "초보자도 이해하기 쉽게 간략하게 답해주세요."
+            ),
+            input="경주 1박 2일 여행지 추천",
+            max_output_tokens=500,
+        )
+        result = response.output_text.strip()
+        if not result:
+            raise RuntimeError('응답결과 내용이 없습니다.')
+
+    except openai.APIConnectionError as error:
+        result = f"인터넷 연결, 방화벽 문제 등 확인요망 : {error}"
+    except openai.RateLimitError as error:
+        result = f"요청량 또는 프로젝트 사용한도 확인 : {error}"
+    except openai.APIError as error:
+        result = f"인증, 권한 등 api 오류 확인 : {error}"
+
+    context = {
+        'result': result,
+    }
+    return render(request, 'tour.html', context)
+
+
+# 4. [숙소] 페이지 (/tour/tstay/)
+def tstay(request):
+    result = ""
+
+    try:
+        response = client.responses.create(
+            model='gpt-5.6',
+            instructions=(
+                "당신은 경주 여행 전문가입니다. "
+                "경주 1박 2일 추천 숙소를 알려주세요. "
+                "[황리단길 한옥스테이], [보문단지 리조트/호텔], [가성비 숙소]를 위주로 알려주세요. "
+                "초보자도 이해하기 쉽게 간략하게 답해주세요."
+            ),
+            input="경주 1박 2일 숙소 추천",
+            max_output_tokens=500,
+        )
+        result = response.output_text.strip()
+        if not result:
+            raise RuntimeError('응답결과 내용이 없습니다.')
+
+    except openai.APIConnectionError as error:
+        result = f"인터넷 연결, 방화벽 문제 등 확인요망 : {error}"
+    except openai.RateLimitError as error:
+        result = f"요청량 또는 프로젝트 사용한도 확인 : {error}"
+    except openai.APIError as error:
+        result = f"인증, 권한 등 api 오류 확인 : {error}"
+
+    context = {
+        'result': result,
+    }
+    return render(request, 'tour.html', context)
+
+
+# 5. [식사추천] 페이지 (/tour/tfood/)
+def tfood(request):
+    result = ""
+
+    try:
+        response = client.responses.create(
+            model='gpt-5.6',
+            instructions=(
+                "당신은 경주 여행 전문가입니다. "
+                "경주 1박 2일 식사 및 맛집을 알려주세요. "
+                "[경주 대표 향토음식], [황리단길 인기 식당], [디저트/카페]를 위주로 알려주세요. "
+                "초보자도 이해하기 쉽게 간략하게 답해주세요."
+            ),
+            input="경주 1박 2일 식사추천",
+            max_output_tokens=500,
+        )
+        result = response.output_text.strip()
+        if not result:
+            raise RuntimeError('응답결과 내용이 없습니다.')
+
+    except openai.APIConnectionError as error:
+        result = f"인터넷 연결, 방화벽 문제 등 확인요망 : {error}"
+    except openai.RateLimitError as error:
+        result = f"요청량 또는 프로젝트 사용한도 확인 : {error}"
+    except openai.APIError as error:
+        result = f"인증, 권한 등 api 오류 확인 : {error}"
+
+    context = {
+        'result': result,
+    }
+    return render(request, 'tour.html', context)
+
+
+def ajax_date(request):
+    result = ""
+  try:
+        response = client.responses.create(
+            model='gpt-5.6',
+            instructions=(
+                "당신은 경주 여행 전문가입니다. "
+                "경주 1박 2일 여행일정을 알려주세요. "
+                "[1일차 오전/오후/저녁], [2일차 오전/오후] 시간대별 동선 위주로 알려주세요. "
+                "초보자도 이해하기 쉽게 간략하게 답해주세요."
+            ),
+            input="경주 1박 2일 여행일정 추천",
+            max_output_tokens=500,
+        )
+        result = response.output_text.strip()
+        if not result:
+            raise RuntimeError('응답결과 내용이 없습니다.')
+
+    except openai.APIConnectionError as error:
+        result = f"인터넷 연결, 방화벽 문제 등 확인요망 : {error}"
+    except openai.RateLimitError as error:
+        result = f"요청량 또는 프로젝트 사용한도 확인 : {error}"
+    except openai.APIError as error:
+        result = f"인증, 권한 등 api 오류 확인 : {error}"
+        
+    context = {
+        'result': result,
+    }
+   
+    return JsonResponse({'result': result})   
+======================================
+
+# 경주 여행 사진을 입력받아 이미지 활용해서
+# 이미지 분석을 해서 이미지를 포함해서 
+# 경주 여행 포스터를 생성하기 
+
+
+# 경주에 대한 여행 포스터를 생성하시오
+# 파일이름은 직접 입력
+
+import os
+import time
+from pathlib import Path
+from dotenv import load_dotenv
+import openai 
+from openai import OpenAI
+from urllib.parse import urlparse 
+
+import base64
+import binascii
+from io import BytesIO
+from PIL import Image, UnidentifiedImageError 
+from pydantic import BaseModel, Field
+
+# 기본 분석 사진과 출력 폴더
+LAB_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent
+INPUT_IMAGE_PATH = LAB_DIR / "data" / "Gyungju.jpg"
+OUTPUT_DIR = Path(__file__).resolve().parent/'outputs'
+
+# 환경 변수 로드 및 API 연결
+load_dotenv()
+api_key = os.getenv('open_ai_key')
+
+client = OpenAI(api_key=api_key)
+
+# 분석에 사용할 모델 이름 (analyze_image에서 사용, 모델명은 확인 필요)
+analysis_model = 'gpt-5.6'
+#  추론수준 목록
+allowed_efforts = {'low','medium','high'}
+# 세부수준 목록
+allowed_details = {'auto','low','high','original'}
+# to_data_url에서 검사하는 최대 이미지 크기 (10*1024*1024 = 10,485,760바이트)
+max_image_bytes = 10*1024*1024 
+# analyze_image의 instructions에 전달되는 분석 규칙
+
+system_instructions = "여행 사진 분석가입니다. 보이지 않는 내용은 추측하지 않습니다."
+# 4개 항목을 3개로 줄이고 항목당 한 문장으로 제한 (분석 결과가 포스터 프롬프트에 들어가므로 짧아야 토큰 절약)
+
+analysis_prompt = '''
+사진을 아래 형식으로 분석하세요. 항목당 한 문장.
+[장소] 보이는 대상, 색상, 모양만
+[설명] 관찰에 근거한 해석
+[추가확인] 필요한 정보 질문
+확인 불가는 '확인 어려움'
+'''.strip()
+
+model = 'gpt-image-2'
+image_size = '1536x1024'
+EXPECTED_SIZE = (1536,1024)  # 생성된 이미지 사이즈 확인
+image_quality = 'medium'     # 이미지 생성 품질
+base_image_path = OUTPUT_DIR/'image_science.png'  # 이미지 저장경로 및 파일이름
+
+def validate_options(effort:str,detail:str) -> tuple[str,str]:
+    normalized_effort = effort.strip().lower()
+    normalized_detail = detail.strip().lower()
+    
+    if normalized_effort not in allowed_efforts:
+            raise ValueError("'low','medium','high'중에 선택해 주세요. ")
+    if normalized_detail not in allowed_details:
+            raise ValueError("'auto','low','high','original' 중에 선택해 주세요. ")
+
+    return normalized_effort, normalized_detail
+
+def analyze_image(image_source:str,effort:str,detail:str) -> tuple[str,float,int]:
+    effort,detail = validate_options(effort,detail)
+    started_at = time.perf_counter()
+
+    response = client.responses.create (
+        model=analysis_model,
+        reasoning={'effort':effort},
+        instructions=system_instructions,
+        input = [
+            {
+                'role' : 'user',
+                'content' : [
+                    {'type' : 'input_text','text':analysis_prompt},
+                    {
+                        'type':'input_image',
+                        'image_url' : image_source, 
+                        'detail':detail,
+                    },
+                ],
+            }         
+        ],  
+        store=False     
+    )
+
+    elapsed = time.perf_counter() - started_at   
+    
+    if response.status != 'completed':
+        details = getattr(response,'incomplete_details',None)
+        reason = getattr(details,'reason','모름')
+        raise RecursionError(f'응답이 완료되지 않았습니다. : {reason}')
+
+    result_text = response.output_text.strip()
+    
+    reasoning_tokens = response.usage.output_tokens_details.reasoning_tokens
+    return result_text, elapsed, reasoning_tokens
+
+def validate_web_url(image_url:str) -> str:
+    cleaned_url = image_url.strip()
+    if any(charactor.isspace() for charactor in cleaned_url):
+        raise ValueError('URL에는 공백을 포함할 수 없습니다.')
+    
+    parsed = urlparse(cleaned_url) 
+    
+    if parsed.scheme not in {'http', 'https'} or not parsed.netloc:
+        raise ValueError('http,https로 시작되는 URL 주소를 입력하세요.')
+
+    return cleaned_url
+
+def resolve_local_path(raw_path:str) -> Path:
+    cleaned_path = raw_path.strip().strip('"')
+    
+    candidate = Path(cleaned_path).expanduser()
+    if not candidate.is_absolute():
+        candidate = LAB_DIR / candidate
+    return candidate.resolve()
+        
+def detect_image_mime(image_bytes):
+    if image_bytes.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+        # return 'image/jpg'
+    if image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return 'image/png'
+    if (
+        len(image_bytes) >=12 
+        and image_bytes.startswith(b"RIFF")
+        and image_bytes[8:12] == b"WEBP"        
+    ):
+        return 'image/webp'
+    
+    raise ValueError ('실제 형식이 jpg,png,webp가 아닙니다. 제대로 된 이미지를 등록해 주세요.')
+
+def to_data_url(image_path:Path) ->str:
+    image_size = image_path.stat().st_size
+    if image_size == 0:
+        raise ValueError('빈 이미지입니다. ')
+    if image_size > max_image_bytes:
+        raise ValueError('최대 이미지 크기는 10MB입니다.')
+    
+    image_byte = image_path.read_bytes()
+    mime_type = detect_image_mime(image_byte)
+    encoded = base64.b64encode(image_byte).decode('ascii')
+    
+    return f'data:{mime_type};base64,{encoded}'
+
+# main -> analyze_main (아래 main()과 이름이 같으면 덮어써짐), 반환형 str (분석 글을 main()에 전달)
+def analyzed_main() -> None:
+    try:
+        mode = input('입력방식으로 선택하세요. (url/file): ').strip().lower()
+        effort = input('추론수정을 선택하세요.(low/medium/high, 기본 medium): ').strip().lower()
+        detail = input('세부수준을 선택하세요.(auto/low/high/original, 기본 high): ').strip().lower()
+        
+        effort = effort or 'medium'
+        detail = detail or 'high'
+                    
+        if mode == 'url':
+            image_source = validate_web_url(input('이미지 url입력 : '))            
+            
+            
+        elif mode == 'file':
+            image_path = resolve_local_path(input('로컬 이미지 경로입력 : '))
+            # data/Gyungju.jpg를 분석 API에 보낼 수 있는 문자열로 변환합니다.
+            image_source = to_data_url(INPUT_IMAGE_PATH)
+            # image_source = to_data_url(image_path)
+        else:
+            raise ValueError('입력방식은 url 또는 file만 가능합니다.')
+        
+        result,elapsed,reasoning_tokens = analyze_image(
+            image_source = image_source,
+            effort = effort,
+            detail = detail,
+        )
+                    
+        print()
+        print('[ 분석결과 ]')
+        print(result)
+        print('[ 추론수준 ]')
+        print(effort)
+        print('[ 이미지 세부수준 ]')
+        print(detail)
+        print('[ 소요시간 ]')
+        print(f'{elapsed:.2f} 초')
+        print('[ 추론토큰 ]')
+        print(reasoning_tokens)
+        
+        return result   # [추가] 분석 결과 글을 main()으로 돌려줘서 포스터 프롬프트에 사용
+    
+    except Exception as e:
+        print(f'에러코드 : {e}')
+        return ''   # [추가] 실패 시 빈 글 반환 (main()의 result == '' 검사에서 중단)
+
+model = 'gpt-image-2'
+image_size = '1536x1024'
+EXPECTED_size = (1536,1024)
+image_quality = 'medium'
+base_image_path = OUTPUT_DIR/'image_Gyeongju.png'
+
+
+def decoded_png(image_base64:str|None,expected_size:tuple[int,int]) -> int:
+    if not image_base64:
+        raise ValueError('빈 이미지 입니다. 확인하시기 바랍니다.')
+
+    try : 
+        image_bytes = base64.b64decode(image_base64, validate=True)  
+    except Exception as e:
+        print(f'에러코드 : {e}')
+
+    try : 
+        with Image.open(BytesIO(image_bytes)) as image:
+            image.load()
+            if image.format != 'PNG':
+                raise ValueError('반환된 이미지가 PNG 형식이 아닙니다.')
+            if image.size != expected_size:
+                raise ValueError(f'반환된 이미지 크기가 다릅니다. : {image.size}')
+    except Exception as e:
+        print(f'에러코드 : {e}')
+        
+    return image_bytes            
+            
+# 함수 안의 open(INPUT_IMAGE_PATH, 'rb')는 원본 사진을 열고, 
+# prompt=poster_prompt는 main()에서 받은 프롬프트를 편집 요청에 전달
+def generated_poster(poster_prompt: str) -> Path:
+    started_at = time.perf_counter()  
+    
+    # 원본 사진을 이용한 이미지 편집 요청
+    with open(INPUT_IMAGE_PATH, 'rb') as image_file:
+        result = client.images.edit(
+            model=model,
+            image=image_file,
+            prompt=poster_prompt,
+            size=image_size,
+            quality=image_quality,
+            output_format='png'
+        )    
+    
+    image_item = result.data[0] if result.data else None
+    image_base64 = getattr(image_item, 'b64_json', None)
+    image_bytes = decoded_png(image_base64,EXPECTED_SIZE)   # EXPECTED_size -> EXPECTED_SIZE (중복 선언 제거)
+
+    OUTPUT_DIR.mkdir(parents=True,exist_ok=True)
+    base_image_path = OUTPUT_DIR / "image_Gyeongju_analyzed.png"
+    base_image_path.write_bytes(image_bytes)   # 이미지를 파일로 실제 저장 (위 대입문 뒤에 있어야 함)
+    # base_image_path.write_bytes(image_bytes)'
+    # base_image_path = OUTPUT_DIR / "image_Gyeongju_analyzed.png"
+    finished_at = time.perf_counter() - started_at   
+    
+    return base_image_path
+
+def main() -> None:
+    try:
+        result = analyzed_main()
+        if result == '':
+            return
+
+        # [수정] "글자가 없는", "글자 넣지 않는다" 삭제 / 위쪽에 제목 글자를 넣도록 지시
+        poster_prompt = f'''
+{result}
+위 분석과 입력 사진을 참고해 경주 여행 포스터용 가로형 일러스트를 만든다.
+편안한 색상, 평면 벡터와 부드러운 3D 질감.
+위쪽에 '경주 여행' 제목 글자를 크게 넣는다. 오른쪽 아래는 빈 공간.
+숫자, 학교 로고, 워터마크, 사람 얼굴은 넣지 않는다.
+'''.strip() 
+        output_path = generated_poster(poster_prompt)
+        print(f"저장 완료: {output_path}") 
+    except Exception as e:
+        print(f'에러코드 : {e}')
+    
+if __name__ == "__main__":
+    main()    
+    
+ =================================================   
+ 
+# 배운 적 없는 코드 사용으로 다지 제작이 필요한 부분 / 이 부분 외에도 배우지 않은 코드들이 너무 많기에 다시 만들어야함 
+아에 안 배움
+from . import family_views, views 
+from django.contrib.auth import login as sign_in
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.db import connection
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+로컬 실습용 설정. 배포 환경에서는 별도의 비밀 키와 호스트 설정 필요
+DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise RuntimeError("DJANGO_SECRET_KEY 설정 필요")
+    SECRET_KEY = "django-insecure-momcare-local-development-only"
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+
+WSGI_APPLICATION = 'config.wsgi.application'
+
+# 하기 코드가 없어도 되는 이유 
+STATIC_URL = 'static/'
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR,'static'),
+]
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = 'c:/upload' 
+
+# 하기 코드를 쓰면 안 되는 이유 
+urlpatterns = [
+    path("momcare/", include("momcare.urls")),
+    path("admin/", admin.site.urls),
+]
+<ul>
+      <li>수유 {% if plan.feeding_at %}{{ plan.feeding_at|date:"m월 d일 H:i" }}{% else %}미등록{% endif %}</li>
+      <li>수면 {% if plan.sleep_at %}{{ plan.sleep_at|date:"m월 d일 H:i" }}{% else %}미등록{% endif %}</li>
+      <li>기저귀·배변 확인 {% if plan.diaper_at %}{{ plan.diaper_at|date:"m월 d일 H:i" }}{% else %}미등록{% endif %}</li>
+ </ul>
+
+-> 하기와 같이 바꿔도 되는지? 
+<ul>
+      <li>수유 {% if plan.feeding_at %}{{ plan.feeding_at|date:"yyyy-mm-dd HH24" }}{% else %}미등록{% endif %}</li>
+      <li>수면 {% if plan.sleep_at %}{{ plan.sleep_at|date:"yyyy-mm-dd HH24" }}{% else %}미등록{% endif %}</li>
+      <li>기저귀·배변 확인 {% if plan.diaper_at %}{{ plan.diaper_at|date:"yyyy-mm-dd HH24" }}{% else %}미등록{% endif %}</li>
+ </ul>
+
+(3) "—" 는 배운 적없는데. 빼도 되는지? 
+<div class="baby-metrics">
+    <span>수유 <strong>{% if baby.feeding != None %}{{ baby.feeding }}회{% else %}—{% endif %}</strong></span>
+    <span>수면 <strong>{% if baby.sleep != None %}{{ baby.sleep }}시간{% else %}—{% endif %}</strong></span>
+    <span>배변 <strong>{% if baby.diaper != None %}{{ baby.diaper }}회{% else %}—{% endif %}</strong></span>
+</div>
+
+views.py 전체 
+-> 중간 중간 배우지 않은 코드 포함되어져 있기에 사용 불가 
+아에 안 배움
+from . import family_views, views 
+from django.contrib.auth import login as sign_in
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.db import connection
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+from .forms import CareForm, CommentForm, MoodForm, PostForm, SupportInquiryForm, BabyPlanForm
+from .models import CareLog, GrowthRecord, Post, SupportInquiry, BabyPlan
+from .resources import FAQ
+
+
+frame = pd.DataFrame(rows, columns=["sleep_hours"])
+        if not frame.empty:
+            sleep = frame["sleep_hours"]
+            summary = {
+                "count": len(frame),
+                "average": round(float(sleep.mean()), 1),
+                "latest": int(sleep.iloc[0]),
+                "low": int(sleep.min()),
+                "high": int(sleep.max()),
+       }
+    return render(request, "momcare/home.html", {"summary": summary})
+
+
+@login_required
+def status(request):
+    today = timezone.localdate()
+    current = CareLog.objects.filter(user=request.user, day=today).first()
+    form = CareForm()
+    if current:
+        form = CareForm(initial={"sleep_hours": current.sleep_hours, "mood": current.mood})
+    if request.method == "POST":
+        form = CareForm(request.POST)
+        if form.is_valid():
+            CareLog.objects.update_or_create(user=request.user, day=today, defaults=form.cleaned_data)
+            return redirect("momcare:status")
+
+
+def articles(request):
+    category = request.GET.get("category", "")
+    frame = pd.read_csv(settings.BASE_DIR / "momcare/data/articles.csv")
+    if category in ["영양", "운동"]:
+        frame = frame[frame["category"] == category]
+    return render(request, "momcare/articles.html", {"articles": frame.to_dict("records"), "category": category})
+
+
+def clinics(request):
+    frame = pd.read_csv(settings.BASE_DIR / "momcare/data/hospitals.csv")
+    regions = sorted(frame["region"].unique())
+    region = request.GET.get("region", "")
+    if region:
+        frame = frame[frame["region"] == region]
+    clinics = frame.to_dict("records")
+    for clinic in clinics:
+        clinic["map_url"] = "https://map.kakao.com/link/search/" + quote(clinic["address"])
+    return render(request, "momcare/clinics.html", {"clinics": clinics, "regions": regions, "region": region})
+
+
+def chat(request):
+    return render(request, "momcare/chat.html", {
+        "faq": FAQ,
+        "ai_enabled": os.getenv("ENABLE_OPENAI_CHAT") == "1",
+    })
+
+
+    if not question or len(question) > 300:
+        return JsonResponse({"error": "질문을 1~300자로 입력하세요."}, status=400)
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "직접 질문하려면 로그인하세요."}, status=403)
+
+ 
+if request.POST.get("mode") == "ai":
+        if os.getenv("ENABLE_OPENAI_CHAT") != "1":
+            return JsonResponse({"error": "AI 연결은 현재 꺼져 있습니다. 기본 자료를 검색하거나 주제를 선택하세요."}, status=503)
+        if request.POST.get("consent") != "yes":
+            return JsonResponse({"error": "외부 전송에 동의한 경우에만 AI 검색을 이용할 수 있습니다."}, status=400)
+        api_key = os.getenv("OPENAI_API_KEY", "").strip()
+        if not api_key:
+            return JsonResponse({"error": "AI 연결에 필요한 API 키가 설정되지 않았습니다. 기본 자료는 계속 이용할 수 있습니다."}, status=503)
+        from openai import OpenAIError
+        from .ai_lookup import classify_question
+        try:
+            matched_topic = classify_question(question, api_key)
+        except OpenAIError:
+            return JsonResponse({"error": "AI 연결에 실패했습니다. 기본 자료를 검색하거나 주제를 선택하세요."}, status=503)
+        if matched_topic in FAQ:
+            return JsonResponse(FAQ[matched_topic])
+        return JsonResponse({"error": "등록된 자료에서 맞는 주제를 찾지 못했습니다. 위의 자료를 선택해 주세요."}, status=422)
+
+
+def post_detail(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    form = CommentForm()
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect("momcare:login")
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.post = post
+            comment.author = request.user
+            comment.save()
+            return redirect("momcare:post_detail", pk=pk)
+    comments = post.comments.select_related("author")
+    return render(request, "momcare/post.html", {"post": post, "form": form, "comments": comments})
+
+
+@login_required
+def post_write(request):
+    form = PostForm()
+    if request.method == "POST":
+        form = PostForm(request.POST)
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.author = request.user
+            post.save()
+            return redirect("momcare:post_detail", pk=post.pk)
+    return render(request, "momcare/form.html", {"title": "게시글 쓰기", "form": form, "button": "등록"})
+
+
+@login_required
+def post_edit(request, pk):
+    post = get_object_or_404(Post, pk=pk, author=request.user)
+    form = PostForm(instance=post)
+    if request.method == "POST":
+        form = PostForm(request.POST, instance=post)
+        if form.is_valid():
+            form.save()
+            return redirect("momcare:post_detail", pk=pk)
+    return render(request, "momcare/form.html", {"title": "게시글 수정", "form": form, "button": "저장"})
+
+
+@login_required
+@require_POST
+def post_delete(request, pk):
+    post = get_object_or_404(Post, pk=pk, author=request.user)
+    post.delete()
+    return redirect("momcare:board")
+
+
+def care(request):
+    baby = None
+    plan = None
+    if request.user.is_authenticated:
+        # 내 계정이 오늘 입력한 가장 최근 생활기록 조회
+        baby = GrowthRecord.objects.filter(owner=request.user, day=timezone.localdate()).first()
+        plan = BabyPlan.objects.filter(user=request.user).first()
+    return render(request, "momcare/care.html", {"baby": baby, "plan": plan})
+
+
+@login_required
+def inquiries(request):
+    form = SupportInquiryForm()
+    if request.method == "POST":
+        form = SupportInquiryForm(request.POST)
+        if form.is_valid():
+            inquiry = form.save(commit=False)
+            inquiry.author = request.user
+            inquiry.save()
+            return redirect("momcare:inquiries")
+    entries = SupportInquiry.objects.filter(author=request.user).order_by("-created_at", "-pk")
+    return render(request, "momcare/inquiries.html", {"form": form, "entries": entries})
+
+
+[엄마케어.상담] 
+커뮤니티 항목 자체가 없는데. 왜 이 앱 파일 내 board.html이 있어야하는지? 
+메인 페이지 커뮤니티가 있는데 왜 이 부분을 넣은 건지? 커뮤니티는 하나만 존재해야함
+각 지역별로의 상담 가능, 진료 가능 병원 리스트가 안 보임 
+AI상담을 뉘해선 opne ai 토큰을 얼마나 써여하는지에 대한 정보 하나도 없음 
+form.html은 왜 있는건지?
+
+1. no. photo 
+# 배운적 없는 코드 
+
+로컬 실습용 설정. 배포 환경에서는 별도의 비밀 키와 호스트 설정 필요
+DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise RuntimeError("DJANGO_SECRET_KEY 설정 필요")
+    SECRET_KEY = "django-insecure-momcare-local-development-only"
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+
+
+# 하기 코드가 없어도 되는 이유 
+STATIC_URL = 'static/'
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR,'static'),
+]
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = 'c:/upload' 
+
+# 하기 코드를 쓰면 안 되는 이유 
+urlpatterns = [
+    path("momcare/", include("momcare.urls")),
+    path("admin/", admin.site.urls),
+]
+
+아에 안 배움 
+import osfrom urllib.parse import quote
+from django.contrib.auth import login as sign_in
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.db import connection
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from .forms import CareForm, CommentForm, MoodForm, PostForm, SupportInquiryForm, BabyPlanForm
+from .models import CareLog, GrowthRecord, Post, SupportInquiry, BabyPlan
+from .resources import FAQ
+
+views.py
+전체 코드 거의 다 안배움!!! 
+중간 중간 배운 것이 있긴 하지만 거의 다 안 배움 
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,18 @@
+{% extends 'momcare/care_base.html' %}
+{% block title %}영양·운동 정보 · 엄마케어{% endblock %}
+{% block care_content %}
+<h1>영양·운동 정보</h1>
+<nav class="filters" aria-label="정보 분류">
+  <a href="{% url 'momcare:articles' %}" {% if not category %}aria-current="page"{% endif %}>전체</a>
+  <a href="?category=영양" {% if category == '영양' %}aria-current="page"{% endif %}>영양</a>
+  <a href="?category=운동" {% if category == '운동' %}aria-current="page"{% endif %}>운동</a>
+</nav>
+<div class="columns">
+  {% for article in articles %}
+  <article class="panel">
+    <span class="category">{{ article.category }}</span>
+    <h2>{{ article.title }}</h2><p>{{ article.body }}</p><a href="{{ article.source }}">{{ article.agency }} 원문</a>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

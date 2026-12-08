@@ -1,0 +1,13 @@
+하루안아 이미지 출처
+
+1. 메인 스크랩북
+파일: momcare/static/momcare/scrapbook.webp
+출처: OpenAI 이미지 생성으로 하루안아 메인용 제작
+내용: AI로 생성된 가상의 아기 놀이·낮잠 장면. 실제 가족 앨범 사진 없음.
+
+2. 엄마케어·상담
+파일: momcare/static/momcare/mom-moment.webp
+출처: OpenAI 이미지 생성으로 하루안아 엄마케어·상담용 제작
+내용: AI로 생성된 가상의 엄마와 아기 장면.
+
+화면의 이미지 캡션과 독립 HTML 미리보기에도 출처 표기.

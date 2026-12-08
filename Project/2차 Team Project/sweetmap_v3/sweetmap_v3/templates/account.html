@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<div class="hero"><h1>{{ heading }}</h1><img src="/static/fruits/strawberry.svg" alt="딸기"></div><section class="panel"><form method="post">{% csrf_token %}{{ form.as_p }}<button>{{ heading }}</button></form><p><a href="/signup/">회원가입</a> · <a href="/login/">로그인</a></p></section>{% endblock %}

@@ -1,0 +1,15 @@
+{# haru/care/templates/care/mom_list.html : 기록 조회 (본인 기록만) #}
+{% extends 'care/base.html' %}
+{% block title %}기록 조회 · 하루안아{% endblock %}
+{% block content %}
+<div class="pagehead"><a class="back" href="{% url 'index' %}" aria-label="홈으로">‹</a><h1>기록 조회</h1></div>
+{% if notice %}<div class="msg warn" role="alert">{{ notice }}</div>{% endif %}
+{% if count > 0 %}
+<div class="box"><div class="sub">최근 {{ count }}번 기록의 평균 수면</div><div class="bigger">{{ avg }}시간</div></div>
+{% endif %}
+{% for r in records %}
+<div class="card item"><b>{{ r.date }}</b><span class="tag2">{{ r.mood }}</span><div>수면 {{ r.sleep_hours }}시간</div>{% if r.memo %}<div class="sub">{{ r.memo }}</div>{% endif %}</div>
+{% endfor %}
+{% if total_rows == 0 %}<div class="card">아직 기록이 없어요. 아래 버튼으로 첫 기록을 남겨 보세요.</div>{% endif %}
+<a class="btn brand full" href="{% url 'care_mom' %}">기록 남기기</a>
+{% endblock %}

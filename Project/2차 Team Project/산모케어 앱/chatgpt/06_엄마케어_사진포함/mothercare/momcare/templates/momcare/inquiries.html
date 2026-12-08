@@ -1,0 +1,27 @@
+{% extends 'momcare/base.html' %}
+{% load static %}
+{% block content %}
+<h1>고객센터 문의</h1>
+<form method="post">
+  {% csrf_token %}
+<label for="id_title">
+  제목
+</label>
+<input id="id_title" name="title" type="text">
+<label for="id_body">
+  내용
+</label>
+<input id="id_body" name="body" type="text">
+  <button type="submit">저장</button>
+</form>
+<section>
+{% for row in rows %}
+  <article>
+    <p>제목 {{ row.title }}</p>
+    <p>내용 {{ row.body }}</p>
+  </article>
+{% empty %}
+  <p>아직 기록이 없습니다.</p>
+{% endfor %}
+</section>
+{% endblock %}

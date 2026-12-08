@@ -1,0 +1,28 @@
+{# momcare_pjt/care/templates/care/institutions.html : 상담 기관 안내 #}
+{% extends 'care/base.html' %}
+{% block content %}
+<h2>상담 기관 안내</h2>
+<input type="text" id="kw" placeholder="기관명, 유형, 지역으로 검색">
+<br><br>
+<table id="tbl">
+  <thead><tr><th>기관</th><th>유형</th><th>전화</th><th>지역</th><th>비고</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr><td>{{ row.name }}</td><td>{{ row.type }}</td><td>{{ row.phone }}</td><td>{{ row.region }}</td><td>{{ row.note }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<script>
+  // 추가: 검색창에 글자를 입력하면 표의 줄을 보이거나 숨김
+  $('#kw').on('keyup', function () {
+    var kw = $(this).val();
+    $('#tbl tbody tr').each(function () {
+      if ($(this).text().indexOf(kw) >= 0) {
+        $(this).show();
+      } else {
+        $(this).hide();
+      }
+    });
+  });
+</script>
+{% endblock %}

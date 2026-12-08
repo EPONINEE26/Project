@@ -1,0 +1,33 @@
+{% extends 'momcare/care_base.html' %}
+{% block title %}육아질문상담 · 엄마케어{% endblock %}
+{% block care_content %}
+<section class="panel">
+  <h1>육아질문상담</h1>
+  <p>질문의 핵심 단어로 등록된 육아 안내 자료를 찾습니다. 증상, 약, 응급 상황은 의료진에게 문의하세요. 긴급 상황은 <a href="tel:119">119</a>로 연락하세요.</p>
+  <form id="topic-form" method="post" action="{% url 'momcare:chat_answer' %}">
+    {% csrf_token %}
+    <div class="filters">
+    {% for key, item in faq.items %}
+      <button name="topic" value="{{ key }}" type="submit" class="secondary">{{ item.title }}</button>
+    {% endfor %}
+    </div>
+  </form>
+  {% if request.session.session_id %}
+  <form id="question-form" method="post" action="{% url 'momcare:chat_answer' %}">
+    {% csrf_token %}
+    <p><label for="question">직접 질문하기</label>
+    <textarea id="question" name="question" required maxlength="300" rows="3" placeholder="예시  아기를 어떤 자세로 재워야 하나요?"></textarea></p>
+    <button type="submit" name="mode" value="local">기본 자료 검색</button>
+    
+  </form>
+  {% else %}<p>직접 질문하려면 <a href="{% url 'member:login' %}?next={% url 'momcare:chat' %}">로그인</a>하세요.</p>{% endif %}
+  <div class="note" id="answer" aria-live="polite" hidden>
+    <strong id="answer-title"></strong>
+    <p id="answer-text"></p>
+    <a id="answer-source" hidden>공식 안내 보기</a>
+  </div>
+</section>
+{% load static %}
+<script src="{% static 'momcare/jquery.min.js' %}" defer></script>
+<script src="{% static 'momcare/chat.js' %}" defer></script>
+{% endblock %}

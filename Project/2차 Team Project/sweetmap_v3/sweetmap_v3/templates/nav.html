@@ -1,0 +1,1 @@
+<a href="/community/">커뮤니티</a>{% if user.is_authenticated %}<span>{{ user.username }}님</span><form method="post" action="/logout/" style="display:inline">{% csrf_token %}<button>로그아웃</button></form>{% else %}<a href="/login/">로그인</a><a href="/signup/">회원가입</a>{% endif %}
