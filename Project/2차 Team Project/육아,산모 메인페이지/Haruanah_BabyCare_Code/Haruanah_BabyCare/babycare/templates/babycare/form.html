@@ -1,0 +1,10 @@
+{% extends "babycare/base.html" %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ title }}</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">저장</button>
+  </form>
+</section>
+{% endblock %}

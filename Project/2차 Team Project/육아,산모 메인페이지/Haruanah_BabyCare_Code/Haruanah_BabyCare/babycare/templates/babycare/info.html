@@ -1,0 +1,8 @@
+{% extends "babycare/base.html" %}
+{% block content %}
+<section class="card">
+  <h1>{{ title }}</h1>
+  <p>{{ description }}</p>
+  <ul>{% for label,url in links %}<li><a class="link" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a></li>{% endfor %}</ul>
+</section>
+{% endblock %}

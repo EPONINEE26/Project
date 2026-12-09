@@ -1,0 +1,25 @@
+{% extends "babycare/base.html" %}
+{% block content %}
+<section class="card">
+  <h1>돌봄 기록</h1>
+  <form class="actions" method="get">
+    <label>날짜 <input name="day" type="date" value="{{ day }}"></label>
+    <label>유형 <select name="kind"><option value="">전체</option>{% for code,label in kinds %}<option value="{{ code }}"{% if kind == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <button type="submit">조회</button>
+    <a class="button light" href="{% url 'babycare:record_new' %}">기록 추가</a>
+  </form>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+</section>
+{% for item in items %}
+<article class="card">
+  <h2>{{ item.get_kind_display }} · {{ item.record_date|date:"Y-m-d" }} {{ item.record_time|time:"H:i" }}</h2>
+  {% include "babycare/record_value.html" %}
+  {% if item.temperature is not None %}<p>체온 {{ item.temperature }}°C</p>{% endif %}
+  {% if item.condition_note %}<p>{{ item.condition_note }}</p>{% endif %}
+  <div class="actions">
+    <a class="button light" href="{% url 'babycare:record_edit' item.pk %}">수정</a>
+    <details><summary>삭제</summary><form method="post" action="{% url 'babycare:record_delete' item.pk %}">{% csrf_token %}<span>이 기록을 삭제할까요?</span> <button type="submit" class="light">삭제 확인</button></form></details>
+  </div>
+</article>
+{% empty %}<p class="card">조건에 맞는 돌봄 기록이 없어요. <a class="link" href="{% url 'babycare:record_new' %}">아기 상태 입력</a></p>{% endfor %}
+{% endblock %}

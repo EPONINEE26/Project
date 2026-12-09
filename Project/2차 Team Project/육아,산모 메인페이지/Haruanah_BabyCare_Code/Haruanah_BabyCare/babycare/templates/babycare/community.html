@@ -1,0 +1,6 @@
+{% extends "babycare/base.html" %}
+{% block content %}
+<section class="card"><h1>육아 커뮤니티</h1><p>육아 경험과 정보를 나눠 보세요. 아이와 가족을 식별할 수 있는 정보는 게시물에 적지 마세요.</p><a class="button" href="{% url 'babycare:post_new' %}">글쓰기</a></section>
+{% for item in posts %}<article class="card"><h2><a class="link" href="{% url 'babycare:post_detail' item.pk %}">{{ item.title }}</a></h2><small>{{ item.created_at|date:"Y-m-d" }}</small></article>
+{% empty %}<p class="card">아직 게시글이 없어요.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "babycare/base.html" %}
+{% block content %}
+<section class="card">
+  <h1>이유식·발달 가이드</h1>
+  <p>월령대를 선택해 참고 자료를 찾아보세요.</p>
+  <nav class="actions" aria-label="월령대">{% for key in groups %}<a class="button light" href="?group={{ key|urlencode }}">{{ key }}</a>{% endfor %}</nav>
+  <p><a class="link" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} ›</a></p>
+  <a class="button" href="{% url 'babycare:community' %}">육아 경험 공유</a>
+</section>
+{% endblock %}

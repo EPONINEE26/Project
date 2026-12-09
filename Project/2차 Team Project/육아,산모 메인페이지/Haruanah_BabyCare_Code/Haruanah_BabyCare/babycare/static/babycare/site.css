@@ -1,0 +1,45 @@
+:root{--ink:#20291e;--green:#456336;--pale:#e8efdb;--line:#ded9cd;--paper:#fff;--bg:#f9f7f1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"맑은 고딕","Apple SD Gothic Neo",sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #496b40;outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:4px;background:white;z-index:5}
+.shell{width:min(100% - 32px,1080px);margin:auto}
+.site-header{background:white;border-bottom:1px solid var(--line)}
+.header-row,.account,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.header-row{min-height:65px;justify-content:space-between}
+.brand{font-weight:800;color:var(--green);font-size:1.34rem;line-height:1.15}
+small{display:block;font-size:.78rem;color:#4c5348}
+.header-row nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:.85rem}
+.header-row nav a{padding:5px 4px;border-radius:6px}
+.header-row nav a:hover,.tiles a:hover{background:var(--pale)}
+main{padding-block:20px}
+footer{border-top:1px solid var(--line);padding:15px;text-align:center;color:#555}
+.banner{background:linear-gradient(110deg,#e3efd2,#f4ecda);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:52% 48%;align-items:center;margin-bottom:16px}
+.banner-copy{padding:24px 24px 24px 32px}
+.banner-copy small{background:#d8e6c8;border-radius:12px;width:fit-content;padding:2px 9px}
+.banner h1{margin:8px 0;color:#365132;font-size:clamp(1.35rem,3.2vw,2.25rem);line-height:1.22}
+.banner-photo{aspect-ratio:455 / 239;background-image:url('reference.png');background-repeat:no-repeat;background-size:295.38% auto;background-position:77.4% 17.6%}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card,.tiles a{display:block;border:1px solid var(--line);border-radius:13px;background:var(--paper);padding:15px;margin-bottom:12px;box-shadow:0 2px 4px #3a332a0d}
+.narrow{max-width:680px;margin:0 auto}
+h1,h2,p{margin-top:0}
+h2{font-size:1.13rem;margin-bottom:5px}
+hr{border:0;border-top:1px solid var(--line);margin-block:13px}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.tiles a{text-align:center;min-height:86px;display:grid;align-content:center}
+.tiles.routine{grid-template-columns:repeat(3,minmax(0,1fr))}
+.button,button{display:inline-block;border:1px solid var(--green);background:var(--green);color:white;border-radius:7px;padding:6px 11px;font:inherit;font-size:.86rem;cursor:pointer}
+.light{background:white;color:#2c3b28;border-color:var(--line)}
+form{margin:0}
+input:not([type=checkbox]),select,textarea{max-width:100%;padding:7px;border:1px solid #b4bfb0;border-radius:6px;font:inherit}
+form > p label{display:block;font-weight:700}
+form > p input,form > p textarea,form > p select{width:100%}
+.errorlist{color:#8d241e}
+.check{display:block;margin:5px 0}
+.link{text-decoration:underline;color:#385830}
+.answer{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.post-body{margin:12px 0;overflow-wrap:anywhere}
+@media(max-width:780px){.header-row{padding:8px 0}.header-row nav{order:3;width:100%}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.banner-copy{padding:15px}}
+@media(max-width:510px){.twocol{grid-template-columns:1fr}.banner{grid-template-columns:1fr}.banner-photo{aspect-ratio:455 / 239}.shell{width:calc(100% - 22px)}.tiles{gap:6px}.tiles a{padding:6px}.tiles.routine{grid-template-columns:1fr}.account{gap:5px}}

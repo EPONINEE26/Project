@@ -1,0 +1,14 @@
+{% extends "babycare/base.html" %}
+{% block content %}
+<h1>수면·배변·수유 정보</h1>
+<p>유형별로 마지막에 입력한 내용을 보여드려요.</p>
+<div class="tiles routine">
+{% for label,item in items %}
+  <section class="card"><h2>{{ label }}</h2>
+    {% if item %}<p>{{ item.record_date|date:"Y-m-d" }} {{ item.record_time|time:"H:i" }}</p>{% include "babycare/record_value.html" %}
+    {% else %}<p>아직 기록이 없어요.</p>{% endif %}
+  </section>
+{% endfor %}
+</div>
+<a class="button" href="{% url 'babycare:records' %}">돌봄 기록 보기</a>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "babycare/base.html" %}
+{% block content %}
+<section class="card">
+  <h1>AI 상담</h1>
+  <p>주제를 선택하거나 질문에 주제 단어를 넣어 등록된 FAQ를 찾아보세요.</p>
+  <form method="post" class="actions">{% csrf_token %}
+    {% for topic,answer,url in topics %}<button type="submit" class="light" name="topic" value="{{ topic }}">{{ topic }}</button>{% endfor %}
+  </form>
+  <form method="post" class="actions">{% csrf_token %}
+    <label>질문 <input name="query" maxlength="100" placeholder="예: 수유 기록은 어디서 보나요?" required></label>
+    <button type="submit">FAQ 찾기</button>
+  </form>
+  {% if submitted %}
+    {% for topic,answer,url in results %}<article class="answer"><h2>{{ topic }}</h2><p>{{ answer }}</p><a class="link" href="{{ url }}" target="_blank" rel="noopener noreferrer">관련 기관 정보</a></article>
+    {% empty %}<p role="status">일치하는 FAQ가 없어요. 위에서 주제를 하나 선택해 보세요.</p>{% endfor %}
+  {% endif %}
+  <p><small>질문은 서버에 저장하거나 외부 서비스에 전송하지 않아요.</small></p>
+</section>
+{% endblock %}

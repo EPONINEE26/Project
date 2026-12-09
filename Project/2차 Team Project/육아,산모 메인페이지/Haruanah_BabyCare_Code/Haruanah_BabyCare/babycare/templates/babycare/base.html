@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ title|default:"아기케어·상담" }} | 하루안아</title>
+  <link rel="stylesheet" href="{% static 'babycare/site.css' %}">
+</head>
+<body>
+<a class="skip" href="#content">본문 바로가기</a>
+<header class="site-header">
+  <div class="shell header-row">
+    <a class="brand" href="{% url 'babycare:home' %}">하루안아 <small>아기 케어·상담</small></a>
+    <nav aria-label="주 메뉴">
+      <a href="{% url 'babycare:home' %}">홈</a>
+      <a href="{% url 'babycare:records' %}">아기 기록</a>
+      <a href="{% url 'babycare:development' %}">발달체크</a>
+      <a href="{% url 'babycare:support' %}">상담 기관</a>
+      <a href="{% url 'babycare:clinics' %}">소아진료</a>
+      <a href="{% url 'babycare:faq' %}">AI 상담</a>
+      <a href="{% url 'babycare:community' %}">육아 커뮤니티</a>
+    </nav>
+    <div class="account">
+      {% if request.user.is_authenticated %}
+        <span>{{ request.user.username }}님</span>
+        <form method="post" action="{% url 'babycare:logout' %}">{% csrf_token %}<button type="submit" class="light">로그아웃</button></form>
+      {% else %}
+        <a class="button light" href="{% url 'babycare:login' %}">로그인</a>
+        <a class="button" href="{% url 'babycare:signup' %}">회원가입</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+<main id="content" class="shell">{% block content %}{% endblock %}</main>
+<footer class="shell">하루안아 · 아기케어·상담 · 발달체크 응답 미저장</footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "babycare/base.html" %}
+{% block content %}
+<article class="card">
+  <h1>{{ post.title }}</h1><small>{{ post.created_at|date:"Y-m-d" }}</small>
+  <div class="post-body">{{ post.body|linebreaksbr }}</div>
+  <div class="actions">
+    <a class="button light" href="{% url 'babycare:community' %}">목록</a>
+    {% if request.user == post.member %}
+      <a class="button light" href="{% url 'babycare:post_edit' post.pk %}">수정</a>
+      <details><summary>삭제</summary><form method="post" action="{% url 'babycare:post_delete' post.pk %}">{% csrf_token %}<span>게시글을 삭제할까요?</span> <button type="submit" class="light">삭제 확인</button></form></details>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

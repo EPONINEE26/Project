@@ -1,0 +1,20 @@
+{% extends "babycare/base.html" %}
+{% block content %}
+<section class="card">
+  <h1>발달체크</h1>
+  <p>관찰한 모습을 확인하는 연습용 점검표예요. 응답은 저장하지 않아요.</p>
+  <form method="get" class="actions">
+    <label>월령대 <select name="group" required><option value="">선택</option>{% for key in groups %}<option{% if key == group %} selected{% endif %}>{{ key }}</option>{% endfor %}</select></label>
+    <button type="submit">문항 보기</button>
+  </form>
+  {% if questions %}
+    <form method="post" action="?group={{ group|urlencode }}">{% csrf_token %}
+      <fieldset><legend>{{ group }} 관찰 예시</legend>
+        {% for item in questions %}<label class="check"><input type="checkbox" name="checked" value="{{ item }}"> {{ item }}</label>{% endfor %}
+      </fieldset>
+      <button type="submit">확인</button>
+    </form>
+  {% endif %}
+  {% if submitted %}<p role="status">관찰 항목 {{ count }}개를 체크했어요. 발달 판정은 제공하지 않아요.</p><a class="link" href="{% url 'babycare:guide' %}?group={{ group|urlencode }}">발달 가이드</a>{% endif %}
+</section>
+{% endblock %}

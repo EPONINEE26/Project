@@ -1,0 +1,3 @@
+{% if item.kind == 'FEED' %}<p>수유량 {{ item.feed_ml }}mL</p>
+{% elif item.kind == 'SLEEP' %}<p>수면 {{ item.sleep_min }}분</p>
+{% elif item.diaper_note %}<p>{{ item.diaper_note }}</p>{% endif %}
