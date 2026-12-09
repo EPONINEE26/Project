@@ -1,0 +1,16 @@
+{% extends 'momcare/base.html' %}
+{% load static %}
+{% block content %}
+<h1>산후우울 자가체크</h1>
+<p>최근 마음 상태와 일상에서 힘든 점을 돌아보세요. 답변은 저장하지 않습니다.</p>
+<form method="post">
+  {% csrf_token %}
+  <label for="mood">요즘 기분과 일상에서 힘든 점</label>
+  <textarea id="mood" name="mood"></textarea>
+  <button type="submit">도움 안내 보기</button>
+</form>
+{% if submitted %}
+  <p>힘든 감정이 계속된다면 의료기관 또는 상담 기관에 문의할 수 있습니다.</p>
+  <a href="{% url 'momcare:support' %}">상담 기관 안내</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'momcare/base.html' %}
+{% block title %}회원 · 가족 · 엄마케어{% endblock %}
+{% block content %}
+<h1>마이페이지</h1>
+<p>내 계정 {{ request.session.session_id }}</p>
+{% if member %}
+<section class="panel">
+  <h2>{{ member.family.name }}</h2>
+  <p>아래 코드를 함께 기록할 가족에게 전달하세요.</p>
+  <label for="invite-code">가족 초대 코드</label>
+  <input id="invite-code" readonly value="{{ member.family.code }}" size="33">
+  <h3>참여한 가족</h3>
+  <ul>{% for item in members %}<li>{{ item.user.username }}</li>{% endfor %}</ul>
+  <p>기록을 저장할 때 가족 공유를 선택하면 이 그룹에 표시됩니다.</p>
+</section>
+{% else %}
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<div class="columns">
+  <section class="panel">
+    <h2>가족 그룹 만들기</h2>
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="action" value="create">
+      <p><label for="family-name">가족 이름</label><input id="family-name" name="name" maxlength="40" required></p>
+      <button type="submit">그룹 만들기</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>초대로 참여하기</h2>
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="action" value="join">
+      <p><label for="join-code">초대 코드</label><input id="join-code" name="code" maxlength="32" required></p>
+      <button type="submit">가족 그룹 참여</button>
+    </form>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

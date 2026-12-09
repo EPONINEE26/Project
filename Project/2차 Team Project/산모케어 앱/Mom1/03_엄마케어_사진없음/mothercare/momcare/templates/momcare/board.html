@@ -1,0 +1,25 @@
+{% extends 'momcare/base.html' %}
+{% block title %}커뮤니티 게시판 · 엄마케어{% endblock %}
+{% block content %}
+<h1>커뮤니티 게시판</h1>
+<p>게시글과 댓글은 공개됩니다. 개인을 식별할 수 있는 정보는 올리지 마세요.</p>
+<div class="actions">
+  <form class="filters" method="get"><label for="q">제목 검색</label><input id="q" name="q" value="{{ query }}" maxlength="100"><button type="submit">검색</button></form>
+  <a class="button" href="{% url 'momcare:post_write' %}">글쓰기</a>
+</div>
+<div class="panel">
+  {% for post in page %}
+  <article class="row">
+    <h2><a href="{% url 'momcare:post_detail' post.pk %}">{{ post.title }}</a></h2>
+    <p>{{ post.author.username }} · {{ post.created_at|date:"Y-m-d" }}</p>
+  </article>
+  {% empty %}<p>표시할 게시글이 없습니다.</p>{% endfor %}
+  {% if last_page > 1 %}
+  <nav class="filters" aria-label="게시판 페이지">
+    {% if previous_page %}<a href="?q={{ query|urlencode }}&amp;page={{ previous_page }}">이전</a>{% endif %}
+    <span>{{ page_number }} / {{ last_page }}</span>
+    {% if page_number < last_page %}<a href="?q={{ query|urlencode }}&amp;page={{ next_page }}">다음</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

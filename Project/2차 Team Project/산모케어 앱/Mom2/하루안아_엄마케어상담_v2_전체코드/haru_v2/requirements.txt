@@ -1,0 +1,4 @@
+django
+pandas
+openai
+python-dotenv

@@ -1,0 +1,18 @@
+{# haru/care/templates/care/signup.html : 회원가입 #}
+{% extends 'care/base.html' %}
+{% block title %}회원가입 · 하루안아{% endblock %}
+{% block content %}
+<div class="pagehead"><a class="back" href="{% url 'index' %}" aria-label="홈으로">‹</a><h1>회원가입</h1></div>
+{% if error %}<div class="msg warn" role="alert">{{ error }}</div>{% endif %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <label for="username">아이디</label>
+  <input type="text" id="username" name="username" autocomplete="username">
+  <label for="password">비밀번호</label>
+  <input type="password" id="password" name="password" autocomplete="new-password">
+  <label for="password2">비밀번호 확인</label>
+  <input type="password" id="password2" name="password2" autocomplete="new-password">
+  <button type="submit" class="btn brand full">가입하기</button>
+  <p class="sub center">이름, 전화번호 같은 개인정보는 받지 않아요.</p>
+</form>
+{% endblock %}

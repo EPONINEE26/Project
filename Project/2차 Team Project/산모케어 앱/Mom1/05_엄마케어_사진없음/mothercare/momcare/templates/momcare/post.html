@@ -1,0 +1,33 @@
+{% extends 'momcare/base.html' %}
+{% load static %}
+{% block content %}
+{% for topic in topics %}
+<h1>{{ topic.title }}</h1>
+<p>{{ topic.body }}</p>
+{% if request.session.session_id == topic.member_id %}
+<form method="post">
+  {% csrf_token %}
+  <label for="title">제목</label>
+  <input id="title" name="title" value="{{ topic.title }}" maxlength="100" required>
+  <label for="body">내용</label>
+  <textarea id="body" name="body" required>{{ topic.body }}</textarea>
+  <button name="action" value="edit">수정</button>
+  <button name="action" value="delete" formnovalidate>삭제</button>
+</form>
+{% endif %}
+{% for reply in replies %}
+  <p>{{ reply.member.nickname }} · {{ reply.body }}</p>
+{% endfor %}
+{% if request.session.session_id %}
+<form method="post">
+  {% csrf_token %}
+  <label for="reply">댓글</label>
+  <textarea id="reply" name="body" required></textarea>
+  <button name="action" value="reply">댓글 등록</button>
+</form>
+{% endif %}
+{% empty %}
+  <p>게시글이 없습니다.</p>
+{% endfor %}
+<a href="{% url 'momcare:board' %}">게시판</a>
+{% endblock %}

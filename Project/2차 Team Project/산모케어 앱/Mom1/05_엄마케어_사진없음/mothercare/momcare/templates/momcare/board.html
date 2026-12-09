@@ -1,0 +1,20 @@
+{% extends 'momcare/base.html' %}
+{% load static %}
+{% block content %}
+<h1>커뮤니티</h1>
+{% if request.session.session_id %}
+<form method="post">
+  {% csrf_token %}
+  <label for="title">제목</label>
+  <input id="title" name="title" maxlength="100" required>
+  <label for="body">내용</label>
+  <textarea id="body" name="body" required></textarea>
+  <button type="submit">글쓰기</button>
+</form>
+{% endif %}
+{% for topic in topics %}
+  <p>
+    <a href="{% url 'momcare:post_detail' topic.pk %}">{{ topic.title }}</a>
+  </p>
+{% endfor %}
+{% endblock %}

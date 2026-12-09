@@ -1,0 +1,7 @@
+{# haru/care/templates/care/ai_result.html : AI 질문 결과 조각 (ajax로 받음) #}
+{% if message %}
+<div class="msg warn" role="alert">{{ message }}</div>
+{% endif %}
+{% if answer %}
+<div class="card item"><b>AI 답변</b><div class="pre">{{ answer }}</div><div class="sub">일반 정보이며 진단이나 치료를 대신하지 않아요.</div></div>
+{% endif %}

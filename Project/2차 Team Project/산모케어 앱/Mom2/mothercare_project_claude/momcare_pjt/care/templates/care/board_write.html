@@ -1,0 +1,14 @@
+{# momcare_pjt/care/templates/care/board_write.html : 글쓰기 #}
+{% extends 'care/base.html' %}
+{% block content %}
+<h2>글쓰기</h2>
+<p class="note">이름 연락처 주소 같은 개인정보는 적지 마세요. 닉네임을 사용하세요.</p>
+{% if error %}<p class="warn">{{ error }}</p>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  <p><input type="text" name="title" placeholder="제목"></p>
+  <p><input type="text" name="writer" placeholder="닉네임"></p>
+  <p><textarea name="content" rows="8" placeholder="내용"></textarea></p>
+  <button type="submit">등록</button>
+</form>
+{% endblock %}

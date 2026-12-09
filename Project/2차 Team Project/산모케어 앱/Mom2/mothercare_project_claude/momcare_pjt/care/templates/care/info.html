@@ -1,0 +1,18 @@
+{# momcare_pjt/care/templates/care/info.html : 영양·운동 정보 (판다스로 읽은 CSV 표시) #}
+{% extends 'care/base.html' %}
+{% block content %}
+<h2>영양·운동 정보</h2>
+<p>
+  <a href="?category=전체">전체</a> |
+  <a href="?category=영양">영양</a> |
+  <a href="?category=운동">운동</a>
+  (현재: {{ category }})
+</p>
+{% for row in rows %}
+<div class="card">
+  <b>[{{ row.category }}] {{ row.title }}</b>
+  <p>{{ row.content }}</p>
+  {% if row.caution %}<p class="note">주의: {{ row.caution }}</p>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

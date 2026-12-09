@@ -1,0 +1,60 @@
+{% extends 'momcare/care_base.html' %}
+{% load static %}
+{% block title %}엄마케어·상담 · 하루안아{% endblock %}
+{% block care_content %}
+<section class="mom-welcome" aria-labelledby="care-app-title">
+  <div class="mom-intro">
+    <h1 id="care-app-title">엄마케어·상담</h1>
+    <p>오늘, 엄마는 어떤 하루였나요?</p>
+    <a class="haru-primary" href="{% url 'momcare:status' %}">산모 건강 체크 <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="paper-art paper-art-care" aria-hidden="true"><span></span><i></i><b></b></div>
+</section>
+
+<section class="mom-actions" aria-label="산모 케어 바로가기">
+  <a class="mom-action mom-action-mood" href="{% url 'momcare:mood' %}">
+    <span class="mom-icon" aria-hidden="true">♡</span>
+    <div><h2>산후우울 자가체크</h2><p>응답 저장 없이 마음 점검</p></div>
+    <span class="mom-arrow" aria-hidden="true">→</span>
+  </a>
+  <a class="mom-action mom-action-ai" href="{% url 'momcare:chat' %}">
+    <span class="mom-icon" aria-hidden="true">✦</span>
+    <div><h2>육아질문상담</h2><p>주제별 공식 자료와 질문 검색</p></div>
+    <span class="mom-arrow" aria-hidden="true">→</span>
+  </a>
+</section>
+
+<section class="haru-panel baby-today" aria-labelledby="baby-today-title">
+  <h2 id="baby-today-title">아기 생활기록</h2>
+  {% if request.session.session_id %}
+  <p>내 계정의 오늘 마지막 기록</p>
+  <div class="baby-metrics">
+    <span>수유 <strong>{% if baby.feeding != None %}{{ baby.feeding }}회{% else %}—{% endif %}</strong></span>
+    <span>수면 <strong>{% if baby.sleep != None %}{{ baby.sleep }}시간{% else %}—{% endif %}</strong></span>
+    <span>배변 <strong>{% if baby.diaper != None %}{{ baby.diaper }}회{% else %}—{% endif %}</strong></span>
+  </div>
+  {% else %}<p>수유·수면·배변을 기록하고 로그인 후 확인하세요.</p>{% endif %}
+  <a href="{% url 'momcare:growth' %}">생활기록 열기 →</a>
+  <details class="baby-plan">
+    <summary>다음 생활 계획 보기</summary>
+    {% if request.session.session_id %}
+    <p>보호자가 직접 입력한 계획</p>
+    <ul>
+      <li>수유 {% if plan.feeding_at %}{{ plan.feeding_at|date:"m월 d일 H:i" }}{% else %}미등록{% endif %}</li>
+      <li>수면 {% if plan.sleep_at %}{{ plan.sleep_at|date:"m월 d일 H:i" }}{% else %}미등록{% endif %}</li>
+      <li>기저귀·배변 확인 {% if plan.diaper_at %}{{ plan.diaper_at|date:"m월 d일 H:i" }}{% else %}미등록{% endif %}</li>
+    </ul>
+    {% endif %}
+    <a href="{% url 'momcare:baby_plan' %}">내 생활 계획 입력하기 →</a>
+  </details>
+</section>
+
+<section class="mom-directory" aria-labelledby="mom-directory-title">
+  <h2 id="mom-directory-title">필요한 도움</h2>
+  <div class="mom-link-list">
+    <a href="{% url 'momcare:support' %}"><strong>상담 기관 안내</strong><span>기관·연락처</span><b aria-hidden="true">→</b></a>
+    <a href="{% url 'momcare:clinics' %}"><strong>야간·휴일 소아진료</strong><span>가까운 진료기관</span><b aria-hidden="true">→</b></a>
+    <a href="{% url 'momcare:articles' %}"><strong>영양·운동 정보</strong><span>식사·운동 자료와 출처</span><b aria-hidden="true">→</b></a>
+  </div>
+</section>
+{% endblock %}

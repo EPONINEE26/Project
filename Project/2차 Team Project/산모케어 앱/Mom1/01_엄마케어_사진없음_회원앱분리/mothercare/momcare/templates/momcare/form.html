@@ -1,0 +1,8 @@
+{% extends 'momcare/base.html' %}
+{% block title %}{{ title }} · 엄마케어{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>{{ title }}</h1>
+  <form method="post">{% csrf_token %}{% if error %}<p role="alert">{{ error }}</p>{% endif %}<p><label>제목 <input name="title" maxlength="100" required value="{{ post_title }}"></label></p><p><label>내용 <textarea name="body" maxlength="2000" rows="6" required>{{ post_body }}</textarea></label></p><button type="submit">{{ button }}</button></form>
+</section>
+{% endblock %}
