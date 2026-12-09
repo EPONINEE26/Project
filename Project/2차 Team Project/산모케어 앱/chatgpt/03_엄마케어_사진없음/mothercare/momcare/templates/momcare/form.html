@@ -1,8 +1,0 @@
-{% extends 'momcare/base.html' %}
-{% block title %}{{ title }} · 엄마케어{% endblock %}
-{% block content %}
-<section class="panel">
-  <h1>{{ title }}</h1>
-  <form method="post">{% csrf_token %}{% if post_inputs %}{% if error %}<p role="alert">{{ error }}</p>{% endif %}<p><label>제목 <input name="title" maxlength="100" required value="{{ post_title }}"></label></p><p><label>내용 <textarea name="body" maxlength="2000" rows="6" required>{{ post_body }}</textarea></label></p>{% else %}{% if error %}<p role="alert">{{ error }}</p>{% endif %}<p><label>아이디 <input name="id" value="{{ username }}" required maxlength="30"></label></p><p><label>닉네임 <input name="nickname" value="{{ nickname }}" required maxlength="60"></label></p><p><label>비밀번호 <input type="password" name="pw" maxlength="100" autocomplete="new-password" required></label></p><p><label>비밀번호 확인 <input type="password" name="pw_again" maxlength="100" autocomplete="new-password" required></label></p><p>실습용으로만 쓸 비밀번호를 입력하세요.</p>{% endif %}<button type="submit">{{ button }}</button></form>
-</section>
-{% endblock %}

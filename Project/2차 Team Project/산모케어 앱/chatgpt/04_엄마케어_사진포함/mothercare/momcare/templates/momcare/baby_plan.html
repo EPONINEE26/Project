@@ -1,9 +1,0 @@
-{% extends 'momcare/care_base.html' %}
-{% block title %}아기 생활 계획 · 하루안아{% endblock %}
-{% block care_content %}
-<section class="panel">
-  <h1>아기 생활 계획</h1>
-  <p>보호자가 직접 입력하는 일정입니다. 삭제할 항목은 날짜와 시간을 지운 뒤 저장하세요.</p>
-  <form method="post">{% csrf_token %}{% if error %}<p role="alert">{{ error }}</p>{% endif %}<p><label>다음 수유 계획 <input name="feeding_at" type="datetime-local" value="{{ values.feeding_at }}"></label></p><p><label>다음 수면 계획 <input name="sleep_at" type="datetime-local" value="{{ values.sleep_at }}"></label></p><p><label>다음 기저귀·배변 확인 계획 <input name="diaper_at" type="datetime-local" value="{{ values.diaper_at }}"></label></p><button type="submit">계획 저장</button></form>
-</section>
-{% endblock %}
