@@ -59,7 +59,7 @@ def signup(request):
             member = Member.objects.create(username=username, password=password)
             request.session['uid'] = member.id                # 로그인 상태 저장
             request.session['uname'] = member.username
-            return redirect('care_index')
+            return redirect('index')
     return render(request, 'care/signup.html', {'error': error})
 
 
@@ -74,7 +74,7 @@ def login_view(request):
         else:
             request.session['uid'] = rows[0].id
             request.session['uname'] = rows[0].username
-            return redirect('care_index')
+            return redirect('index')
     return render(request, 'care/login.html', {'error': error})
 
 
