@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>하루안아(가칭) — 한국어 완역 데이터·자료 허브</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-cream: #FCFBF8;
+      --surface: #FFFFFF;
+      --ink: #1E293B;
+      --muted: #64748B;
+      --coral: #E26D5A;
+      --coral-soft: #FDF1EE;
+      --sage: #3D7A6E;
+      --sage-soft: #EEF6F4;
+      --border: #E8E4DC;
+    }
+    body {
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tab-btn-active {
+      background-color: var(--ink);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(30, 41, 59, 0.14);
+    }
+    .chip-active {
+      background-color: var(--coral);
+      color: #FFFFFF;
+      border-color: var(--coral);
+    }
+    .chip-sage-active {
+      background-color: var(--sage);
+      color: #FFFFFF;
+      border-color: var(--sage);
+    }
+    .card-hover {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(30, 41, 59, 0.12);
+      border-color: #D6CFC4;
+    }
+    .toast-enter {
+      animation: toastSlide 0.22s ease-out forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F4F1EA; }
+    ::-webkit-scrollbar-thumb { background: #D5CEC2; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B8AFA0; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#FCFBF8]/95 backdrop-blur border-b border-[#E8E4DC]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#E26D5A] to-[#D9886A] flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">하루안아 <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#FDF1EE] text-[#C85543] border border-[#F5D5CE]">가칭</span></h1>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#EEF6F4] text-[#2F665B] border border-[#CFE4DF]">공식 자료 31건 한국어 완역</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">AI 기반 아이 생체 패턴 예측 및 육아·산모 통합 서비스 · 팀장 윤건희 | 팀원 나은철·이나경·이소윤</p>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" aria-label="주요 메뉴">
+        <button data-tab="hub" class="tab-btn tab-btn-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+          <span>데이터·자료실</span>
+          <span class="text-[11px] px-1.5 py-0.2 rounded-md bg-white/20">31</span>
+        </button>
+        <button data-tab="ia" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-[#F2EFE8] whitespace-nowrap transition">
+          메뉴구조도 (IA)
+        </button>
+        <button data-tab="erd" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-[#F2EFE8] whitespace-nowrap transition">
+          DB 설계서 (13)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== TAB 1: DATA & RESOURCE HUB ==================== -->
+    <section id="panel-hub" class="tab-panel space-y-5">
+      <!-- Quick KPI & Action Banner -->
+      <div class="bg-white rounded-2xl border border-[#E8E4DC] p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">공공데이터·임상논문·AI 데이터셋 통합 다운로드 허브</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              첨부 기획서 2종의 글로벌 출처(한국·네덜란드·미국·국제)와 한국 공공데이터포털 OpenAPI·파일데이터를 모두 한국어로 번역해 정리했습니다.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btn-export-csv" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#EEF6F4] text-[#2F665B] hover:bg-[#DFEFEA] border border-[#CFE4DF] transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              CSV 내려받기
+            </button>
+            <button id="btn-export-json" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              JSON 내려받기
+            </button>
+            <button id="btn-copy-md" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#FDF1EE] text-[#C85543] hover:bg-[#FAE3DD] border border-[#F5D5CE] transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              마크다운 목록 복사
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Bookmark Bar -->
+        <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input id="search-input" type="text" placeholder="키워드 검색 (예: 식약처, 예방접종, 산후우울, 울음소리, 수면, OpenAPI, WHO... / 키로 바로 입력)"
+              class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#DDD7CC] bg-[#FCFBF8] text-sm focus:outline-none focus:ring-2 focus:ring-[#E26D5A]/40 focus:border-[#E26D5A]" />
+            <button id="btn-clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold px-1.5 py-0.5 rounded">✕</button>
+          </div>
+          <button id="btn-toggle-bookmarks" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-[#DDD7CC] bg-white text-slate-700 hover:bg-[#F7F4EE] transition flex items-center justify-center gap-1.5 shrink-0">
+            <svg class="w-4 h-4 text-[#E26D5A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            <span>내 자료함</span>
+            <span id="bookmark-count" class="px-1.5 py-0.2 rounded-full text-[11px] bg-[#FDF1EE] text-[#C85543]">0</span>
+          </button>
+        </div>
+
+        <!-- Multi-Filter Rows -->
+        <div class="mt-4 pt-3.5 border-t border-[#F0ECE4] space-y-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1.5 w-14 shrink-0">지역·출처</span>
+            <div id="filter-region" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1.5 w-14 shrink-0">자료 유형</span>
+            <div id="filter-type" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1.5 w-14 shrink-0">적용 기능</span>
+            <div id="filter-module" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Counter Bar -->
+      <div class="flex items-center justify-between px-1">
+        <p class="text-xs sm:text-sm text-slate-600">
+          검색 결과 <strong id="result-count" class="text-slate-900 font-bold">31</strong>건
+          <span id="active-filter-summary" class="text-slate-400 ml-1"></span>
+        </p>
+        <button id="btn-reset-filters" class="hidden text-xs font-semibold text-[#C85543] hover:underline">필터 초기화</button>
+      </div>
+
+      <!-- Resource Cards Grid -->
+      <div id="resource-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden bg-white rounded-2xl border border-[#E8E4DC] p-10 text-center">
+        <p class="text-sm font-semibold text-slate-700">조건에 맞는 자료가 없습니다.</p>
+        <p class="text-xs text-slate-500 mt-1">검색어를 줄이거나 필터를 초기화해 전체 31건의 자료를 확인해 보세요.</p>
+        <button id="btn-empty-reset" class="mt-4 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">전체 자료 보기</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MENU STRUCTURE (IA) ==================== -->
+    <section id="panel-ia" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-[#E8E4DC] p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">하루안아 전체 메뉴구조도 (IA) 초안</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">첨부 기획서 2종을 통합한 6대 메뉴 구조입니다. 팀원별 담당자를 배정하고 연동 데이터셋을 바로 조회할 수 있습니다.</p>
+        </div>
+        <button id="btn-copy-ia" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shrink-0">
+          메뉴구조도 Markdown 복사
+        </button>
+      </div>
+      <div id="ia-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: DB SCHEMA (ERD) ==================== -->
+    <section id="panel-erd" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-[#E8E4DC] p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">통합 데이터베이스 설계서 (13개 핵심 테이블)</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">생체 패턴 예측(AI), 알레르기·대변 이미지 보안(AES-256 / 30일 자동파기), 산모 K-EPDS 및 근거 출처 테이블을 통합했습니다.</p>
+        </div>
+        <button id="btn-copy-erd" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shrink-0">
+          DB 명세 Markdown 복사
+        </button>
+      </div>
+
+      <!-- Security & Policy Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-[#FDF1EE] border border-[#F5D5CE] rounded-xl p-3.5">
+          <p class="text-xs font-bold text-[#B94A38]">민감정보 암호화 (AES-256)</p>
+          <p class="text-xs text-slate-700 mt-1">알레르기 기록, 대변 분석 이미지, 산후우울(K-EPDS) 점수는 칼럼 단위 암호화 적용</p>
+        </div>
+        <div class="bg-[#EEF6F4] border border-[#CFE4DF] rounded-xl p-3.5">
+          <p class="text-xs font-bold text-[#2F665B]">이미지 30일 자동 파기</p>
+          <p class="text-xs text-slate-700 mt-1">대변·피부·성분표 OCR 업로드 이미지는 분석 완료 후 30일 경과 시 배치 자동 삭제</p>
+        </div>
+        <div class="bg-slate-100 border border-slate-200 rounded-xl p-3.5">
+          <p class="text-xs font-bold text-slate-800">의료법 비진단 준수</p>
+          <p class="text-xs text-slate-700 mt-1">AI 분석 결과는 '참고·선별 안내'로 표기하고 Red Flag 감지 시 달빛어린이병원 연계</p>
+        </div>
+      </div>
+
+      <div id="erd-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#E8E4DC] bg-white/70 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>하루안아(가칭) 프로젝트 데이터·자료 허브 · 모든 외부 링크는 검증된 공식 공공·학술 출처로 직접 연결됩니다.</span>
+      <span>단축키: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px]">/</kbd> 빠른 검색</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED 31 SOURCES (100% KOREAN TRANSLATED + ORIGINAL TITLES)
+    // =========================================================================
+    const RESOURCES = [
+      // --- 한국 공공데이터 · 기관 (14건) ---
+      {
+        id: 'kr-01',
+        region: '한국',
+        type: '공식 가이드·포털',
+        modules: ['산모·우울케어', '생체 패턴·24시 케어'],
+        org: '보건복지부 (육아정책연구소)',
+        year: '2025',
+        titleKo: '2024년 산후조리 실태조사 결과 발표',
+        titleOrig: '보건복지부 공식 보도자료 (산모 3,221명 조사)',
+        summaryKo: '산모 3,221명 대상 전국 실태조사. 평균 산후조리 기간 30.7일, 본인집 이용 84.2%(평균 22.3일·125.5만 원), 산후조리원 이용 85.5%(평균 12.6일·286.5만 원), 배우자 육아휴직 17.4% 등 핵심 통계 수록.',
+        usageTip: '하루안아 기획서 시장 근거 및 퇴원 후 재가 24시 산모케어 핵심 페인포인트 인용',
+        url: 'https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1484525'
+      },
+      {
+        id: 'kr-02',
+        region: '한국',
+        type: '파일데이터',
+        modules: ['성장·유전', '건강검진·응급'],
+        org: '질병관리청 (KDCA)',
+        year: '2026',
+        titleKo: '2017 소아청소년 성장도표 및 성장상태 측정계산기',
+        titleOrig: 'KDCA 소아청소년 성장도표 (3세 미만 WHO 기준 도입, 2027 개정 추진)',
+        summaryKo: '만 0~18세 신장·체중·머리둘레 백분위수 표준 표와 LMS 파라미터를 제공. 3세 미만은 WHO 성장기준을 적용하며 백분위 계산 로직 구현의 국가 표준 근거.',
+        usageTip: '성장 관리 탭 백분위 그래프, 성장 속도 이상 알림 및 BABY_PROFILE 기준치 탑재',
+        url: 'https://www.kdca.go.kr/kdca/5458/subview.do'
+      },
+      {
+        id: 'kr-03',
+        region: '한국',
+        type: '공식 가이드·포털',
+        modules: ['건강검진·응급'],
+        org: '질병관리청 예방접종도우미',
+        year: '2026',
+        titleKo: '국가예방접종(NIP) 표준예방접종일정표 및 지원 안내',
+        titleOrig: '질병관리청 NIP 공식 포털',
+        summaryKo: '출생 직후 BCG·B형간염부터 만 12세까지 무료 지원되는 국가예방접종(NIP) 표준 일정, 교차접종 기준, 지정 의료기관 조회 정보 제공.',
+        usageTip: '생년월일 입력 시 자동 접종 캘린더 생성 및 D-7 푸시 알림 기준표로 활용',
+        url: 'https://nip.kdca.go.kr/'
+      },
+      {
+        id: 'kr-04',
+        region: '한국',
+        type: 'OpenAPI',
+        modules: ['건강검진·응급'],
+        org: '질병관리청 (공공데이터포털)',
+        year: '2025',
+        titleKo: '예방접종(대상 감염병 관련) 정보 OpenAPI',
+        titleOrig: '공공데이터포털 #15084296 (XML, 자동승인, 개발계정 일 10,000건)',
+        summaryKo: '국가예방접종 대상 감염병별 상세 정보, 접종 시기, 주의사항을 XML 형식으로 실시간 조회할 수 있는 공식 OpenAPI. 즉시 자동승인으로 개발 연동이 빠름.',
+        usageTip: 'CHECKUP_SCHEDULE 테이블의 백신별 상세 안내 모달 실시간 연동',
+        url: 'https://www.data.go.kr/data/15084296/openapi.do'
+      },
+      {
+        id: 'kr-05',
+        region: '한국',
+        type: '파일데이터',
+        modules: ['산모·우울케어'],
+        org: '행정안전부·보건복지부 (공공데이터포털)',
+        year: '2025',
+        titleKo: '전국산후조리원표준데이터 (위치·요금·영업상태)',
+        titleOrig: '공공데이터포털 #15114131 (CSV/JSON/OpenAPI)',
+        summaryKo: '전국 산후조리원의 위치 좌표, 영업 상태, 일반실·특실 14일 기준 이용요금, 임산부·영유아 정원 등 표준화된 공공 데이터셋.',
+        usageTip: '산모 케어 탭 내 주변 산후조리원 비교·지도 검색 기능 구현',
+        url: 'https://www.data.go.kr/data/15114131/standard.do'
+      },
+      {
+        id: 'kr-06',
+        region: '한국',
+        type: '파일데이터',
+        modules: ['AI 모델 학습', '생체 패턴·24시 케어'],
+        org: 'AI-Hub (한국지능정보사회진흥원 NIA)',
+        year: '2024',
+        titleKo: '영유아 행동 영상 데이터(631) 및 어린이 음성 데이터셋(266)',
+        titleOrig: 'AI-Hub 공식 인공지능 학습용 데이터셋 #631',
+        summaryKo: '영유아의 일상 행동(수면, 수유, 놀이, 위험 자세 등) 영상 라벨링 데이터 및 어린이 음성·울음 발화 학습 데이터. 회원가입 및 신청 후 무료 다운로드 가능.',
+        usageTip: '하루안아 AI 생체·울음 패턴 분류 모델 파인튜닝 및 시연용 테스트 데이터 확보',
+        url: 'https://aihub.or.kr/aihubdata/data/view.do?dataSetSn=631'
+      },
+      {
+        id: 'kr-07',
+        region: '한국',
+        type: '공식 가이드·포털',
+        modules: ['건강검진·응급', '생체 패턴·24시 케어'],
+        org: '국립중앙의료원 (E-Gen / 아이안심톡)',
+        year: '2026',
+        titleKo: '달빛어린이병원(전국 157곳) 및 24시 소아 응급의료정보망',
+        titleOrig: '아이안심톡 / 중앙응급의료센터(NEDIS) 소아 야간·휴일 진료 조회',
+        summaryKo: '평일 야간과 휴일에도 소아 경증 환자가 외래 진료를 받을 수 있는 전국 157곳 달빛어린이병원 및 소아전문응급의료센터 실시간 운영 정보.',
+        usageTip: '야간 고열·대변 Red Flag 감지 시 가장 가까운 야간 진료 병원 즉시 연결',
+        url: 'https://icaretok.nemc.or.kr/pec/portal/med/medSearchListPage.do?medGbn=hospital'
+      },
+      {
+        id: 'kr-08',
+        region: '한국',
+        type: '공식 가이드·포털',
+        modules: ['산모·우울케어'],
+        org: '국립중앙의료원 / 보건복지부 아이사랑',
+        year: '2025',
+        titleKo: '중앙난임·임산부심리상담센터 (출산 후 36개월 1:1 상담)',
+        titleOrig: '국립중앙의료원 공식 상담 안내 (1644-7373)',
+        summaryKo: '임신 중 또는 출산 후 36개월 이내 산모와 배우자를 대상으로 전문 심리검사 및 1:1 무료 상담을 제공하는 국가 공식 심리지원 기관 안내.',
+        usageTip: 'K-EPDS 자가진단 고위험군(10점 이상) 판정 시 원터치 상담 연결 배너 적용',
+        url: 'https://www.nmc.or.kr/nmc/contents/nmc22762276_roles'
+      },
+      {
+        id: 'kr-09',
+        region: '한국',
+        type: '공식 가이드·포털',
+        modules: ['건강검진·응급', '성장·유전'],
+        org: '통계청(KOSIS) / 국민건강보험공단',
+        year: '2026',
+        titleKo: '영유아 건강검진 8차 및 구강검진 4차 표준 안내',
+        titleOrig: '국민건강보험 영유아 검진 시기(생후 14~35일 1차 ~ 66~71개월 8차)',
+        summaryKo: '생후 14~35일(1차)부터 66~71개월(8차)까지 총 8회 영유아 건강검진과 4회 구강검진의 월령별 검진 항목(K-DST 발달선별 포함) 공식 안내.',
+        usageTip: '건강 관리 탭 월령별 검진 타임라인 및 문진표 사전 작성 체크리스트 구성',
+        url: 'https://www.guro.go.kr/health/contents.do?key=1357&'
+      },
+      {
+        id: 'kr-10',
+        region: '한국',
+        type: 'OpenAPI',
+        modules: ['이유식·알레르기', '산모·우울케어'],
+        org: '식품의약품안전처 (공공데이터포털)',
+        year: '2025',
+        titleKo: '식품영양성분DB정보 OpenAPI (이유식·산모 식단 연동)',
+        titleOrig: '공공데이터포털 #15127578 (REST/JSON·XML)',
+        summaryKo: '식약처 공식 식품별 열량, 탄수화물, 단백질, 지방, 철분, 칼슘, 나트륨 등 세부 영양성분과 식품코드를 실시간 조회하는 OpenAPI.',
+        usageTip: '이유식 레시피 영양 자동 계산 및 산모 수유기 부족 영양소 추천 엔진 연동',
+        url: 'https://www.data.go.kr/data/15127578/openapi.do'
+      },
+      {
+        id: 'kr-11',
+        region: '한국',
+        type: '파일데이터',
+        modules: ['이유식·알레르기', '산모·우울케어'],
+        org: '식품의약품안전처 (K-FIND)',
+        year: '2025',
+        titleKo: 'K-FIND 식품영양성분 통합 데이터베이스 (엑셀·CSV 일괄 내려받기)',
+        titleOrig: '식품안전나라 식품영양성분 데이터베이스 웹 포털',
+        summaryKo: '원재료·가공식품·음식별 통합 영양성분 데이터를 웹에서 검색하거나 엑셀/CSV 파일로 일괄 다운로드해 내부 DB에 바로 적재할 수 있는 공식 포털.',
+        usageTip: '초기 DB 시딩(Seeding)용 식재료 마스터 테이블 및 알레르기 유발 원재료 매핑',
+        url: 'https://various.foodsafetykorea.go.kr/nutrient/'
+      },
+      {
+        id: 'kr-12',
+        region: '한국',
+        type: 'OpenAPI',
+        modules: ['건강검진·응급'],
+        org: '건강보험심사평가원 (공공데이터포털)',
+        year: '2025',
+        titleKo: '병원정보서비스 OpenAPI (소아청소년과·산부인과 위치 조회)',
+        titleOrig: '공공데이터포털 #15001698 (진료과목·좌표·전화번호)',
+        summaryKo: '전국 병·의원의 진료과목 코드(소아청소년과, 산부인과 등), X/Y 좌표, 전화번호, 종별 정보를 실시간 조회하는 심평원 공식 OpenAPI.',
+        usageTip: '내 주변 소아과·영유아검진 기관 검색 및 지도 마커 표시에 활용',
+        url: 'https://www.data.go.kr/data/15001698/openapi.do'
+      },
+      {
+        id: 'kr-13',
+        region: '한국',
+        type: '파일데이터',
+        modules: ['건강검진·응급'],
+        org: '건강보험심사평가원 (공공데이터포털)',
+        year: '2025',
+        titleKo: '전국 병의원 및 약국 현황 파일데이터 (분기별 ZIP)',
+        titleOrig: '공공데이터포털 #15051059 (CSV 일괄 다운로드)',
+        summaryKo: '전국 의료기관과 약국의 주소, 진료과목, 야간·휴일 진료 여부를 분기별 ZIP 파일로 일괄 제공하는 파일데이터. 대량 로컬 캐싱에 최적.',
+        usageTip: 'API 호출 한도 절약을 위한 백엔드 병원·약국 마스터 DB 일괄 적재',
+        url: 'https://www.data.go.kr/data/15051059/fileData.do'
+      },
+      {
+        id: 'kr-14',
+        region: '한국',
+        type: '파일데이터',
+        modules: ['이유식·알레르기', '산모·우울케어'],
+        org: '한국영양학회 (보건복지부)',
+        year: '2025',
+        titleKo: '2025 한국인 영양소 섭취기준(KDRIs) 공개자료실',
+        titleOrig: '한국영양학회 KDRIs 공식 PDF·요약표 다운로드',
+        summaryKo: '영아(0~5개월, 6~11개월), 유아(1~2세, 3~5세), 임신부·수유부별 에너지·철분·칼슘·비타민D·엽산 권장섭취량 및 상한섭취량 공식 기준.',
+        usageTip: '산모 수유기 영양 진단 및 월령별 이유식 일일 목표 섭취량 기준표 적용',
+        url: 'https://www.kns.or.kr/fileroom/fileroom.asp?BoardID=Kdr'
+      },
+
+      // --- 네덜란드 임상연구 · 코호트 · AI 센서 (4건) ---
+      {
+        id: 'nl-01',
+        region: '네덜란드',
+        type: '임상·학술논문',
+        modules: ['산모·우울케어', '생체 패턴·24시 케어'],
+        org: '에라스무스 메디컬 센터 (Erasmus MC)',
+        year: '2020',
+        titleKo: '위험 기반 맞춤형 산후조리(Kraamzorg) 군집 무작위 대조시험',
+        titleOrig: 'Risk-guided maternity care Cluster-RCT (PMC7679010)',
+        summaryKo: '네덜란드 16개 산후케어 기관 1,579명 대상 RCT. 산모 위험도 평가에 따라 맞춤형 케어를 배분한 결과, 모성 역량 저하 위험이 31% 유의하게 감소(보정 OR 0.69, P=0.046).',
+        usageTip: '산모 초기 위험도 설문 기반 맞춤형 데일리 케어 강도 자동 조절 로직 근거',
+        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7679010/'
+      },
+      {
+        id: 'nl-02',
+        region: '네덜란드',
+        type: '임상·학술논문',
+        modules: ['산모·우울케어'],
+        org: '마스트리흐트 대학병원 & 시코냐 크람조르그',
+        year: '2020',
+        titleKo: '산후케어 전문인력 연속 돌봄 임상시험 (Continuous Care Trial)',
+        titleOrig: 'Maastricht UMC+ & Cicogna Kraamzorg Continuous Care Trial (PMID: 33238898)',
+        summaryKo: '출산 직후 가정 방문 전문인력(Kraamzorg)이 일관된 프로토콜로 연속 돌봄을 제공할 때 산모의 심리적 안정과 육아 자신감이 향상됨을 검증한 연구.',
+        usageTip: '조리원 퇴소 후 가정 내 24시 연속 케어 가이드 및 일일 체크리스트 UX 설계 근거',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/33238898/'
+      },
+      {
+        id: 'nl-03',
+        region: '네덜란드',
+        type: '임상·학술논문',
+        modules: ['성장·유전', '이유식·알레르기'],
+        org: '에라스무스 MC 로테르담',
+        year: '2024',
+        titleKo: '제너레이션 R(Generation R) 출생 코호트 종단 연구',
+        titleOrig: 'The Generation R Study (9,778명 산모·영유아 전향적 코호트, PMID: 16826450)',
+        summaryKo: '9,778명의 산모와 영유아를 태아기부터 장기 추적한 유럽 대표 출생 코호트. 초기 성장 패턴, 가족력, 영양 섭취가 소아기 발달·알레르기에 미치는 영향 규명.',
+        usageTip: '가족력 기반 알레르기 위험도 가중치 및 초기 성장 추적 지표 설계 참고',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/16826450/'
+      },
+      {
+        id: 'nl-04',
+        region: '네덜란드',
+        type: '임상·학술논문',
+        modules: ['AI 모델 학습', '생체 패턴·24시 케어'],
+        org: '위트레흐트 대학교 & 아인트호벤 공대 (TU/e)',
+        year: '2023',
+        titleKo: '비접촉 UWB 레이더 및 비디오 액티그래피 기반 영아 수면 모니터링',
+        titleOrig: 'Contactless UWB Radar & Video Actigraphy Infant Sleep Monitoring (PMC10670397)',
+        summaryKo: '아기 몸에 웨어러블을 부착하지 않고 초광대역(UWB) 레이더와 영상 움직임 분석만으로 수면 단계(렘/비렘)와 호흡 패턴을 정밀 측정하는 비접촉 AI 센서 연구.',
+        usageTip: '하루안아 3단계 생체 패턴 예측(수면-수유 주기)의 비접촉 센서 확장 로드맵 근거',
+        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10670397/'
+      },
+
+      // --- 미국 임상지침 · 공공감시 · 병원 AI (6건) ---
+      {
+        id: 'us-01',
+        region: '미국',
+        type: '공식 가이드·포털',
+        modules: ['생체 패턴·24시 케어', '건강검진·응급'],
+        org: '미국소아과학회 (AAP, Pediatrics)',
+        year: '2022',
+        titleKo: '수면 관련 영아 돌연사(SIDS) 예방 최신 안전 수면 지침',
+        titleOrig: 'Sleep-Related Infant Deaths: Updated 2022 Recommendations',
+        summaryKo: '미국 내 연 약 3,500명의 수면 관련 영아 사망 예방을 위한 국제 표준 지침. 반듯하게 눕히기, 단단한 평면(경사 10° 이하), 같은 방 분리수면, 푹신한 침구 제거 원칙 명시.',
+        usageTip: '야간 수면 기록·모니터링 화면 내 안전 수면 체크리스트 및 경고 가이드 탑재',
+        url: 'https://publications.aap.org/pediatrics/article/150/1/e2022057990/188304/Sleep-Related-Infant-Deaths-Updated-2022'
+      },
+      {
+        id: 'us-02',
+        region: '미국',
+        type: '공식 가이드·포털',
+        modules: ['산모·우울케어'],
+        org: '미국산부인과학회 (ACOG)',
+        year: '2018',
+        titleKo: '제4임신기(출산 후 12주) 산후관리 최적화 권고안 No. 736',
+        titleOrig: 'ACOG Committee Opinion No. 736: Optimizing Postpartum Care (PMID: 29683911)',
+        summaryKo: '출산 후 12주를 "제4임신기(Fourth Trimester)"로 정의하고, 정서·수유·피임·수면·신체회복·만성질환 관리 등 6대 영역을 3주 이내 초기 평가부터 연속 관리하도록 권고.',
+        usageTip: '산모 케어 탭의 출산 후 주차별(1~12주) 회복 체크리스트 6대 카테고리 구조화',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/29683911/'
+      },
+      {
+        id: 'us-03',
+        region: '미국',
+        type: '파일데이터',
+        modules: ['산모·우울케어'],
+        org: '미국 질병통제예방센터 (US CDC PRAMS)',
+        year: '2023',
+        titleKo: '산후우울 증상 발현 시점 분석 보고서 (PDF 원문)',
+        titleOrig: 'Timing of Postpartum Depressive Symptoms (N=32,659, CDC PCD 2023)',
+        summaryKo: '산모 32,659명 분석 결과 13%가 산후우울을 경험하며, 출산 후 9~10개월 후기 우울군(7.2%) 중 57.4%는 초기(2~6개월)에 무증상이었음을 입증. 장기 추적의 필수 근거.',
+        usageTip: '초기 6주 이후에도 생후 3·6·9·12개월 정기 K-EPDS 재검사 알림 스케줄링 근거',
+        url: 'https://www.cdc.gov/pcd/issues/2023/pdf/23_0107.pdf'
+      },
+      {
+        id: 'us-04',
+        region: '미국',
+        type: '공식 가이드·포털',
+        modules: ['성장·유전', '건강검진·응급'],
+        org: '미국 질병통제예방센터 (US CDC)',
+        year: '2026',
+        titleKo: '영유아 발달 이정표 조기 선별 가이드 (생후 2개월~5세)',
+        titleOrig: 'Learn the Signs. Act Early. Developmental Milestones',
+        summaryKo: '생후 2개월부터 만 5세까지 사회·정서, 언어·의사소통, 인지, 운동 4개 영역별 정상 발달 이정표 체크리스트 제공. 75% 이상의 아동이 도달하는 시점 기준으로 개정.',
+        usageTip: '국내 K-DST 검진 사이 공백 월령에 제공하는 간편 발달 자가체크 문항 참고',
+        url: 'https://www.cdc.gov/act-early/milestones/index.html'
+      },
+      {
+        id: 'us-05',
+        region: '미국',
+        type: '임상·학술논문',
+        modules: ['AI 모델 학습', '산모·우울케어'],
+        org: '뉴욕-프레스비테리안 & 웨일 코넬 의대',
+        year: '2026',
+        titleKo: '전자의무기록(EHR) 기반 산후우울 AI 임상 의사결정 지원 연구',
+        titleOrig: 'Epic EHR AI Clinician Tool Flags Postpartum Depression Risk (BMJ Open 2026)',
+        summaryKo: '임신·출산 기록을 분석해 산후우울 고위험 산모를 자동 선별하고 의료진에게 알림을 제공하는 AI 임상지원 도구(CDS)의 무작위 대조시험 적용 사례.',
+        usageTip: '산모 데일리 기록(수면·피로·기분)과 K-EPDS를 결합한 조기 경고 AI UX 참고',
+        url: 'https://www.nyp.org/advances/article/womens-health/ai-clinician-tool-flags-pregnant-patients-at-risk-for-postpartum-depression'
+      },
+      {
+        id: 'us-06',
+        region: '미국',
+        type: '임상·학술논문',
+        modules: ['AI 모델 학습', '산모·우울케어'],
+        org: '시더스-사이나이 병원 (Cedars-Sinai)',
+        year: '2024',
+        titleKo: '공정성 보정 머신러닝 기반 산후우울 위험 예측 모델',
+        titleOrig: 'Machine Learning Used to Predict Postpartum Depression Risk (JAMA Network Open 2024)',
+        summaryKo: '인구통계학적 편향을 보정한 머신러닝 모델로 산후우울 고위험군을 조기 예측. 단순 설문보다 과거 병력·수면·스트레스 변수의 조합이 예측력을 높임을 확인.',
+        usageTip: 'AI_ANALYSIS_REPORT 산모 위험도 스코어링 시 피처 선정 및 편향 방지 참고',
+        url: 'https://www.cedars-sinai.org/newsroom/machine-learning-used-to-predict-postpartum-depression-risk/'
+      },
+
+      // --- 국제 기구 · AI 학술지 (7건) ---
+      {
+        id: 'gl-01',
+        region: '국제·AI',
+        type: '공식 가이드·포털',
+        modules: ['산모·우울케어', '생체 패턴·24시 케어'],
+        org: '세계보건기구 (WHO)',
+        year: '2022',
+        titleKo: '생후 42일 산모·신생아 산후관리 63개 국제 권고안',
+        titleOrig: 'WHO Recommendations on Maternal and Newborn Care for a Positive Postnatal Experience',
+        summaryKo: '출산 후 6주(42일) 동안 산모와 신생아의 신체·정신 건강, 모유수유, 위험 징후 평가, 가정 내 돌봄을 포괄하는 63개 글로벌 표준 권고안(PDF 다운로드 지원).',
+        usageTip: '신생아 초기 42일 집중 케어 프로토콜 및 일일 알림 콘텐츠 원천 텍스트',
+        url: 'https://www.who.int/publications/i/item/9789240045989'
+      },
+      {
+        id: 'gl-02',
+        region: '국제·AI',
+        type: '파일데이터',
+        modules: ['성장·유전'],
+        org: '세계보건기구 (WHO)',
+        year: '2025',
+        titleKo: '영유아(0~5세) 국제 표준 성장기준 데이터셋 (MGRS)',
+        titleOrig: 'WHO Child Growth Standards (6개국 8,440명 다기관 성장기준)',
+        summaryKo: '6개국 8,440명의 건강한 영유아를 기반으로 구축된 0~5세 표준 신장·체중·BMI·머리둘레 Z-score 및 백분위수 엑셀/CSV 테이블 직접 다운로드 제공.',
+        usageTip: '질병관리청 3세 미만 성장도표와 동일한 국제 표준 Z-score 계산 테이블 확보',
+        url: 'https://www.who.int/tools/child-growth-standards/standards'
+      },
+      {
+        id: 'gl-03',
+        region: '국제·AI',
+        type: '파일데이터',
+        modules: ['산모·우울케어'],
+        org: '경제협력개발기구 (OECD)',
+        year: '2025',
+        titleKo: 'OECD 가족 데이터베이스 (70개 가족·모자보건·아동 웰빙 지표)',
+        titleOrig: 'OECD Family Database (국제 비교 엑셀·통계 시트)',
+        summaryKo: '출산율, 육아휴직 사용률, 영아사망률, 보육 인프라 등 70개 핵심 지표를 국가별로 비교할 수 있는 공식 통계 데이터셋.',
+        usageTip: '발표 자료 및 사업계획서 내 한국 vs OECD 육아·산후지원 현황 비교 차트 제작',
+        url: 'https://www.oecd.org/en/data/datasets/oecd-family-database.html'
+      },
+      {
+        id: 'gl-04',
+        region: '국제·AI',
+        type: '임상·학술논문',
+        modules: ['AI 모델 학습', '생체 패턴·24시 케어'],
+        org: 'PubMed / PMC',
+        year: '2026',
+        titleKo: '영아 울음소리 분류를 위한 머신러닝 체계적 문헌고찰',
+        titleOrig: 'Machine Learning for Infant Cries Classification (PMC12804663, 17편 리뷰)',
+        summaryKo: '영아 울음소리 분류 AI 연구 17편을 종합 비교한 최신 체계적 문헌고찰. 배고픔·졸림·불편함·통증 분류에서 특징 추출(MFCC 등)과 딥러닝 결합 시 최고 99.82% 정확도 달성.',
+        usageTip: '하루안아 울음소리 분석 파이프라인 아키텍처 선정 및 벤치마크 근거 자료',
+        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12804663/'
+      },
+      {
+        id: 'gl-05',
+        region: '국제·AI',
+        type: '임상·학술논문',
+        modules: ['AI 모델 학습', '생체 패턴·24시 케어'],
+        org: '미국 국립보건원 (NIH / PMC)',
+        year: '2022',
+        titleKo: '딥러닝(CNN/LSTM) 기반 영아 울음소리 4클래스 인식 모델',
+        titleOrig: 'Deep Learning for Infant Cry Recognition (PMC9141218)',
+        summaryKo: '400~500Hz 핵심 대역과 10초 오디오 윈도우를 활용해 CNN과 LSTM 결합 모델로 영아 울음을 4개 상태로 분류하는 실전 구현 파라미터 제시.',
+        usageTip: '오디오 전처리(샘플링·10초 윈도우·스펙트로그램) 및 추론 API 설계 레퍼런스',
+        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9141218/'
+      },
+      {
+        id: 'gl-06',
+        region: '국제·AI',
+        type: '임상·학술논문',
+        modules: ['AI 모델 학습', '산모·우울케어'],
+        org: 'JMIR Medical Informatics',
+        year: '2025',
+        titleKo: '설명 가능한 머신러닝(XGBoost·SHAP) 기반 산후우울 예측 연구',
+        titleOrig: 'Interpretable ML for Predicting PPD (e58649, n=2,055, AUC 0.849)',
+        summaryKo: '산모 2,055명 데이터로 XGBoost 모델을 학습해 AUC 0.849를 달성하고, SHAP 값으로 "왜 위험 점수가 높게 나왔는지"를 산모와 의료진이 이해할 수 있게 시각화.',
+        usageTip: '산모 리포트에서 단순 점수가 아닌 "수면 부족·피로 누적" 등 원인 요인 설명 UI 구현',
+        url: 'https://medinform.jmir.org/2025/1/e58649'
+      },
+      {
+        id: 'gl-07',
+        region: '국제·AI',
+        type: '임상·학술논문',
+        modules: ['AI 모델 학습', '산모·우울케어'],
+        org: 'JMIR',
+        year: '2026',
+        titleKo: '산후우울 예방 및 조기 탐지 AI 스코핑 리뷰 및 메타분석',
+        titleOrig: 'AI in Prevention & Early Detection of PPD (e77376, 65편 / n=306,156)',
+        summaryKo: '총 65편의 논문과 306,156명의 산모 데이터를 메타분석한 대규모 리뷰. AI 모델 통합 정확도 79%, 민감도 69%를 확인하고 디지털 개입의 임상 안전 가이드라인 제시.',
+        usageTip: '하루안아 AI 산모 케어 기능의 신뢰성 근거 및 비진단 안전 고지 문구 설계',
+        url: 'https://www.jmir.org/2026/1/e77376'
+      }
+    ];
+
+    // =========================================================================
+    // 2. IA & ERD DATA
+    // =========================================================================
+    const TEAM_MEMBERS = ['윤건희(팀장)', '나은철', '이나경', '이소윤'];
+
+    const IA_MODULES = [
+      {
+        id: 'ia-1',
+        name: '1. 육아 관리 (24시 케어 · AI 예측)',
+        filterTag: '생체 패턴·24시 케어',
+        badge: '핵심 AI',
+        menus: [
+          '실시간 24시 수유·수면·배변 원터치 기록',
+          'AI 3단계 생체 패턴 예측 (다음 수유/낮잠 시간)',
+          '영아 울음소리 4클래스 AI 분석 (배고픔·졸림·불편·통증)',
+          'AAP 안전 수면 체크리스트 및 야간 모드'
+        ],
+        sources: ['AI-Hub 영유아 영상·음성', 'AAP 2022 안전수면', 'PMC12804663 / PMC9141218']
+      },
+      {
+        id: 'ia-2',
+        name: '2. 식단 관리 (이유식 · 알레르기)',
+        filterTag: '이유식·알레르기',
+        badge: '식약처 연동',
+        menus: [
+          '월령별 이유식 식단 추천 및 영양소 자동 계산',
+          '식품 성분표 OCR 스캔 알레르기 자동 검수',
+          '부모 가족력 기반 고위험 알레르기 식재료 경고',
+          '신규 식재료 3일 반응 테스트 기록장'
+        ],
+        sources: ['식약처 식품영양성분 OpenAPI', 'K-FIND 영양DB', '2025 KDRIs']
+      },
+      {
+        id: 'ia-3',
+        name: '3. 건강 관리 (검진 · 예방접종 · 응급)',
+        filterTag: '건강검진·응급',
+        badge: '공공 API',
+        menus: [
+          '국가예방접종(NIP) 자동 일정표 및 D-7 알림',
+          '영유아 건강검진 1~8차·구강검진 4차 트래커',
+          '대변 사진 AI Red Flag 선별 (혈변·회백색 변 경고)',
+          '주변 달빛어린이병원(157곳) 및 소아과 실시간 찾기'
+        ],
+        sources: ['질병관리청 NIP OpenAPI', '심평원 병원정보 API', '아이안심톡 달빛어린이병원']
+      },
+      {
+        id: 'ia-4',
+        name: '4. 성장 관리 (도표 · 유전 시뮬레이션)',
+        filterTag: '성장·유전',
+        badge: 'KDCA·WHO',
+        menus: [
+          '키·몸무게·머리둘레 백분위 곡선 (KDCA/WHO 기준)',
+          '부모 키 기반 예상 최종 신장(MPH) 계산기',
+          '멘델 유전 법칙 기반 혈액형(ABO) 시뮬레이터',
+          '월령별 발달 이정표(K-DST / CDC) 자가체크'
+        ],
+        sources: ['질병관리청 2017 성장도표', 'WHO 0~5세 성장기준', 'US CDC 발달 이정표']
+      },
+      {
+        id: 'ia-5',
+        name: '5. 산모 케어 (회복 · 영양 · 마음)',
+        filterTag: '산모·우울케어',
+        badge: '산모 특화',
+        menus: [
+          '30초 데일리 산모 컨디션 체크 (수면·통증·오로·기분)',
+          'ACOG 출산 후 12주(제4임신기) 주차별 회복 가이드',
+          'K-EPDS 10문항 산후우울 자가선별 + SHAP 원인 안내',
+          '고위험군 중앙난임·임산부심리상담센터(1644-7373) 연계'
+        ],
+        sources: ['보건복지부 2024 산후조리조사', 'ACOG No.736', 'CDC PRAMS / JMIR AI']
+      },
+      {
+        id: 'ia-6',
+        name: '6. 커뮤니티 · 체험단 · 근거 자료',
+        filterTag: '전체',
+        badge: '리텐션',
+        menus: [
+          '같은 출생월 조리원 동기·월령별 육아 커뮤니티',
+          '산후조리원 요금·후기 비교 (전국표준데이터)',
+          '영유아·산모 맞춤 제품 체험단 신청 및 리뷰',
+          '모든 AI 안내의 원천 논문·공공기관 근거 링크 열람'
+        ],
+        sources: ['전국산후조리원표준데이터', 'WHO 42일 산후권고안', 'OECD 가족 DB']
+      }
+    ];
+
+    const ERD_TABLES = [
+      {
+        name: 'USER_PARENT',
+        ko: '부모·보호자 계정',
+        security: '표준 보안',
+        pk: 'user_id (PK)',
+        fk: '-',
+        columns: ['email', 'nickname', 'role(MOM/DAD/CAREGIVER)', 'family_allergy_history(JSON)', 'height_cm', 'blood_type', 'created_at'],
+        desc: '산모·배우자 계정 및 유전(키·혈액형)·가족력 기본 정보 관리'
+      },
+      {
+        name: 'BABY_PROFILE',
+        ko: '영유아 프로필',
+        security: '표준 보안',
+        pk: 'baby_id (PK)',
+        fk: 'user_id (FK)',
+        columns: ['name', 'birth_date', 'gender', 'birth_weight_kg', 'birth_height_cm', 'gestational_weeks', 'blood_type'],
+        desc: '다자녀 전환 지원 및 성장도표·검진·NIP 자동 일정 산출의 기준'
+      },
+      {
+        name: 'BIOMETRIC_LOG',
+        ko: '24시 생체·육아 패턴 로그',
+        security: 'AI 시계열 입력',
+        pk: 'log_id (PK)',
+        fk: 'baby_id (FK)',
+        columns: ['log_type(FEED/SLEEP/DIAPER/TEMP/CRY)', 'start_time', 'end_time', 'amount_ml', 'temp_c', 'cry_class', 'memo'],
+        desc: '수유·수면·배변·체온·울음 기록 및 AI 3단계 생체 패턴 예측 원천 데이터'
+      },
+      {
+        name: 'ALLERGY_RECORD',
+        ko: '알레르기 및 OCR 검수 기록',
+        security: 'AES-256 암호화',
+        pk: 'allergy_id (PK)',
+        fk: 'baby_id (FK)',
+        columns: ['allergen_name', 'severity(LOW/MID/HIGH)', 'reaction_symptom', 'ocr_scanned_ingredients(ENC)', 'is_family_risk', 'tested_at'],
+        desc: '이유식 식재료 반응 및 성분표 OCR 스캔 결과 저장'
+      },
+      {
+        name: 'STOOL_ANALYSIS_LOG',
+        ko: '대변 이미지 AI 선별 로그',
+        security: 'AES-256 · 30일 자동파기',
+        pk: 'stool_id (PK)',
+        fk: 'baby_id (FK)',
+        columns: ['image_uri(ENC)', 'color_class', 'red_flag_detected(BOOL)', 'ai_confidence', 'expires_at(+30d)', 'created_at'],
+        desc: '혈변·회백색 변 등 Red Flag 조기 선별, 30일 후 이미지 자동 삭제'
+      },
+      {
+        name: 'CHECKUP_SCHEDULE',
+        ko: '영유아 검진 및 NIP 접종 일정',
+        security: '공공 API 연동',
+        pk: 'schedule_id (PK)',
+        fk: 'baby_id (FK)',
+        columns: ['category(NIP/HEALTH/DENTAL)', 'code_name', 'recommended_start', 'recommended_end', 'status(TODO/DONE)', 'hospital_name'],
+        desc: '질병관리청 NIP 17종 및 영유아 1~8차·구강 1~4차 검진 트래킹'
+      },
+      {
+        name: 'MATERNAL_DAILY_CHECK',
+        ko: '산모 30초 데일리 컨디션',
+        security: '산모 케어',
+        pk: 'maternal_log_id (PK)',
+        fk: 'user_id (FK)',
+        columns: ['check_date', 'sleep_hours', 'pain_score(1-5)', 'mood_score(1-5)', 'lochia_status', 'breastfeeding_issue', 'postpartum_week'],
+        desc: '출산 후 12주(ACOG 제4임신기) 회복 추이 및 산후우울 조기 징후 수집'
+      },
+      {
+        name: 'EPDS_SCREENING',
+        ko: '산후우울(K-EPDS) 선별 기록',
+        security: 'AES-256 암호화',
+        pk: 'epds_id (PK)',
+        fk: 'user_id (FK)',
+        columns: ['answers_json(ENC)', 'total_score(0-30)', 'risk_level(NORMAL/CAUTION/HIGH)', 'shap_top_factors', 'counsel_linked(BOOL)', 'screened_at'],
+        desc: '10문항 한국판 에든버러 산후우울 척도 결과 및 상담센터 연계 이력'
+      },
+      {
+        name: 'AI_ANALYSIS_REPORT',
+        ko: 'AI 통합 분석·예측 리포트',
+        security: '비진단 고지 필수',
+        pk: 'report_id (PK)',
+        fk: 'baby_id (FK), user_id (FK)',
+        columns: ['pipeline_type(PATTERN/CRY/PPD/GROWTH)', 'prediction_json', 'confidence_score', 'disclaimer_shown(BOOL)', 'source_id(FK)', 'created_at'],
+        desc: '3단계 생체 예측, 울음 분류, 산모 위험도 분석 결과 및 설명 요인 저장'
+      },
+      {
+        name: 'EVIDENCE_SOURCE',
+        ko: '의학·공공 근거 출처 마스터',
+        security: '공식 출처 검증',
+        pk: 'source_id (PK)',
+        fk: '-',
+        columns: ['region', 'org_name', 'title_ko', 'title_orig', 'source_type', 'official_url', 'verified_year'],
+        desc: '앱 내 모든 가이드와 AI 리포트에 1:1 근거 출처 링크를 매핑하는 마스터 테이블'
+      },
+      {
+        name: 'COMMUNITY_POST',
+        ko: '월령별 육아 커뮤니티',
+        security: '표준 보안',
+        pk: 'post_id (PK)',
+        fk: 'user_id (FK)',
+        columns: ['board_category', 'baby_month_tag', 'title', 'content', 'like_count', 'created_at'],
+        desc: '출생월 동기·이유식 레시피·산후조리원 후기 공유 게시판'
+      },
+      {
+        name: 'PRODUCT_TRIAL',
+        ko: '맞춤 육아용품 체험단',
+        security: '표준 보안',
+        pk: 'trial_id (PK)',
+        fk: 'user_id (FK)',
+        columns: ['product_name', 'target_month_range', 'status(OPEN/APPLIED/SELECTED)', 'review_url', 'deadline'],
+        desc: '영유아 월령·알레르기 프로필 기반 맞춤형 제품 체험단 운영'
+      },
+      {
+        name: 'CONSENT_PRIVACY_LOG',
+        ko: '개인·민감정보 동의 및 파기 로그',
+        security: '법적 감사 추적',
+        pk: 'consent_id (PK)',
+        fk: 'user_id (FK)',
+        columns: ['policy_type(PRIVACY/SENSITIVE/AI_NON_MEDICAL)', 'agreed(BOOL)', 'agreed_at', 'revoked_at'],
+        desc: '민감정보 처리 동의, 의료 비진단 고지 확인 및 철회 이력 보존'
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (SAFE LOCALSTORAGE WITH TRY/CATCH)
+    // =========================================================================
+    const STORAGE_KEY = 'haruana_hub_state_v3';
+    let state = {
+      activeTab: 'hub',
+      search: '',
+      region: '전체',
+      type: '전체',
+      module: '전체',
+      bookmarksOnly: false,
+      bookmarks: [],
+      iaOwners: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        // Sandboxed storage unavailable — continue in memory
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          bookmarks: state.bookmarks,
+          iaOwners: state.iaOwners
+        }));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    // =========================================================================
+    // 4. UTILITIES (TOAST, CLIPBOARD WITH FALLBACK, DOWNLOAD)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-enter');
+      void el.offsetWidth;
+      el.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('복사에 실패했습니다. 링크를 직접 선택해 복사해 주세요.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // =========================================================================
+    // 5. RENDER: DATA & RESOURCE HUB
+    // =========================================================================
+    const REGIONS = ['전체', '한국', '네덜란드', '미국', '국제·AI'];
+    const TYPES = ['전체', 'OpenAPI', '파일데이터', '임상·학술논문', '공식 가이드·포털'];
+    const MODULES = ['전체', '생체 패턴·24시 케어', '이유식·알레르기', '건강검진·응급', '성장·유전', '산모·우울케어', 'AI 모델 학습'];
+
+    function getFilteredResources() {
+      const q = state.search.trim().toLowerCase();
+      return RESOURCES.filter(r => {
+        if (state.bookmarksOnly && !state.bookmarks.includes(r.id)) return false;
+        if (state.region !== '전체' && r.region !== state.region) return false;
+        if (state.type !== '전체' && r.type !== state.type) return false;
+        if (state.module !== '전체' && !r.modules.includes(state.module)) return false;
+        if (q) {
+          const hay = [r.titleKo, r.titleOrig, r.org, r.summaryKo, r.usageTip, r.region, r.type, r.modules.join(' ')].join(' ').toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+    }
+
+    function renderFilterChips() {
+      const renderGroup = (containerId, items, activeVal, key, activeClass) => {
+        const el = document.getElementById(containerId);
+        el.innerHTML = items.map(item => {
+          const isActive = activeVal === item;
+          return `<button data-filter-key="${key}" data-filter-val="${item}"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${isActive ? activeClass : 'bg-white text-slate-600 border-[#E5E0D6] hover:bg-[#F5F2EB]'}">
+            ${item}
+          </button>`;
+        }).join('');
+      };
+
+      renderGroup('filter-region', REGIONS, state.region, 'region', 'chip-active');
+      renderGroup('filter-type', TYPES, state.type, 'type', 'chip-sage-active');
+      renderGroup('filter-module', MODULES, state.module, 'module', 'bg-slate-900 text-white border-slate-900');
+
+      const bmBtn = document.getElementById('btn-toggle-bookmarks');
+      document.getElementById('bookmark-count').textContent = state.bookmarks.length;
+      if (state.bookmarksOnly) {
+        bmBtn.classList.add('bg-[#FDF1EE]', 'border-[#E26D5A]', 'text-[#C85543]');
+        bmBtn.classList.remove('bg-white', 'border-[#DDD7CC]', 'text-slate-700');
+      } else {
+        bmBtn.classList.remove('bg-[#FDF1EE]', 'border-[#E26D5A]', 'text-[#C85543]');
+        bmBtn.classList.add('bg-white', 'border-[#DDD7CC]', 'text-slate-700');
+      }
+    }
+
+    function getTypeBadgeStyle(type) {
+      switch (type) {
+        case 'OpenAPI': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case '파일데이터': return 'bg-sky-50 text-sky-700 border-sky-200';
+        case '임상·학술논문': return 'bg-violet-50 text-violet-700 border-violet-200';
+        default: return 'bg-amber-50 text-amber-800 border-amber-200';
+      }
+    }
+
+    function renderResources() {
+      renderFilterChips();
+      const list = getFilteredResources();
+      const grid = document.getElementById('resource-grid');
+      const empty = document.getElementById('empty-state');
+      document.getElementById('result-count').textContent = list.length;
+
+      const hasFilter = state.search || state.region !== '전체' || state.type !== '전체' || state.module !== '전체' || state.bookmarksOnly;
+      document.getElementById('btn-reset-filters').classList.toggle('hidden', !hasFilter);
+      document.getElementById('btn-clear-search').classList.toggle('hidden', !state.search);
+
+      const parts = [];
+      if (state.region !== '전체') parts.push(state.region);
+      if (state.type !== '전체') parts.push(state.type);
+      if (state.module !== '전체') parts.push(state.module);
+      if (state.bookmarksOnly) parts.push('내 자료함');
+      document.getElementById('active-filter-summary').textContent = parts.length ? `(${parts.join(' · ')})` : '';
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(r => {
+        const isBookmarked = state.bookmarks.includes(r.id);
+        return `
+          <article class="card-hover bg-white rounded-2xl border border-[#E8E4DC] p-4 flex flex-col justify-between gap-3.5">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${r.region}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${getTypeBadgeStyle(r.type)}">${r.type}</span>
+                </div>
+                <span class="text-[11px] font-medium text-slate-400">${r.year}</span>
+              </div>
+
+              <div>
+                <p class="text-[11px] font-semibold text-[#3D7A6E]">${r.org}</p>
+                <h3 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug mt-0.5">${r.titleKo}</h3>
+                <p class="text-[11px] text-slate-400 mt-1 line-clamp-1" title="${r.titleOrig}">${r.titleOrig}</p>
+              </div>
+
+              <p class="text-xs text-slate-600 leading-relaxed">${r.summaryKo}</p>
+
+              <div class="bg-[#FCFBF8] border border-[#EFECE5] rounded-xl px-3 py-2">
+                <p class="text-[11px] text-slate-700 leading-snug">
+                  <strong class="text-[#C85543]">하루안아 적용:</strong> ${r.usageTip}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap gap-1">
+                ${r.modules.map(m => `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F4F1EA] text-slate-600">#${m}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-[#F0ECE4] flex items-center gap-1.5">
+              <a href="${r.url}" target="_blank" rel="noopener noreferrer"
+                class="flex-1 px-3 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold text-center transition flex items-center justify-center gap-1.5">
+                <span>자료 받기·열기</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+              <button data-copy-url="${r.url}" title="주소 복사"
+                class="px-2.5 py-2 rounded-xl border border-[#DDD7CC] bg-white hover:bg-[#F7F4EE] text-slate-700 text-xs font-semibold transition">
+                주소 복사
+              </button>
+              <button data-bookmark-id="${r.id}" title="${isBookmarked ? '자료함에서 제거' : '내 자료함에 담기'}"
+                class="p-2 rounded-xl border transition ${isBookmarked ? 'bg-[#FDF1EE] border-[#E26D5A] text-[#E26D5A]' : 'bg-white border-[#DDD7CC] text-slate-400 hover:text-[#E26D5A]'}">
+                <svg class="w-4 h-4" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. RENDER: MENU STRUCTURE (IA) & DB SCHEMA (ERD)
+    // =========================================================================
+    function renderIA() {
+      const el = document.getElementById('ia-grid');
+      el.innerHTML = IA_MODULES.map(mod => {
+        const owner = state.iaOwners[mod.id] || '미정';
+        return `
+          <div class="bg-white rounded-2xl border border-[#E8E4DC] p-4 flex flex-col justify-between gap-3 shadow-sm">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EEF6F4] text-[#2F665B]">${mod.badge}</span>
+                <select data-ia-owner="${mod.id}" class="text-xs border border-[#DDD7CC] rounded-lg px-2 py-1 bg-[#FCFBF8] text-slate-700 font-medium focus:outline-none">
+                  <option value="미정" ${owner === '미정' ? 'selected' : ''}>담당자 미정</option>
+                  ${TEAM_MEMBERS.map(m => `<option value="${m}" ${owner === m ? 'selected' : ''}>담당: ${m}</option>`).join('')}
+                </select>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900">${mod.name}</h3>
+              <ul class="text-xs text-slate-600 space-y-1.5">
+                ${mod.menus.map(item => `<li class="flex items-start gap-1.5"><span class="text-[#E26D5A] font-bold">·</span><span>${item}</span></li>`).join('')}
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-[#F0ECE4] space-y-2">
+              <p class="text-[11px] text-slate-400">연동 출처: ${mod.sources.join(', ')}</p>
+              <button data-jump-module="${mod.filterTag}" class="w-full py-2 rounded-xl text-xs font-semibold bg-[#FCFBF8] hover:bg-[#FDF1EE] text-[#C85543] border border-[#E8E4DC] transition">
+                관련 데이터·자료 바로 보기 →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderERD() {
+      const el = document.getElementById('erd-grid');
+      el.innerHTML = ERD_TABLES.map(t => {
+        const isEnc = t.security.includes('AES-256');
+        return `
+          <div class="bg-white rounded-2xl border border-[#E8E4DC] p-4 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="text-sm font-bold font-mono text-slate-900">${t.name}</h3>
+                <p class="text-xs text-slate-500">${t.ko}</p>
+              </div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${isEnc ? 'bg-[#FDF1EE] text-[#B94A38] border-[#F5D5CE]' : 'bg-slate-100 text-slate-600 border-slate-200'}">${t.security}</span>
+            </div>
+            <p class="text-xs text-slate-600">${t.desc}</p>
+            <div class="flex flex-wrap gap-2 text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-mono">${t.pk}</span>
+              ${t.fk !== '-' ? `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-mono">${t.fk}</span>` : ''}
+            </div>
+            <div class="pt-2 border-t border-[#F0ECE4] flex flex-wrap gap-1.5">
+              ${t.columns.map(c => `<code class="text-[11px] px-2 py-0.5 rounded bg-[#F7F5F0] text-slate-700">${c}</code>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. TAB SWITCHING & EVENT LISTENERS
+    // =========================================================================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const isTarget = b.dataset.tab === tabId;
+        b.classList.toggle('tab-btn-active', isTarget);
+        b.classList.toggle('text-slate-600', !isTarget);
+        b.classList.toggle('hover:bg-[#F2EFE8]', !isTarget);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderResources();
+      renderIA();
+      renderERD();
+
+      // Tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Search input
+      const searchInput = document.getElementById('search-input');
+      searchInput.addEventListener('input', e => {
+        state.search = e.target.value;
+        renderResources();
+      });
+
+      document.getElementById('btn-clear-search').addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        renderResources();
+        searchInput.focus();
+      });
+
+      // Keyboard shortcut '/' to focus search
+      document.addEventListener('keydown', e => {
+        if (e.key === '/' && document.activeElement !== searchInput && state.activeTab === 'hub') {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      // Delegate filter chips
+      ['filter-region', 'filter-type', 'filter-module'].forEach(id => {
+        document.getElementById(id).addEventListener('click', e => {
+          const btn = e.target.closest('button[data-filter-key]');
+          if (!btn) return;
+          state[btn.dataset.filterKey] = btn.dataset.filterVal;
+          renderResources();
+        });
+      });
+
+      // Bookmark filter toggle
+      document.getElementById('btn-toggle-bookmarks').addEventListener('click', () => {
+        state.bookmarksOnly = !state.bookmarksOnly;
+        renderResources();
+      });
+
+      // Reset filters
+      const resetFilters = () => {
+        state.search = '';
+        state.region = '전체';
+        state.type = '전체';
+        state.module = '전체';
+        state.bookmarksOnly = false;
+        searchInput.value = '';
+        renderResources();
+      };
+      document.getElementById('btn-reset-filters').addEventListener('click', resetFilters);
+      document.getElementById('btn-empty-reset').addEventListener('click', resetFilters);
+
+      // Resource card actions (copy URL / bookmark)
+      document.getElementById('resource-grid').addEventListener('click', e => {
+        const copyBtn = e.target.closest('button[data-copy-url]');
+        if (copyBtn) {
+          copyText(copyBtn.dataset.copyUrl, '공식 주소가 클립보드에 복사되었습니다.');
+          return;
+        }
+        const bmBtn = e.target.closest('button[data-bookmark-id]');
+        if (bmBtn) {
+          const id = bmBtn.dataset.bookmarkId;
+          const idx = state.bookmarks.indexOf(id);
+          if (idx > -1) {
+            state.bookmarks.splice(idx, 1);
+            showToast('내 자료함에서 제거했습니다.');
+          } else {
+            state.bookmarks.push(id);
+            showToast('내 자료함에 담았습니다.');
+          }
+          saveState();
+          renderResources();
+        }
+      });
+
+      // Export CSV
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const list = getFilteredResources();
+        const header = ['지역', '유형', '기관', '연도', '한국어 제목', '원문 제목', '적용 기능', '요약', '공식 URL'];
+        const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+        const rows = list.map(r => [r.region, r.type, r.org, r.year, r.titleKo, r.titleOrig, r.modules.join('/'), r.summaryKo, r.url].map(esc).join(','));
+        const csv = '\uFEFF' + [header.map(esc).join(','), ...rows].join('\n');
+        downloadFile('하루안아_데이터_자료목록.csv', csv, 'text/csv;charset=utf-8;');
+        showToast(`현재 목록 ${list.length}건을 CSV로 내려받았습니다.`);
+      });
+
+      // Export JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const list = getFilteredResources();
+        downloadFile('하루안아_데이터_자료목록.json', JSON.stringify(list, null, 2), 'application/json;charset=utf-8;');
+        showToast(`현재 목록 ${list.length}건을 JSON으로 내려받았습니다.`);
+      });
+
+      // Copy Markdown list
+      document.getElementById('btn-copy-md').addEventListener('click', () => {
+        const list = getFilteredResources();
+        const md = `# 하루안아(가칭) 검증 데이터·자료 목록 (${list.length}건)\n\n` +
+          list.map((r, i) => `${i + 1}. **[${r.titleKo}](${r.url})** (${r.org}, ${r.year} · ${r.type})\n   - 원제: ${r.titleOrig}\n   - 적용: ${r.usageTip}`).join('\n');
+        copyText(md, `현재 목록 ${list.length}건을 마크다운으로 복사했습니다.`);
+      });
+
+      // IA owner assignment & jump to module
+      document.getElementById('ia-grid').addEventListener('change', e => {
+        if (e.target.matches('select[data-ia-owner]')) {
+          state.iaOwners[e.target.dataset.iaOwner] = e.target.value;
+          saveState();
+          showToast('메뉴 담당자가 저장되었습니다.');
+        }
+      });
+
+      document.getElementById('ia-grid').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-jump-module]');
+        if (!btn) return;
+        state.module = btn.dataset.jumpModule;
+        state.bookmarksOnly = false;
+        renderResources();
+        switchTab('hub');
+        showToast(`'${state.module}' 관련 자료로 필터링했습니다.`);
+      });
+
+      // Copy IA Markdown
+      document.getElementById('btn-copy-ia').addEventListener('click', () => {
+        const md = `# 하루안아(가칭) 전체 메뉴구조도 (IA)\n\n` +
+          IA_MODULES.map(m => `## ${m.name} (담당: ${state.iaOwners[m.id] || '미정'})\n` + m.menus.map(x => `- ${x}`).join('\n')).join('\n\n');
+        copyText(md, '메뉴구조도 마크다운이 복사되었습니다.');
+      });
+
+      // Copy ERD Markdown
+      document.getElementById('btn-copy-erd').addEventListener('click', () => {
+        const md = `# 하루안아(가칭) 통합 DB 설계서 (13개 테이블)\n\n` +
+          ERD_TABLES.map(t => `### ${t.name} (${t.ko}) — ${t.security}\n- 설명: ${t.desc}\n- 키: ${t.pk} / ${t.fk}\n- 컬럼: \`${t.columns.join('`, `')}\``).join('\n\n');
+        copyText(md, 'DB 설계서 마크다운이 복사되었습니다.');
+      });
+    });
+  </script>
+</body>
+</html>

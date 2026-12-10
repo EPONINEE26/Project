@@ -1,0 +1,94 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>하루안아 · 아기케어·상담</title>
+    <link rel="stylesheet" href="{% static 'care/app_home.css' %}">
+</head>
+<body>
+    <header class="care-header">
+        <div class="care-width care-bar">
+            <a class="care-brand" href="/"><img src="{% static 'care/logo.png' %}" alt=""><span>하루안아<small>아기 케어 · 상담 플랫폼</small></span></a>
+            <nav class="care-nav" aria-label="앱 메뉴">
+                <a class="care-current" href="{% url 'test:test2' %}">홈</a>
+                <a href="{% url 'test:care_records' %}">아기 기록</a>
+                <a href="{% url 'test:care_development' %}">발달체크</a>
+                <a href="{% url 'test:care_support' %}">상담 기관</a>
+                <a href="{% url 'test:care_clinics' %}">소아진료</a>
+                <a href="{% url 'test:care_faq' %}">AI 상담</a>
+                <a href="{% url 'test:care_community' %}">육아 커뮤니티</a>
+            </nav>
+            <div class="care-account">
+                <a href="{% url 'test:care_notifications' %}" aria-label="알림">♧</a>
+                <a href="{% url 'test:care_account' %}">로그인</a>
+                <a href="{% url 'test:care_account' %}" class="care-button">회원가입</a>
+            </div>
+        </div>
+    </header>
+    <main class="care-width">
+        <section class="care-hero">
+            <div class="care-hero-copy">
+                <span>아기케어 · 육아상담 플랫폼</span>
+                <h1>우리 아기의 하루도 함께 안아요</h1>
+                <p>수유·수면·배변 기록부터 발달체크와 소아진료 안내까지, 하루안아에서 챙겨요</p>
+            </div>
+            <img src="{% static 'care/home_banner_photo.png' %}" alt="토끼 인형 옆에 누운 아기">
+        </section>
+
+        <div class="care-cards">
+            <section class="care-card">
+                <h2>우리 아기 상태</h2>
+                <p>아직 기록이 없어요 · 오늘의 수유·수면·컨디션을 남겨보세요</p>
+                <a class="care-button" href="{% url 'test:care_status' %}">아기 상태 입력</a>
+                <a class="care-divided" href="{% url 'test:care_predictions' %}">
+                    <strong>수면·배변·수유 정보</strong>
+                    <small>다음 수유·낮잠 예상 시간 및 배변 체크 ›</small>
+                </a>
+            </section>
+            <section class="care-card">
+                <h2>이유식·발달 가이드 &amp; 커뮤니티</h2>
+                <p>아기 성장 &amp; 보호자 소통</p>
+                <a class="care-guide" href="{% url 'test:care_guide' %}">
+                    <strong>월령별 영양·발달 가이드 &amp; 육아 경험 공유</strong>
+                    <small>월령별 수유·이유식 자료 출처 및 육아 지식 공유 ›</small>
+                </a>
+            </section>
+        </div>
+
+        <nav class="care-tiles" aria-label="아기케어·상담 바로가기">
+            <a class="care-tile" href="{% url 'test:care_status' %}"><img src="{% static 'care/icon0.png' %}" alt=""><strong>아기 상태</strong><small>수유·수면·체온 입력</small></a>
+            <a class="care-tile" href="{% url 'test:care_records' %}"><img src="{% static 'care/icon1.png' %}" alt=""><strong>돌봄 기록</strong><small>일별 수유·배변 조회</small></a>
+            <a class="care-tile" href="{% url 'test:care_development' %}"><img src="{% static 'care/icon2.png' %}" alt=""><strong>발달체크</strong><small>월령별 성장 점검</small></a>
+            <a class="care-tile" href="{% url 'test:care_support' %}"><img src="{% static 'care/icon3.png' %}" alt=""><strong>상담 기관</strong><small>육아종합지원센터</small></a>
+            <a class="care-tile" href="{% url 'test:care_clinics' %}"><img src="{% static 'care/icon4.png' %}" alt=""><strong>소아진료</strong><small>야간·휴일 달빛병원</small></a>
+            <a class="care-tile" href="{% url 'test:care_faq' %}"><img src="{% static 'care/icon5.png' %}" alt=""><strong>AI 상담</strong><small>육아 주제·질문상담</small></a>
+        </nav>
+        <p class="care-note">AI 안내는 의료 진단을 대신하지 않아요.</p>
+    </main>
+    <footer class="care-width care-footer">하루안아 · 아기케어·상담 | 발달체크 응답 미저장</footer>
+</body>
+</html>
+
+{% comment %}
+{% extends "base.html" %}
+{% load static %}
+{% block script-block %}
+    <script>
+        // JavaScript 작성
+    </script>
+{% endblock script-block %}
+{% block container-block %}
+    <h2>test</h2>
+    <!-- 담당자 개발 영역 -->
+{% endblock container-block %}
+{% endcomment %}
+
+{% comment %}
+{% extends "care/base.html" %}
+{% load static %}
+
+{% extends "care/base.html" %}
+{% load static %}
+{% endcomment %}
