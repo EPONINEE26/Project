@@ -1,8 +1,12 @@
 from django.shortcuts import render
 
+def home(request):
+    # /test1/ 주소에서도 아기케어·상담 홈 화면 표시
+    return render(request, 'test2.html')
+
 def test2(request):
-    # test1/templates/test1/test2.html 화면 표시
-    return render(request, 'test1/test2.html')
+    # test1/templates/test2.html에 있는 아기케어·상담 화면 표시
+    return render(request, 'test2.html')
 
 def care_detail(request):
     # 앱 홈에서 누른 메뉴를 주소의 topic 값으로 확인
