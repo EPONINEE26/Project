@@ -1,0 +1,52 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>하루안아 · 아기케어·상담</title>
+    <style>
+        body { margin: 0; background: #f5f7f2; }
+        .app-image { position: relative; width: 100%; max-width: 1260px; margin: auto; }
+        .app-image img { display: block; width: 100%; height: auto; }
+        .app-image a { position: absolute; border-radius: 5px; }
+        .app-image a:hover { box-shadow: inset 0 0 0 2px #526d3f; }
+        .app-image a:focus-visible { outline: 3px solid #36552c; outline-offset: 2px; }
+    </style>
+</head>
+<body>
+    <main class="app-image" aria-label="아기케어·상담">
+        {# 첨부 원본 이미지 위에서 각 메뉴의 실제 주소 연결 #}
+        <img src="{% static 'care/app_home_reference.png' %}" width="1260" height="708"
+             alt="하루안아 아기케어·상담. 우리 아기의 하루도 함께 안아요.">
+        <a href="{% url 'test:care_status' %}" aria-label="아기 상태" title="아기 상태" style="left:14.920635%;top:73.163842%;width:10.714286%;height:14.971751%"></a>
+        <a href="{% url 'test:care_records' %}" aria-label="돌봄 기록" title="돌봄 기록" style="left:26.825397%;top:73.163842%;width:10.714286%;height:14.971751%"></a>
+        <a href="{% url 'test:care_development' %}" aria-label="발달 체크" title="발달 체크" style="left:38.730159%;top:73.163842%;width:10.714286%;height:14.971751%"></a>
+        <a href="{% url 'test:care_support' %}" aria-label="상담 기관" title="상담 기관" style="left:50.634921%;top:73.163842%;width:10.714286%;height:14.971751%"></a>
+        <a href="{% url 'test:care_clinics' %}" aria-label="소아진료" title="소아진료" style="left:62.539683%;top:73.163842%;width:10.714286%;height:14.971751%"></a>
+        <a href="{% url 'test:care_faq' %}" aria-label="AI 상담" title="AI 상담" style="left:74.444444%;top:73.163842%;width:10.714286%;height:14.971751%"></a>
+    </main>
+</body>
+</html>
+
+{% comment %}
+{% extends "base.html" %}
+{% load static %}
+{% block script-block %}
+    <script>
+        // JavaScript 작성
+    </script>
+{% endblock script-block %}
+{% block container-block %}
+    <h2>test</h2>
+    <!-- 담당자 개발 영역 -->
+{% endblock container-block %}
+{% endcomment %}
+
+{% comment %}
+{% extends "care/base.html" %}
+{% load static %}
+
+{% extends "care/base.html" %}
+{% load static %}
+{% endcomment %}
