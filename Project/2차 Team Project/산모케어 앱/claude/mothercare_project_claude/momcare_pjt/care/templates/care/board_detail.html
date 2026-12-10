@@ -1,0 +1,22 @@
+{# momcare_pjt/care/templates/care/board_detail.html : 글 상세와 댓글 #}
+{% extends 'care/base.html' %}
+{% block content %}
+<h2>{{ post.title }}</h2>
+<p class="note">{{ post.writer }} | {{ post.created|date:"Y-m-d H:i" }}</p>
+<div class="card">{{ post.content|linebreaksbr }}</div>
+
+<h3>댓글</h3>
+{% for c in comments %}
+<div class="card"><b>{{ c.writer }}</b> : {{ c.content }}</div>
+{% empty %}
+<p>댓글이 없습니다.</p>
+{% endfor %}
+
+<form method="post">
+  {% csrf_token %}
+  <p><input type="text" name="writer" placeholder="닉네임"></p>
+  <p><input type="text" name="content" placeholder="댓글 내용"></p>
+  <button type="submit">댓글 등록</button>
+</form>
+<p><a href="{% url 'board_list' %}">목록으로</a></p>
+{% endblock %}

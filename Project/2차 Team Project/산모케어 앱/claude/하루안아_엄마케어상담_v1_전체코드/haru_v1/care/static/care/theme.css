@@ -1,0 +1,28 @@
+/* haru/care/static/care/theme.css : 버전1 (연두 · 토끼 인형) 의 색상과 모양 (app.css보다 먼저 불러옴) */
+:root {
+  --page-bg: #F3F2F1;      /* 바깥 바탕 */
+  --frame-bg: #FCFAFA;     /* 앱 화면 바탕 */
+  --brand: #58773C;        /* 로그인, 주요 버튼 (연두) */
+  --brand-dark: #3E5B33;   /* 로고, 진한 글자, 강조 */
+  --brand-soft: #E7F2D3;   /* 연한 연두 (선택된 탭, 작은 표시) */
+  --btn1: #3E5B33;         /* 계정 버튼 (진한 초록) */
+  --btn2: #EAEEE3;         /* 보조 버튼 */
+  --ink: #14260F;          /* 기본 글자 */
+  --ink-soft: #5E6B52;     /* 보조 글자 */
+  --accent: #7F5F46;       /* 작은 안내 글자 (갈색) */
+  --line: #DAD8D0;         /* 테두리 */
+  --card-bg: #FAF4ED;      /* 카드 바탕 */
+  --tile-bg: #F8F8F2;      /* 메뉴 타일 바탕 */
+  --tile-line: #E3E6D6;
+  --tile-bottom: #EAF2D9;  /* 메뉴 타일 아래 풀밭 색 */
+  --tab-on-bg: #E7F2D3;
+  --tab-on-ink: #2F4A26;
+  --banner-bg: linear-gradient(90deg, #EEF0E4, #DDE6D2);
+  --banner-ink: #24401D;
+  --note-bg: #F2F7E6;
+  --note-line: #C9D9A8;
+  --shadow: 0 2px 8px rgba(70, 90, 50, .08);
+  --radius-btn: 12px;
+}
+/* 버전1만의 모양: 메뉴 타일 아래에 연두색 풀밭 띠 */
+.tile::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: linear-gradient(0deg, var(--tile-bottom), transparent); pointer-events: none; }

@@ -1,0 +1,10 @@
+﻿Django가 설치된 환경에서 manage.py가 있는 폴더를 열고 python manage.py runserver를 실행합니다.
+브라우저에서 http://127.0.0.1:8000/ 을 열면 아기케어·상담 홈이 표시됩니다.
+
+팀 프로젝트에 연결할 때에는 care와 static/care를 팀의 manage.py 옆에 복사합니다.
+팀 설정의 INSTALLED_APPS에 'care'를 추가하고 팀 urls.py의 urlpatterns 안에 아래 줄을 추가합니다.
+path('baby-care/', include('care.urls')),
+팀의 test2가 아기케어 담당 화면이라면 test1/templates/test2.html에서 아래 첫 줄로 앱 홈을 표시합니다.
+{% extends "care/home.html" %}
+계정, 아기 기록, 예측, 커뮤니티는 팀의 실제 주소 연결이 필요합니다.
+시안 사진과 아이콘 출처는 제공된 Haruanah_BabyCare_Submission(5).pptx 4번 슬라이드입니다.

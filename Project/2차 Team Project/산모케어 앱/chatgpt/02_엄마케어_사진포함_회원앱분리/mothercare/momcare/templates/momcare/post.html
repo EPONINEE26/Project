@@ -1,0 +1,27 @@
+{% extends 'momcare/base.html' %}
+{% block title %}{{ post.title }} · 엄마케어{% endblock %}
+{% block content %}
+<p><a href="{% url 'momcare:board' %}">← 게시판 목록</a></p>
+<article class="panel">
+  <h1>{{ post.title }}</h1>
+  <p>{{ post.author.username }} · {{ post.created_at|date:"Y-m-d H:i" }}</p>
+  <p class="preserve">{{ post.body }}</p>
+  {% if user == post.author %}
+  <div class="filters">
+    <a href="{% url 'momcare:post_edit' post.pk %}">수정</a>
+    <form method="post" action="{% url 'momcare:post_delete' post.pk %}" onsubmit="return confirm('이 글과 댓글을 삭제할까요?')">
+      {% csrf_token %}<button type="submit" class="secondary">삭제</button>
+    </form>
+  </div>
+  {% endif %}
+</article>
+<section class="panel">
+  <h2>댓글</h2>
+  {% for comment in comments %}
+    <div class="row"><strong>{{ comment.author.username }}</strong> · {{ comment.created_at|date:"Y-m-d H:i" }}<p class="preserve">{{ comment.body }}</p></div>
+  {% empty %}<p>등록된 댓글이 없습니다.</p>{% endfor %}
+  {% if request.session.session_id %}
+  <form method="post">{% csrf_token %}{% if error %}<p role="alert">{{ error }}</p>{% endif %}<p><label>댓글 <textarea name="body" maxlength="500" rows="2" required>{{ comment_body }}</textarea></label></p><button type="submit">댓글 등록</button></form>
+  {% else %}<a href="{% url 'member:login' %}?next={% url 'momcare:post_detail' post.pk %}">로그인하고 댓글 쓰기</a>{% endif %}
+</section>
+{% endblock %}

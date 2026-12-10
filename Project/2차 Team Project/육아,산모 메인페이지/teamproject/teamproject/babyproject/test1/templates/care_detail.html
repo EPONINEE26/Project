@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block container-block %}
+    <section class="card">
+        {# test1/views.py의 care_detail 함수에서 받은 제목과 설명 표시 #}
+        <h1>{{ title }}</h1>
+        <p>{{ message }}</p>
+
+        {# 누른 항목에 따라 해당 기관의 조회 링크 표시 #}
+        {% if topic == 'support' %}
+            <p>
+                <a href="https://central.childcare.go.kr/">
+                    중앙육아종합지원센터
+                </a>
+            </p>
+        {% elif topic == 'clinics' %}
+            <p>
+                <a href="https://www.e-gen.or.kr/moonlight/main.do">
+                    달빛어린이병원 조회
+                </a>
+            </p>
+        {% endif %}
+
+        <a href="{% url 'test:test2' %}">아기케어·상담 홈으로 돌아가기</a>
+    </section>
+{% endblock container-block %}

@@ -1,0 +1,13 @@
+{# momcare_pjt/care/templates/care/pediatric.html : 야간·휴일 소아진료 안내 #}
+{% extends 'care/base.html' %}
+{% block content %}
+<h2>야간·휴일 소아진료 안내</h2>
+<table>
+  <thead><tr><th>단계</th><th>상황</th><th>대응</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr><td>{{ row.level }}</td><td>{{ row.situation }}</td><td>{{ row.action }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

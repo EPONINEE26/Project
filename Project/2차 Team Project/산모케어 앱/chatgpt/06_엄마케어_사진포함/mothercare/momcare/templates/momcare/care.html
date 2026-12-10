@@ -1,0 +1,38 @@
+{% extends 'momcare/base.html' %}
+{% load static %}
+{% block content %}
+<h1>엄마케어·상담</h1>
+<figure>
+  <img src="{% static 'momcare/mom-moment.webp' %}" alt="엄마와 아기 사진 시안" width="360">
+  <figcaption>기존 하루안아 시안 이미지 · OpenAI 생성본</figcaption>
+</figure>
+<p>
+  <a href="{% url 'momcare:chat' %}">육아 질문 안내</a>
+</p>
+<h2>아기 생활기록</h2>
+{% for record in records %}
+  <p>{{ record.day }} · 수유 {{ record.feeding }} · 수면 {{ record.sleep }} · 배변 {{ record.diaper }}</p>
+{% endfor %}
+<p>
+  <a href="{% url 'momcare:growth' %}">생활기록 열기</a>
+</p>
+<p>
+  <a href="{% url 'momcare:baby_plan' %}">아기 생활계획</a>
+</p>
+<p>
+  <a href="{% url 'momcare:status' %}">산모 건강 체크</a>
+</p>
+<p>
+  <a href="{% url 'momcare:mood' %}">산후우울 자가체크</a>
+</p>
+<p>
+  <a href="{% url 'momcare:articles' %}">영양·운동 정보</a>
+</p>
+<h2>필요한 도움</h2>
+<p>
+  <a href="{% url 'momcare:support' %}">상담 기관 안내</a>
+</p>
+<p>
+  <a href="{% url 'momcare:clinics' %}">소아진료기관 안내</a>
+</p>
+{% endblock %}

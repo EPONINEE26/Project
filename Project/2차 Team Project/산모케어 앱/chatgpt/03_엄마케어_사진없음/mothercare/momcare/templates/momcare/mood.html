@@ -1,0 +1,12 @@
+{% extends 'momcare/care_base.html' %}
+{% block title %}산후우울 자가체크 · 엄마케어{% endblock %}
+{% block care_content %}
+<section class="panel">
+  <h1>산후우울 자가체크</h1>
+  <p>상담이 필요한지 생각해보는 간단한 질문입니다. 의료기관의 표준 선별검사와 진단은 의료진에게 받으세요. 응답은 저장하지 않습니다.</p>
+  <p class="alert">자신이나 아기의 안전이 지금 위협받는다면 <a href="tel:119">119에 연락</a>하세요.</p>
+  <form method="post">{% csrf_token %}{% if error %}<p role="alert">{{ error }}</p>{% endif %}<p><label>출산 후 슬프거나 불안한 기분이 이어지나요? <select name="low" required><option value="">선택</option><option value="no">아니요</option><option value="yes">예</option></select></label></p><p><label>평소 즐기던 일에 흥미가 줄었나요? <select name="interest" required><option value="">선택</option><option value="no">아니요</option><option value="yes">예</option></select></label></p><p><label>기분 변화로 일상생활이 힘든가요? <select name="daily" required><option value="">선택</option><option value="no">아니요</option><option value="yes">예</option></select></label></p><p><label>지금 자신이나 아기를 해칠 생각이 있나요? <select name="urgent" required><option value="">선택</option><option value="no">아니요</option><option value="yes">예</option></select></label></p><button type="submit">안내 보기</button></form>
+  {% if result %}<p class="note" role="status">{{ result }}</p>{% endif %}
+  <p><a href="{% url 'momcare:support' %}">상담 기관 안내</a> · <a href="https://www.cdc.gov/reproductive-health/depression/">산후우울 자료 · 미국 CDC</a></p>
+</section>
+{% endblock %}

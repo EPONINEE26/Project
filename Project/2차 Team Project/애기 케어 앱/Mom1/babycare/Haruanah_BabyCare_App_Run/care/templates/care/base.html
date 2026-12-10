@@ -1,0 +1,23 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>하루안아 · 아기케어·상담</title>
+    <link rel="stylesheet" href="{% static 'care/style.css' %}">
+</head>
+<body>
+<header>
+    <div class="wrap bar">
+        <a class="brand" href="{% url 'care:home' %}"><img src="{% static 'care/logo.png' %}" alt=""><span>하루안아<small>아기 케어 · 상담 플랫폼</small></span></a>
+        <nav><a href="{% url 'care:home' %}">홈</a><a href="{% url 'care:records' %}">아기 기록</a><a href="{% url 'care:development' %}">발달체크</a><a href="{% url 'care:support' %}">상담 기관</a><a href="{% url 'care:clinics' %}">소아진료</a><a href="{% url 'care:faq' %}">AI 상담</a><a href="{% url 'care:community' %}">육아 커뮤니티</a></nav>
+        <div class="account"><a href="{% url 'care:account' %}">로그인</a> <a href="{% url 'care:account' %}">회원가입</a></div>
+    </div>
+</header>
+<main class="wrap">
+    {% block content %}{% endblock %}
+</main>
+<footer class="wrap">하루안아 · 아기케어·상담 | 발달체크 응답 미저장</footer>
+</body>
+</html>

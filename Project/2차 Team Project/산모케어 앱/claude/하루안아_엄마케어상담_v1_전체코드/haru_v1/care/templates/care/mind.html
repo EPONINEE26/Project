@@ -1,0 +1,25 @@
+{# haru/care/templates/care/mind.html : 산후우울 자가체크 (응답은 저장하지 않음) #}
+{% extends 'care/base.html' %}
+{% block title %}산후우울 자가체크 · 하루안아{% endblock %}
+{% block content %}
+<div class="pagehead"><a class="back" href="{% url 'index' %}" aria-label="홈으로">‹</a><h1>산후우울 자가체크</h1></div>
+<div class="msg">진단 도구가 아닌 간단한 점검이에요. <b>응답은 서버에 저장되지 않아요.</b> 점수 구간은 임상 기준이 아니며 확인 필요.</div>
+{% if result %}
+<div class="box" role="status"><div class="sub">총점 · 단계</div><div class="bigger">{{ result.total }} / 27점 · {{ result.level }}</div><p>{{ result.msg }}</p>
+  <a class="btn brand" href="{% url 'care_orgs' %}">상담 기관 안내 보기</a></div>
+{% if result.risk_self %}
+<div class="msg warn" role="alert"><b>스스로를 해치고 싶은 생각이 있다면 혼자 있지 마세요.</b><br>자살예방상담전화 109, 정신건강 위기상담전화 1577-0199, 긴급 상황은 119에 바로 연락하세요.</div>
+{% endif %}
+{% endif %}
+{% if error %}<div class="msg warn" role="alert">{{ error }}</div>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  {% for q in questions %}
+  <fieldset class="card">
+    <legend>{{ q.num }}. {{ q.text }}</legend>
+    <div class="seg">{% for c in choices %}<label><input type="radio" name="q{{ q.num }}" value="{{ c.score }}"><span>{{ c.label }}</span></label>{% endfor %}</div>
+  </fieldset>
+  {% endfor %}
+  <button type="submit" class="btn brand full">결과 보기</button>
+</form>
+{% endblock %}

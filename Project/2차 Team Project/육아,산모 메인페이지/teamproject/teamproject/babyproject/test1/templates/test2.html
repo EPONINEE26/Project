@@ -1,22 +1,68 @@
 {% extends "base.html" %}
 {% load static %}
 
-
-{% block script-block %}
-
-    <script>
-
-        // JavaScript 작성
-
-    </script>
-
-{% endblock script-block %}
-
-
 {% block container-block %}
+    {# 커뮤니티를 누르면 test2에서 바로 표시할 앱 홈 #}
+    <section class="card">
+        <img
+            src="{% static 'care/hero.png' %}"
+            alt="토끼 인형을 안은 아기"
+            style="width: 100%; border-radius: 12px;"
+        >
+        <h1>아기케어·상담</h1>
+        <p>우리 아기의 하루도 함께 안아요.</p>
+    </section>
 
-    <h2>test</h2>
+    {# 누른 항목을 topic으로 상세 화면에 전달 #}
+    <section class="menu-grid" aria-label="아기케어·상담 메뉴">
+        <a class="menu-item" href="{% url 'test:care_detail' %}?topic=status">
+            아기 상태
+        </a>
 
-    <!-- 담당자 개발 영역 -->
+        <a class="menu-item" href="{% url 'test:care_detail' %}?topic=records">
+            돌봄 기록
+        </a>
 
+        <a class="menu-item" href="{% url 'test:care_detail' %}?topic=predictions">
+            수면·수유·배변 예측
+        </a>
+
+        <a class="menu-item" href="{% url 'test:care_detail' %}?topic=development">
+            발달체크
+        </a>
+
+        <a class="menu-item" href="{% url 'test:care_detail' %}?topic=support">
+            상담 기관
+        </a>
+
+        <a class="menu-item" href="{% url 'test:care_detail' %}?topic=clinics">
+            소아진료
+        </a>
+
+        <a class="menu-item" href="{% url 'test:care_detail' %}?topic=faq">
+            육아상담 안내
+        </a>
+    </section>
 {% endblock container-block %}
+
+{% comment %}
+{% extends "base.html" %}
+{% load static %}
+{% block script-block %}
+    <script>
+        // JavaScript 작성
+    </script>
+{% endblock script-block %}
+{% block container-block %}
+    <h2>test</h2>
+    <!-- 담당자 개발 영역 -->
+{% endblock container-block %}
+{% endcomment %}
+
+{% comment %}
+{% extends "care/base.html" %}
+{% load static %}
+
+{% extends "care/base.html" %}
+{% load static %}
+{% endcomment %}

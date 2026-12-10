@@ -114,17 +114,25 @@
 
                     </button>
 
-                    <button
+                    {% comment %} <button
                         class="nav-item"
                         type="button"
-                        onclick="showMessage('커뮤니티')">
-
+                        onclick="showMessage('커뮤니티')">                                            
                         <span class="nav-icon">◯</span>
-
                         커뮤니티
-
-                    </button>
-
+                    </button> {% endcomment %}
+                    
+                    {# 커뮤니티 버튼을 누르면 기존 test2 주소로 이동 #}
+                    {% comment %}
+                    커뮤니티 버튼처럼 페이지를 여는 GET 폼에는 {% csrf_token %}을 넣지 않습니다.
+                    {% endcomment %}
+                    <form action="{% url 'test:test2' %}" method="get">
+                        <button class="nav-item" type="submit">
+                            <span class="nav-icon">◯</span>
+                            커뮤니티
+                        </button>
+                    </form>
+                                    
                     <button
                         class="nav-item"
                         type="button"
@@ -245,10 +253,14 @@
 
     <script>
 
-        function showMessage(menu) {
-
+        {% comment %} function showMessage(menu) {
             alert(menu + " 페이지는 준비 중입니다.");
-
+        } {% endcomment %}
+        function showMessage(menu) {
+            // 커뮤니티를 누르면 아기케어·상담 홈 주소로 이동
+            if (menu === '커뮤니티') {
+                window.location.href = '/test1/test2/';
+            }
         }
 
     </script>

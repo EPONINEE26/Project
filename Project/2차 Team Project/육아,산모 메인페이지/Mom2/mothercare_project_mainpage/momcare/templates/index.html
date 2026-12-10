@@ -1,0 +1,114 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>momcare · 임신·육아 기록과 AI 안내</title>
+  <meta name="description" content="가족 구성원, 성장·생활기록, 사진, 이유식·알레르기, 일정, 엄마케어를 한 곳에서 기록하고 AI로 살펴보는 임신·육아 웹사이트">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="주요 메뉴">
+      <a class="brand" href="#home" data-view="home">
+        <span class="brand-mark"><img src="{% static 'img/momcare-mark.svg' %}" alt=""></span>
+        <span><strong>momcare</strong><small>엄마를 먼저 돌보는 시간</small></span>
+      </a>
+      <div class="profile-card">
+        <div class="avatar">나</div>
+        <div><strong>오늘도 잘하고 있어요</strong><span>산후 회복 3주차</span></div>
+        <button class="icon-button" type="button" aria-label="프로필 설정" data-view="settings">⋯</button>
+      </div>
+      <nav class="main-nav">
+        <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>오늘의 홈</button>
+        <button class="nav-item" data-view="consult"><span class="nav-icon">✦</span>AI 질문상담</button>
+        <button class="nav-item" data-view="checkin"><span class="nav-icon">◔</span>산모 상태 체크</button>
+        <button class="nav-item" data-view="mood"><span class="nav-icon">♡</span>마음 자가체크</button>
+        <button class="nav-item" data-view="info"><span class="nav-icon">▤</span>영양·운동 정보</button>
+        <button class="nav-item" data-view="clinic"><span class="nav-icon">⌖</span>진료·상담 기관</button>
+        <button class="nav-item" data-view="community"><span class="nav-icon">☷</span>마미 라운지</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="privacy-note"><span class="tiny-dot"></span><span>내 기록은 안전하게<br>나만을 위해 사용돼요</span></div>
+        <button class="help-link" data-view="clinic">도움이 급할 때 <span>→</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" type="button" aria-label="메뉴 열기">☰</button>
+        <span class="mobile-wordmark">momcare</span>
+        <div class="topbar-right"><span class="status-pill"><span></span> 오늘의 케어 준비 완료</span><button class="notification" type="button" aria-label="알림">♧<i></i></button><div class="mini-avatar">나</div></div>
+      </header>
+
+      <div id="toast" class="toast" role="status"></div>
+
+      <section class="view active" id="view-home" data-title="임신·육아 홈">
+        <div class="page-heading home-heading family-heading">
+          <div><p class="eyebrow">MY FAMILY · TODAY</p><h1>우리 가족의 하루를<br><em>기록하고 알아가요.</em></h1><p class="heading-copy">작은 기록을 남기면 성장과 생활 흐름을 한눈에 보고,<br>AI가 다음에 살펴볼 내용을 쉬운 말로 알려드려요.</p></div>
+          <div class="family-orb" aria-hidden="true"><span>♡</span><small>우리 가족<br>기록 중</small></div>
+        </div>
+
+        <div class="family-summary">
+          <div class="family-summary-main"><div class="avatar family-avatar">가족</div><div><span class="label-chip">현재 가족</span><h2>우리 가족 프로필</h2><p id="family-summary-text">엄마와 아기의 기록을 함께 관리해보세요.</p></div><button class="button button-dark" data-record="family">가족 추가 <span>＋</span></button></div>
+          <div class="family-members" id="family-members"><span class="member-chip">엄마 <b>나</b></span><span class="member-chip">아기 <b>0–12개월</b></span></div>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="dashboard-card record-card growth-card"><div class="dashboard-card-head"><span class="dashboard-icon">↗</span><span class="label-chip">01 · GROWTH & LIFE</span><span class="card-more">성장기록</span></div><h2>성장·생활기록</h2><p>몸무게, 키, 수면 시간을 남기면<br>최근 평균을 AI 분석에 활용해요.</p><div class="record-stats"><div><strong id="growth-weight">-</strong><small>kg 최근 체중</small></div><div><strong id="growth-sleep">-</strong><small>시간 평균 수면</small></div></div><button class="button small-button" data-record="growth">기록 남기기 <span>→</span></button></article>
+          <article class="dashboard-card record-card photo-card"><div class="dashboard-card-head"><span class="dashboard-icon">▧</span><span class="label-chip">02 · PHOTO MEMORY</span><span class="card-more">사진기록</span></div><h2>사진으로 남기는 오늘</h2><p>소중한 순간에 제목과 메모를 붙여<br>우리 가족의 이야기를 모아보세요.</p><div class="photo-stack"><div class="photo-placeholder">♡<small>오늘의 순간</small></div><div class="photo-placeholder second">✦</div></div><button class="button small-button" data-record="photo">사진 기록하기 <span>→</span></button></article>
+          <article class="dashboard-card record-card food-card"><div class="dashboard-card-head"><span class="dashboard-icon">◒</span><span class="label-chip">03 · FOOD & ALLERGY</span><span class="card-more">이유식</span></div><h2>이유식·알레르기</h2><p>새로 먹은 음식과 반응을 기록해<br>다음 식사 준비에 참고해요.</p><div class="food-status"><div class="food-emoji">🥣</div><div><strong id="food-count">0개</strong><small>기록된 음식</small></div><div class="allergy-pill"><span id="allergy-count">0</span> 반응 체크</div></div><button class="button small-button" data-record="food">음식 기록하기 <span>→</span></button></article>
+          <article class="dashboard-card record-card schedule-card"><div class="dashboard-card-head"><span class="dashboard-icon">✓</span><span class="label-chip">04 · PLAN & CHECKLIST</span><span class="card-more">이번 주</span></div><h2>일정·체크리스트</h2><p>검진일, 예방접종, 준비물을<br>잊지 않도록 한곳에 모아보세요.</p><div class="checklist-preview"><label><input type="checkbox" checked> 수유 기록 확인하기</label><label><input type="checkbox"> 다음 검진 일정 추가</label></div><button class="button small-button" data-record="schedule">일정 추가하기 <span>→</span></button></article>
+          <article class="dashboard-card record-card family-care-card"><div class="dashboard-card-head"><span class="dashboard-icon">♡</span><span class="label-chip">05 · MOM CARE</span><span class="card-more">엄마케어</span></div><h2>엄마케어·상담</h2><p>엄마의 몸과 마음도 가족 기록의<br>중요한 한 부분이에요.</p><div class="care-links"><button data-view="checkin">오늘 상태 체크 <span>→</span></button><button data-view="consult">AI 질문상담 <span>→</span></button></div></article>
+          <article class="dashboard-card ai-card"><div class="dashboard-card-head"><span class="dashboard-icon">✦</span><span class="label-chip light">06 · AI FAMILY GUIDE</span><span class="card-more light-text">기록 분석</span></div><h2>기록을 남기면<br><strong>AI가 알려드려요.</strong></h2><p>성장, 생활, 이유식 기록을 바탕으로<br>다음에 확인할 포인트를 정리해드려요.</p><button class="circle-arrow" id="analyze-records">기록 분석 <span>→</span></button><div class="ai-spark">✦</div></article>
+        </div>
+
+        <div class="section-row section-row-first"><div><p class="eyebrow">FAMILY FLOW</p><h2 class="section-title">오늘의 가족 기록 흐름</h2></div><button class="arrow-link" id="open-record-guide">기록 방법 보기 <span>→</span></button></div>
+        <div class="family-flow"><div class="flow-step active"><span>1</span><strong>기록하기</strong><small>성장·식사·사진을<br>간단히 남겨요.</small></div><i>→</i><div class="flow-step"><span>2</span><strong>살펴보기</strong><small>최근 기록의<br>변화를 확인해요.</small></div><i>→</i><div class="flow-step"><span>3</span><strong>도움받기</strong><small>궁금한 점은<br>AI·전문가에게 물어요.</small></div></div>
+        <div class="safety-banner"><span class="safety-icon">i</span><div><strong>AI 분석과 기록은 참고용이에요.</strong><p>성장이나 건강에 걱정되는 변화가 있으면 온라인 분석보다 소아과·산부인과 의료진과 먼저 상담하세요.</p></div><button data-view="clinic">도움받을 곳 보기 →</button></div>
+      </section>
+
+      <section class="view" id="view-consult" data-title="AI 질문상담">
+        <div class="page-heading compact"><p class="eyebrow">AI CARE GUIDE</p><h1>궁금한 건<br><em>편하게 물어보세요.</em></h1><p class="heading-copy">엄마와 아기 돌봄에 관한 질문을 적어주세요.<br>답변은 참고용이며 의료진의 진단을 대신하지 않아요.</p></div>
+        <div class="consult-layout"><div class="consult-panel"><div class="consult-intro"><div class="bot-avatar">✦</div><div><strong>안녕하세요, 저는 momcare 안내자예요.</strong><p>지금 가장 궁금한 한 가지부터 알려주세요.</p></div></div><div class="suggested-questions"><span>이런 질문을 해보세요</span><button type="button" data-question="수유 중에 물을 얼마나 마시면 좋을까요?">수유 중 수분 섭취</button><button type="button" data-question="아기가 자주 깨서 너무 피곤해요. 어떻게 쉬면 좋을까요?">아기 수면과 엄마 휴식</button><button type="button" data-question="산후에 가볍게 시작할 수 있는 운동이 궁금해요.">산후 운동 시작하기</button></div><form id="consult-form"><label for="consult-question">내 질문</label><textarea id="consult-question" maxlength="1000" placeholder="예: 수유 중에 커피를 마셔도 괜찮을까요?"></textarea><div class="form-bottom"><small><span>⌘</span> AI가 쉬운 말로 안내해드려요</small><button class="button button-dark" type="submit">답변 받기 <span>→</span></button></div></form></div><aside class="consult-side"><div class="side-note"><span class="label-chip">ANSWER TIP</span><h3>질문을 구체적으로<br>적어주면 좋아요.</h3><p>언제부터, 어떤 상황에서, 얼마나 불편한지 적어주면 필요한 다음 행동을 더 잘 찾을 수 있어요.</p></div><div class="side-note danger-note"><span class="label-chip coral-label">긴급 상황</span><h3>갑자기 심한 증상이<br>생겼다면</h3><p>AI 답변을 기다리지 말고 119 또는 가까운 응급실에 연락하세요.</p><button data-view="clinic">기관 안내 보기 →</button></div></aside></div><div id="consult-result" class="result-panel hidden"></div>
+      </section>
+
+      <section class="view" id="view-checkin" data-title="산모 상태 체크">
+        <div class="page-heading compact"><p class="eyebrow">MY WELLNESS</p><h1>오늘의 몸과 마음을<br><em>가볍게 기록해요.</em></h1><p class="heading-copy">정답은 없어요. 지금 느끼는 그대로를 골라주세요.<br>기록은 나만의 회복 리듬을 알아가는 데 쓰여요.</p></div>
+        <div class="checkin-layout"><form id="checkin-form" class="checkin-card"><div class="step-heading"><span class="step-number">01</span><div><strong>오늘의 컨디션</strong><small>각 항목을 1–5로 선택해주세요.</small></div></div><div class="rating-list"><div class="rating-row"><span>수면은 어땠나요?</span><div class="rating-buttons" data-field="sleep"><button type="button" data-value="1">많이 부족</button><button type="button" data-value="2">부족</button><button type="button" data-value="3">보통</button><button type="button" data-value="4">괜찮음</button><button type="button" data-value="5">충분</button></div></div><div class="rating-row"><span>식사는 잘 챙겼나요?</span><div class="rating-buttons" data-field="meal"><button type="button" data-value="1">거의 못함</button><button type="button" data-value="2">부족</button><button type="button" data-value="3">보통</button><button type="button" data-value="4">잘 먹음</button><button type="button" data-value="5">든든</button></div></div><div class="rating-row"><span>기분은 어땠나요?</span><div class="rating-buttons" data-field="mood"><button type="button" data-value="1">많이 힘듦</button><button type="button" data-value="2">조금 힘듦</button><button type="button" data-value="3">보통</button><button type="button" data-value="4">괜찮음</button><button type="button" data-value="5">좋음</button></div></div><div class="rating-row"><span>통증은 어느 정도인가요?</span><div class="rating-buttons" data-field="pain"><button type="button" data-value="1">없음</button><button type="button" data-value="2">약함</button><button type="button" data-value="3">보통</button><button type="button" data-value="4">불편</button><button type="button" data-value="5">심함</button></div></div><div class="rating-row"><span>기운은 얼마나 있나요?</span><div class="rating-buttons" data-field="energy"><button type="button" data-value="1">거의 없음</button><button type="button" data-value="2">적음</button><button type="button" data-value="3">보통</button><button type="button" data-value="4">괜찮음</button><button type="button" data-value="5">충분</button></div></div></div><label class="field-label" for="checkin-note">오늘 남기고 싶은 한마디 <span>선택</span></label><textarea id="checkin-note" maxlength="240" placeholder="예: 아기와 잠깐 산책해서 기분이 좋아졌어요."></textarea><button class="button button-dark wide-button" type="submit">오늘의 상태 저장하기 <span>→</span></button></form><aside class="checkin-side"><div class="side-note sage-note"><span class="label-chip">WHY RECORD?</span><h3>기록은 나를<br>탓하기 위한 게 아니에요.</h3><p>좋았던 날과 힘들었던 날을 함께 기록하면, 나에게 필요한 도움의 모양이 조금씩 보이기 시작해요.</p><div class="mini-quote">“오늘의 나를 있는 그대로<br>만나주는 연습”</div></div><div class="average-card"><span class="label-chip">MY LAST 7 DAYS</span><div class="average-number" id="average-number">3.4</div><p>평균 회복 리듬</p><div class="progress-track"><span id="average-progress" style="width:68%"></span></div></div></aside></div><div id="checkin-result" class="result-panel hidden"></div>
+      </section>
+
+      <section class="view" id="view-mood" data-title="마음 자가체크">
+        <div class="page-heading compact"><p class="eyebrow">K-EPDS STYLE CHECK</p><h1>최근 일주일의 마음을<br><em>천천히 살펴봐요.</em></h1><p class="heading-copy">지난 7일 동안의 감정과 가장 가까운 답을 골라주세요.<br>이 검사는 진단이 아닌 선별용이며, 결과가 마음의 전부를 말해주지는 않아요.</p></div>
+        <div class="mood-layout"><form id="epds-form" class="epds-card"><div class="epds-progress"><div><span id="epds-count">1</span> / 10 문항</div><div class="progress-track"><span id="epds-progress" style="width:10%"></span></div></div><div id="epds-question"></div><div class="epds-actions"><button class="text-button" id="epds-prev" type="button" disabled>← 이전</button><button class="button button-dark" id="epds-next" type="button">다음 <span>→</span></button></div></form><aside class="mood-side"><div class="side-note lavender-note"><span class="label-chip">A GENTLE NOTE</span><h3>마음이 힘든 건<br>당신의 잘못이 아니에요.</h3><p>출산 후 감정의 변화는 흔히 나타날 수 있어요. 중요한 건 혼자 참고 버티지 않는 거예요.</p></div><div class="help-numbers"><span class="label-chip">QUICK HELP</span><a href="tel:109"><strong>109</strong><span>자살예방상담전화</span></a><a href="tel:129"><strong>129</strong><span>보건복지상담</span></a></div></aside></div><div id="epds-result" class="result-panel hidden"></div>
+      </section>
+
+      <section class="view" id="view-info" data-title="영양·운동 정보">
+        <div class="page-heading compact info-heading"><div><p class="eyebrow">RECOVERY LIBRARY</p><h1>회복을 돕는 정보를<br><em>내 속도로 찾아요.</em></h1><p class="heading-copy">산후 시기별로 필요한 영양, 운동, 수면, 수유 정보를<br>짧고 쉽게 정리했어요.</p></div><div class="library-shape">⌁</div></div>
+        <div class="filter-tabs"><button class="active" data-filter="all">전체</button><button data-filter="recovery">회복</button><button data-filter="nutrition">영양</button><button data-filter="movement">운동</button><button data-filter="sleep">수면</button></div><div class="article-grid library-grid" id="info-grid"></div><div class="source-note"><span>ⓘ</span><div><strong>정보를 읽을 때 기억해주세요</strong><p>개인의 분만 방식과 건강 상태에 따라 권장사항은 달라질 수 있어요. 불편함이 지속되거나 심해지면 의료진에게 문의하세요.</p></div></div>
+      </section>
+
+      <section class="view" id="view-clinic" data-title="진료·상담 기관">
+        <div class="page-heading compact clinic-heading"><div><p class="eyebrow">CARE CONNECTION</p><h1>도움이 필요할 때<br><em>연결해드릴게요.</em></h1><p class="heading-copy">지역과 상황에 맞는 기관을 찾아보세요.<br>운영 시간과 접수 가능 여부는 출발 전 전화로 확인해주세요.</p></div><div class="map-pin-art">⌖</div></div>
+        <div class="clinic-tools"><label class="search-box"><span>⌕</span><input id="clinic-search" type="search" placeholder="지역 또는 기관명을 검색해보세요"><kbd>⌘ K</kbd></label><div class="clinic-filter"><button class="active" data-clinic-filter="all">전체</button><button data-clinic-filter="night">야간·휴일</button><button data-clinic-filter="mind">마음 상담</button></div></div><div class="clinic-layout"><div class="clinic-map"><div class="map-grid"></div><div class="map-label map-label-a">우리동네</div><div class="map-label map-label-b">마음돌봄</div><div class="map-pin pin-a">+</div><div class="map-pin pin-b">+</div><div class="map-pin pin-c">+</div><div class="map-center"><span>⌖</span><small>현재 지역</small></div><div class="map-zoom"><button>＋</button><button>－</button></div><div class="map-credit">지도 예시 · 실제 방문 전 기관 확인 필요</div></div><div class="clinic-list" id="clinic-list"></div></div><div class="emergency-strip"><strong>지금 생명이 위험하거나 의식이 흐려졌다면</strong><span>온라인 검색보다 먼저 119에 연락하세요.</span><a href="tel:119">119 전화하기 <span>→</span></a></div>
+      </section>
+
+      <section class="view" id="view-community" data-title="마미 라운지">
+        <div class="page-heading compact community-heading"><div><p class="eyebrow">MOMMY LOUNGE</p><h1>비슷한 마음을 가진<br><em>엄마들과 이야기해요.</em></h1><p class="heading-copy">경험을 나누고, 오늘의 작은 팁을 건네주세요.<br>서로의 개인정보와 마음을 존중하는 공간이에요.</p></div><div class="bubble-art">•••</div></div>
+        <div class="community-toolbar"><div class="community-tabs"><button class="active" data-community-filter="all">전체</button><button data-community-filter="회복">산후 회복</button><button data-community-filter="수유">수유·식사</button><button data-community-filter="일상">일상 마음</button></div><button class="button button-dark" id="open-post-modal">글쓰기 <span>＋</span></button></div><div class="community-layout"><div class="post-list" id="post-list"></div><aside class="community-side"><div class="side-note yellow-note"><span class="label-chip">COMMUNITY RULE</span><h3>다정하고 안전하게<br>대화해주세요.</h3><ul><li>개인정보를 남기지 않아요.</li><li>진단·처방 대신 경험을 나눠요.</li><li>위급한 상황은 기관에 연결해요.</li></ul></div><div class="weekly-prompt"><span class="label-chip">THIS WEEK'S PROMPT</span><p>“이번 주에 나를 웃게 한<br>작은 일은 무엇이었나요?”</p><button id="prompt-write">답해보기 <span>→</span></button></div></aside></div>
+      </section>
+
+      <section class="view" id="view-settings" data-title="설정">
+        <div class="page-heading compact"><p class="eyebrow">MY SPACE</p><h1>나에게 맞는<br><em>케어 설정</em></h1><p class="heading-copy">MomCare를 편하게 사용하는 방법을 정해보세요.</p></div><div class="settings-card"><div class="setting-row"><div><strong>기록 별명</strong><small>커뮤니티에 글을 쓸 때 사용하는 이름이에요.</small></div><input type="text" value="익명 엄마" aria-label="기록 별명"></div><div class="setting-row"><div><strong>오늘의 알림</strong><small>하루 한 번 상태 체크를 잊지 않도록 알려드려요.</small></div><label class="switch"><input type="checkbox" checked><span></span></label></div><div class="setting-row"><div><strong>개인정보 안내</strong><small>이 데모에서는 입력한 기록을 이 브라우저의 서버에 저장해요.</small></div><button class="text-button">자세히 보기 →</button></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="post-modal" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="post-modal-title"><button class="modal-close" id="close-post-modal" aria-label="닫기">×</button><span class="eyebrow">SHARE WITH MOMS</span><h2 id="post-modal-title">오늘의 이야기를<br><em>나눠볼까요?</em></h2><form id="post-form"><label>카테고리<select id="post-category"><option>일상</option><option>회복</option><option>수유</option></select></label><label>제목<input id="post-title" maxlength="100" placeholder="제목을 적어주세요"></label><label>내용<textarea id="post-content" maxlength="1000" placeholder="경험이나 질문을 편하게 적어주세요"></textarea></label><button class="button button-dark wide-button" type="submit">게시하기 <span>→</span></button></form></div></div>
+  <div class="record-modal-backdrop" id="record-modal" aria-hidden="true"><div class="record-modal" role="dialog" aria-modal="true"><button class="modal-close" id="close-record-modal" aria-label="닫기">×</button><span class="eyebrow" id="record-modal-eyebrow">QUICK RECORD</span><h2 id="record-modal-title">기록을 남겨요</h2><p class="modal-description" id="record-modal-description">오늘의 가족 기록을 간단히 남겨보세요.</p><form id="dashboard-record-form"><div id="record-fields"></div><button class="button button-dark wide-button" type="submit">저장하기 <span>→</span></button></form></div></div>
+  <div class="analysis-modal-backdrop" id="analysis-modal" aria-hidden="true"><div class="analysis-modal" role="dialog" aria-modal="true"><button class="modal-close" id="close-analysis-modal" aria-label="닫기">×</button><span class="eyebrow">AI FAMILY GUIDE</span><h2>기록을 살펴본<br><em>간단한 안내예요.</em></h2><div id="analysis-result"><p>기록을 분석하고 있어요…</p></div><p class="analysis-disclaimer">AI 분석은 참고용입니다. 성장이나 건강에 걱정되는 변화가 있으면 의료진과 상담하세요.</p></div></div>
+  <script id="initial-data" type="application/json">{{ initial_data|safe }}</script>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>
