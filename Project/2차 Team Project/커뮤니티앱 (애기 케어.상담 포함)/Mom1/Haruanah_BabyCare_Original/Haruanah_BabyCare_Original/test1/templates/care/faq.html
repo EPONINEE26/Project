@@ -1,0 +1,27 @@
+{% extends "care/base.html" %}
+{% block content %}
+<section class="card detail">
+    <h1>AI 상담</h1>
+    <p>입력한 질문에서 주제를 찾아 등록된 자료를 안내합니다.</p>
+    <form method="post">
+        {% csrf_token %}
+        <label for="question">육아 질문</label>
+        <input id="question" name="question" maxlength="200" required>
+        <button class="button" type="submit">자료 찾기</button>
+    </form>
+    {% if topic == 'clinics' %}
+        <p><a href="{% url 'test:care_clinics' %}">야간·휴일 소아진료 안내와 공식 조회</a></p>
+    {% elif topic == 'development' %}
+        <p><a href="{% url 'test:care_development' %}">발달 체크와 검진 안내</a></p>
+    {% elif topic == 'support' %}
+        <p><a href="{% url 'test:care_support' %}">상담 기관과 공식 홈페이지</a></p>
+    {% elif topic == 'unknown' %}
+        <p>관련 자료를 찾지 못했어요. 아래에서 주제를 선택해 주세요.</p>
+    {% endif %}
+    <ul>
+        <li><a href="{% url 'test:care_support' %}">육아 지원과 부모 상담</a></li>
+        <li><a href="{% url 'test:care_clinics' %}">야간·휴일 소아진료</a></li>
+        <li><a href="{% url 'test:care_development' %}">발달 체크와 검진 안내</a></li>
+    </ul>
+</section>
+{% endblock %}

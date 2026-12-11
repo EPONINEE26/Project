@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>하루안아 - 커뮤니티</title>
+    <link rel="stylesheet" href="{% static 'community/community.css' %}">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">본문 바로가기</a>
+    <header class="top">
+        <div class="wrap top-inner">
+            <a class="brand" href="{% url 'test:test2' %}">하루안아 <span>커뮤니티</span></a>
+            <nav class="top-links" aria-label="상단 메뉴">
+                <a href="{% url 'test:test2' %}#feed">게시판</a>
+                <a href="{% url 'test:test2' %}#care-tools">상담 안내</a>
+                {% if user.is_authenticated %}
+                    <a class="account-link" href="{% url 'test:test2' %}?mine=1#feed">내 글</a>
+                {% else %}
+                    <a class="account-link" href="{% url 'login' %}">로그인</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    {% block content %}{% endblock %}
+</body>
+</html>

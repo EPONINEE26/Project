@@ -1,0 +1,5 @@
+﻿Django가 설치된 환경에서 이 폴더의 manage.py 옆에서 python manage.py runserver 실행.
+http://127.0.0.1:8000/ 에서 커뮤니티를 선택하거나 http://127.0.0.1:8000/test1/test2/ 열기.
+원본 이미지 출처: Haruanah_BabyCare_Submission(6).pptx 4번 슬라이드.
+앱 소스: test1/templates/test2.html, test1/templates/care, test1/views.py, test1/urls.py, static/care.
+팀 프로젝트에 적용할 때 기존 코드와 비교 후 복사. 기존 프로젝트에서 의무 유지인 views.home 경로가 있으면 home 함수를 유지.

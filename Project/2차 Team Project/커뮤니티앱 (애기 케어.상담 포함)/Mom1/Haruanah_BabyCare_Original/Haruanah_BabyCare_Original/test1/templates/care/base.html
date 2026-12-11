@@ -1,0 +1,21 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>하루안아 · 아기케어·상담</title>
+    <link rel="stylesheet" href="{% static 'care/style.css' %}">
+</head>
+<body>
+<header>
+    <div class="wrap bar">
+        <a class="brand" href="{% url 'test:test2' %}"><img src="{% static 'care/logo.png' %}" alt=""><span>아기케어·상담<small>앱 홈으로 돌아가기</small></span></a>
+    </div>
+</header>
+<main class="wrap">
+    {% block content %}{% endblock %}
+</main>
+<footer class="wrap">하루안아 · 아기케어·상담 | 발달 체크 응답 미저장</footer>
+</body>
+</html>

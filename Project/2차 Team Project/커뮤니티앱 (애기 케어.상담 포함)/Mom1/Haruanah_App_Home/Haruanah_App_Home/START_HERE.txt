@@ -1,0 +1,6 @@
+﻿Django가 설치된 환경에서 이 폴더의 manage.py 옆에서 python manage.py runserver를 실행합니다.
+메인에서 커뮤니티를 누르면 /test1/test2/의 아기케어·상담 홈이 열립니다.
+test1/templates/test2.html과 static/care/app_home.css가 홈 화면 소스입니다.
+배너 사진과 아이콘은 PPT 4번 슬라이드의 번호가 없는 원본에서 가져왔습니다.
+첨부 홈 이미지의 번호는 화면설계 표시로 보고 실제 화면에서는 제외했습니다.
+계정·기록·예측·커뮤니티·알림은 팀 기능 연결 전까지 안내를 표시합니다.

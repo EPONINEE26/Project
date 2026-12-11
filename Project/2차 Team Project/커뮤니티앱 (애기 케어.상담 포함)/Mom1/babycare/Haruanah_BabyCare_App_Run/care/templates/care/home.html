@@ -1,0 +1,34 @@
+{% extends "care/base.html" %}
+{% load static %}
+{% block content %}
+<section class="hero">
+    <div>
+        <span>아기케어 · 육아상담 플랫폼</span>
+        <h1>우리 아기의 하루도 함께 안아요</h1>
+        <p>수유·수면·배변 기록부터 발달체크와 소아진료 안내까지, 하루안아에서 챙겨요</p>
+    </div>
+    <img src="{% static 'care/hero.png' %}" alt="토끼 인형을 안은 아기">
+</section>
+<div class="cards">
+    <section class="card">
+        <h2>우리 아기 상태</h2>
+        <p>오늘의 수유·수면·컨디션을 남겨보세요.</p>
+        <a class="button" href="{% url 'care:status' %}">아기 상태 입력</a>
+        <div class="divider"><a href="{% url 'care:predictions' %}"><strong>수면·배변·수유 정보</strong><small>다음 수유·낮잠 예상 시간 및 배변 체크 ›</small></a></div>
+    </section>
+    <section class="card">
+        <h2>이유식·발달 가이드 &amp; 커뮤니티</h2>
+        <p>아기 성장 &amp; 보호자 소통</p>
+        <a class="guide" href="{% url 'care:guide' %}"><strong>월령별 영양·발달 가이드 &amp; 육아 경험 공유</strong><small>월령별 수유·이유식 자료와 출처 ›</small></a>
+    </section>
+</div>
+<div class="tiles">
+<a class="tile" href="{% url 'care:status' %}"><img src="{% static 'care/icon0.png' %}" alt=""><strong>아기 상태</strong><small>수유·수면·체온 입력</small></a>
+<a class="tile" href="{% url 'care:records' %}"><img src="{% static 'care/icon1.png' %}" alt=""><strong>돌봄 기록</strong><small>일별 수유·배변 조회</small></a>
+<a class="tile" href="{% url 'care:development' %}"><img src="{% static 'care/icon2.png' %}" alt=""><strong>발달체크</strong><small>월령별 성장 점검</small></a>
+<a class="tile" href="{% url 'care:support' %}"><img src="{% static 'care/icon3.png' %}" alt=""><strong>상담 기관</strong><small>육아종합지원센터</small></a>
+<a class="tile" href="{% url 'care:clinics' %}"><img src="{% static 'care/icon4.png' %}" alt=""><strong>소아진료</strong><small>야간·휴일 달빛병원</small></a>
+<a class="tile" href="{% url 'care:faq' %}"><img src="{% static 'care/icon5.png' %}" alt=""><strong>AI 상담</strong><small>육아 주제·질문상담</small></a>
+</div>
+<p class="footnote">AI 안내는 의료 진단을 대신하지 않아요.</p>
+{% endblock %}

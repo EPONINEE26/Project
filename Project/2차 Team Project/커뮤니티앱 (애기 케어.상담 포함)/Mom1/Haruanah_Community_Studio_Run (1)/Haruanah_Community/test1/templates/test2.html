@@ -1,0 +1,76 @@
+{% extends "community/base.html" %}
+{% load static %}
+
+{% block content %}
+<main class="wrap community-home" id="main-content">
+    {# 첨부한 연녹색 배너와 아기 사진을 하나의 원본 이미지로 표시 #}
+<img class="community-home-photo" src="{% static 'community/reference_home_banner.png' %}" alt="우리 아기의 하루도 함께 안아요. 토끼 인형 옆에서 웃는 아기">
+    <section class="welcome">
+        <div>
+            <h1>육아 커뮤니티</h1>
+            <p>육아 고민을 묻고, 오늘의 작은 경험을 나눠요.</p>
+        </div>
+        <!-- 제목으로 검색하고 현재 선택한 분류를 함께 전달 -->
+        <form class="welcome-search" method="get" action="{% url 'test:test2' %}#feed">
+            <input type="hidden" name="category" value="{{ category }}">
+            {% if mine %}<input type="hidden" name="mine" value="1">{% endif %}
+            <label for="query" class="visually-hidden">제목 검색</label>
+            <input id="query" type="search" name="q" value="{{ query }}" placeholder="제목으로 검색">
+            <button>검색</button>
+        </form>
+    </section>
+
+    <div class="layout">
+        <aside class="side-panel board-nav">
+            <h2>주제별 보기</h2>
+            <nav class="tabs" aria-label="게시판 분류">
+                <a href="{% url 'test:test2' %}?q={{ query|urlencode }}{% if mine %}&amp;mine=1{% endif %}#feed" {% if not category %}aria-current="page"{% endif %}>전체</a>
+                {% for item in categories %}
+                    <a href="{% url 'test:test2' %}?category={{ item|urlencode }}&amp;q={{ query|urlencode }}{% if mine %}&amp;mine=1{% endif %}#feed" {% if category == item %}aria-current="page"{% endif %}>{{ item }}</a>
+                {% endfor %}
+            </nav>
+        </aside>
+        <section class="board" id="feed" aria-labelledby="feed-title">
+            <div class="section-head">
+                {# 중앙 영역에는 게시글과 글쓰기 버튼을 표시 #}
+                <h2 id="feed-title">{% if mine %}내 글{% else %}최근 이야기{% endif %}</h2>
+                {# 글쓰기 주소로 이동. 로그인 필요 여부는 views.py에서 확인 #}
+                <a class="button" href="{% url 'test:community_write' %}">글쓰기</a>
+            </div>
+
+            {% if query %}
+                <p class="filter-summary">‘{{ query }}’ 검색 결과 <a href="{% url 'test:test2' %}{% if mine %}?mine=1{% endif %}#feed">검색·분류 초기화</a></p>
+            {% endif %}
+            <!-- 글 제목을 누르면 글 번호에 해당하는 상세화면을 엽니다. -->
+            <div class="posts">
+                {% for post in posts %}
+                    <article class="post-card">
+                        <div class="post-meta"><span class="tag">{{ post.category }}</span></div>
+                        <h3><a href="{% url 'test:community_post' post.pk %}">{{ post.title }}</a></h3>
+                        <p>{{ post.body|truncatechars:90 }}</p>
+                        {# 작성자와 날짜는 글 내용 아래에 배치 #}
+                        <div class="post-byline">
+                            <span>{{ post.author.username }}</span>
+                            <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:'Y.m.d' }}</time>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="empty"><h3>조건에 맞는 글이 없어요</h3><a href="{% url 'test:test2' %}#feed">전체 게시글 보기</a></div>
+                {% endfor %}
+            </div>
+        </section>
+
+        {# 게시판 옆의 보조 메뉴. 좁은 화면에서는 게시판 아래에 표시 #}
+        <aside class="sidebar" aria-label="아기케어 상담 메뉴">
+            <section class="side-panel tools" id="care-tools" aria-labelledby="care-menu-title" tabindex="-1">
+                <h2 id="care-menu-title">아기케어·상담 메뉴</h2>
+                <a class="care-link" href="{% url 'test:care_status' %}"><span>아기 상태</span><span aria-hidden="true">›</span></a>
+                <a class="care-link" href="{% url 'test:care_development' %}"><span>발달 체크</span><span aria-hidden="true">›</span></a>
+                <a class="care-link" href="{% url 'test:care_support' %}"><span>상담 기관</span><span aria-hidden="true">›</span></a>
+                <a class="care-link" href="{% url 'test:care_clinics' %}"><span>소아진료</span><span aria-hidden="true">›</span></a>
+                <a class="care-link" href="{% url 'test:care_faq' %}"><span>AI 상담</span><span aria-hidden="true">›</span></a>
+            </section>
+        </aside>
+    </div>
+</main>
+{% endblock %}

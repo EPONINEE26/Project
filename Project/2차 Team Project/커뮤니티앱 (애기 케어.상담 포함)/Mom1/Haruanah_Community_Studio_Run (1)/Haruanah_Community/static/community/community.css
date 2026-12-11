@@ -1,0 +1,129 @@
+* { box-sizing: border-box; }
+:root {
+    color-scheme: light;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    color: #24362d;
+    background: #f6f7f2;
+    line-height: 1.6;
+}
+body { margin: 0; }
+a { color: #2a5943; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid #4b7459; outline-offset: 3px; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.wrap { width: min(1140px, calc(100% - 36px)); margin: 0 auto; }
+.top { background: #f1f4ea; border-bottom: 1px solid #dce5db; }
+.top-inner, .top-links { display: flex; align-items: center; gap: 20px; }
+.top-inner { justify-content: space-between; min-height: 66px; }
+.brand { font-size: 21px; font-weight: bold; white-space: nowrap; }
+.brand span { margin-left: 8px; color: #52685c; font-size: 15px; }
+.top-links { font-size: 14px; flex-wrap: wrap; gap: 8px 18px; }
+.account-link { border: 1px solid #cad9ce; border-radius: 9px; padding: 6px 12px; }
+.welcome {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    padding: 29px 32px; margin: 24px 0;
+    background: #e6eee0; border: 1px solid #d5e3d3; border-radius: 18px;
+}
+.welcome h1 { margin: 0 0 4px; font-size: clamp(27px, 3.4vw, 39px); line-height: 1.25; }
+.welcome p { margin: 0; color: #3f5b4a; }
+.welcome-search { display: flex; align-items: stretch; gap: 8px; width: min(100%, 395px); }
+.welcome-search input { min-width: 0; flex: 1; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 275px; align-items: start; gap: 22px; padding-bottom: 42px; }
+.board, .side-panel, .standalone { background: #f1f4ea; border: 1px solid #dce5db; border-radius: 15px; }
+.board { padding: 20px; min-width: 0; }
+.section-head, .post-meta, .filter-summary, .tabs { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.section-head { justify-content:space-between; }
+.tabs { margin:12px 0; }
+.tabs a { padding:6px 9px;border-radius:8px; }
+.tabs a[aria-current] { background:#e3eedf;font-weight:bold; }
+.tools .care-link { display:flex;align-items:center;justify-content:space-between; }
+.section-head h2, .side-panel h2 { margin: 0; font-size: 20px; }
+.section-head p { margin: 2px 0 0; }
+.tabs { gap: 4px; }
+.filter-summary { margin: 10px 0; font-size: 13px; }
+.filter-summary span, .tag { color: #315742; background: #edf3e9; border-radius: 6px; padding: 2px 7px; }
+.posts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; margin-top: 11px; }
+.post-card, .empty { border: 1px solid #e1e8de; border-radius: 10px; padding: 14px; overflow-wrap: anywhere; }
+.post-card h3 { margin: 9px 0 5px; font-size: 17px; line-height: 1.4; }
+.post-card p { margin: 0 0 11px; color: #465e50; font-size: 14px; }
+.empty { grid-column: 1/-1; padding: 22px; }
+.empty h3 { margin: 0; }
+.sidebar { display: grid; gap: 13px; min-width: 0; }
+.side-panel { padding: 15px; }
+.side-panel h2 { font-size: 17px; }
+.tools .care-link { margin-top: 5px; padding: 7px 1px; border-bottom: 1px solid #e7eee5; }
+.tools .care-link:last-child { border-bottom: 0; }
+#care-tools:target { outline: 2px solid #6f9476; outline-offset: 3px; }
+input, select, textarea, button, .button, .quiet-button { padding: 7px 10px; border: 1px solid #cad9ce; border-radius: 8px; }
+button, .button { color: #f3f5ed; background: #2b5941; border-color: #2b5941; }
+.quiet-button, .button { display: inline-block; }
+.standalone { max-width: 720px; margin: 24px auto; padding: 22px; overflow-wrap: anywhere; }
+.stack, .stack label { display: grid; gap: 8px; }
+.stack button { justify-self: start; }
+.visually-hidden, .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip-link:focus { position: fixed; top: 8px; left: 8px; z-index: 3; padding: 8px; background: white; }
+@media(max-width: 860px) {
+    .layout { grid-template-columns: minmax(0,1fr) 225px; gap: 12px; }
+    .board { padding: 14px; }
+    .posts { grid-template-columns: 1fr; }
+}
+@media(max-width: 680px) {
+    .layout { grid-template-columns: 1fr; }
+    .welcome { align-items: stretch; flex-direction: column; gap: 12px; padding: 19px; }
+    .welcome-search { width: 100%; }
+    .top-inner { flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+    .top-links { gap: 6px 14px; }
+}
+.post-card time, .post-meta { font-size: 13px; color: #52675a; }
+
+/* 왼쪽 게시판 분류, 중앙 게시글, 오른쪽 아기케어 안내 */
+.layout { grid-template-columns: 155px minmax(0, 1fr) 235px; }
+.board-nav .tabs { display: grid; }
+@media (max-width: 900px) {
+    .layout { grid-template-columns: 135px minmax(0,1fr) 195px; gap: 12px; }
+}
+@media (max-width: 720px) {
+    .layout { grid-template-columns: 1fr; }
+    .board-nav .tabs { display: flex; }
+}
+
+ /* 첨부 배너는 원본 비율로 중앙 가로폭 전체에 표시 */
+.community-home-photo { display: block; width: 100%; height: auto; margin: 20px auto 0; border-radius: 16px; }
+
+/* 커뮤니티 홈의 연녹색 바탕과 게시판 중심의 세 열 배치 */
+.community-home { width: min(1120px, calc(100% - 40px)); }
+.community-home .community-home-photo { border-radius: 20px; margin-top: 24px; }
+.community-home .welcome { background: transparent; border: 0; padding: 0; margin: 22px 0 18px; }
+.community-home .welcome h1 { font-size: 29px; letter-spacing: -.05em; }
+.community-home .welcome p { font-size: 14px; }
+.community-home .welcome-search { width: min(100%, 360px); }
+.community-home .welcome-search input { background: #f1f4eb; padding-left: 12px; }
+.community-home .layout { grid-template-columns: 152px minmax(0, 1fr) 220px; gap: 18px; }
+.community-home .board-nav, .community-home .side-panel { background: #eef3e7; padding: 15px; }
+.community-home .board { background: #f4f6ee; padding: 16px 18px; }
+.community-home .board-nav h2, .community-home .tools h2 { font-size: 15px; letter-spacing: -.04em; }
+.community-home .tabs { gap: 4px; margin-bottom: 0; }
+.community-home .tabs a { font-size: 14px; }
+.community-home .tabs a[aria-current] { background: #dce9d4; color: #214831; }
+.community-home .posts { display: block; margin-top: 13px; }
+.community-home .post-card { background: #f0f4ea; margin-bottom: 9px; padding: 12px 14px; }
+.community-home .post-card h3 { font-size: 17px; margin: 5px 0; letter-spacing: -.035em; }
+.community-home .post-card p { margin-bottom: 6px; }
+.community-home .post-byline { display: flex; gap: 8px; color: #52675a; font-size: 12px; }
+.community-home .post-byline time { font-size: inherit; }
+.community-home .tools .care-link { font-size: 14px; }
+@media (max-width: 840px) {
+    .community-home .layout { grid-template-columns: 130px minmax(0, 1fr) 165px; gap: 10px; }
+}
+@media (max-width: 720px) {
+    .community-home .layout { grid-template-columns: 1fr; }
+    .community-home .welcome { align-items: stretch; }
+    .community-home .welcome-search { width: 100%; }
+}
+
+/* 검색 입력과 버튼이 항상 한 줄에 놓이도록 두 칸을 지정 */
+.community-home .welcome-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.community-home .welcome-search input[type="hidden"] { display: none; }
+.community-home .welcome-search input[type="search"] { width: 100%; min-height: 40px; }
+.community-home .welcome-search button { min-height: 40px; }
