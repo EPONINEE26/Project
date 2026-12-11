@@ -1,0 +1,11 @@
+{% extends "care/base.html" %}
+{% block content %}
+<section class="card detail">
+    <h1>아기 상태</h1>
+    <ol>
+        <li>커뮤니티 오른쪽에서 아기 상태를 선택합니다.</li>
+        <li>아기 상태 입력 안내를 확인합니다. 실제 입력은 팀 기록 기능 연결 후 이용할 수 있습니다.</li>
+        <li><a href="{% url 'test:test2' %}">하루안아 - 커뮤니티로 돌아가기</a></li>
+    </ol>
+</section>
+{% endblock %}
