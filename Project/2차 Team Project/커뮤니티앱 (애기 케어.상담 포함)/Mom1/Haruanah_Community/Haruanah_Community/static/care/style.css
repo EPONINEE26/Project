@@ -37,3 +37,35 @@ footer{border-top:1px solid #e2d8c6;padding:14px 0}
 .detail{margin:22px 0;min-height:200px}.detail details{padding:12px;border-top:1px solid #eee4d6}
 summary{cursor:pointer}
 @media(max-width:760px){.tiles{grid-template-columns:repeat(3,1fr)}.hero div{padding-left:16px}.hero{grid-template-columns:54% 46%}.cards{grid-template-columns:1fr}nav{order:3;width:100%}}
+
+/* 아기 상태 화면의 라벨, 입력칸, 버튼을 세로로 배치 */
+.observation-form { max-width: 520px; margin: 18px 0 24px; }
+.observation-form label { display: block; margin-bottom: 8px; font-weight: bold; }
+.observation-form textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #b9c6b6;
+    border-radius: 8px;
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+}
+.observation-form button {
+    display: block;
+    margin-top: 12px;
+    padding: 8px 20px;
+    border: 1px solid #28563f;
+    border-radius: 8px;
+    background: #28563f;
+    color: #f4f6ef;
+    font: inherit;
+    cursor: pointer;
+}
+.observation-error { color: #8c3028; }
+.observation-history { margin-bottom: 18px; }
+.observation-history ul { list-style: none; padding: 0; max-width: 520px; }
+.observation-history li { padding: 10px 12px; border-bottom: 1px solid #dbe3d7; }
+.observation-history time { font-size: .9rem; color: #465e50; }
+.observation-history p { margin: 5px 0 0; overflow-wrap: anywhere; }

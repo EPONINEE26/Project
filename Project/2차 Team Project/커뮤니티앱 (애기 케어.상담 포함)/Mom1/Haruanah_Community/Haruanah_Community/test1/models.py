@@ -20,3 +20,10 @@ class CommunityComment(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     body = models.CharField(max_length=300)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class BabyObservation(models.Model):
+    # 로그인한 회원의 비공개 관찰 메모와 저장 시각
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    body = models.CharField(max_length=300)
+    created_at = models.DateTimeField(auto_now_add=True)

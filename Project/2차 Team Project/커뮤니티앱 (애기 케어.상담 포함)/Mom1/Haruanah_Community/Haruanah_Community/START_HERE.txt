@@ -1,0 +1,17 @@
+하루안아 - 커뮤니티
+PowerShell에서 manage.py가 있는 폴더를 열어 차례대로 실행합니다.
+python -m pip install -r requirements.txt
+python manage.py runserver
+http://127.0.0.1:8000/ 에서 하단 커뮤니티를 클릭합니다.
+로그인하면 돌아온 홈에서 글쓰기를 사용할 수 있습니다.
+로그인 계정을 만들려면 별도 터미널에서 python manage.py createsuperuser를 실행합니다.
+
+실행 폴더를 새 위치에 압축 해제하고 START_COMMUNITY.bat를 실행할 수 있습니다.
+상단 오른쪽 계정 칸에 로그인 버튼이 표시됩니다.
+
+아기 상태 관찰 메모
+1. 커뮤니티 오른쪽의 아기 상태를 엽니다.
+2. 로그인 화면이 나오면 로그인합니다. 시연용 계정이 필요하면 manage.py 폴더에서 python manage.py createsuperuser를 실행합니다.
+3. 오늘의 관찰 메모를 입력하고 저장을 누릅니다.
+4. 같은 화면의 저장한 관찰 메모에서 날짜와 내용을 확인합니다. 다시 로그인해도 자신의 저장 내용이 표시됩니다.
+동봉한 SQLite에는 관찰 메모 테이블이 적용돼 있습니다. 기존 팀 DB에 소스만 합치는 경우 팀 DB를 덮어쓰지 말고 마이그레이션을 적용하세요.

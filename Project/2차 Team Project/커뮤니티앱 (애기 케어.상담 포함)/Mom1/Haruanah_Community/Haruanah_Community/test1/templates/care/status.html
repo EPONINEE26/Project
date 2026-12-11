@@ -1,0 +1,37 @@
+{% extends "care/base.html" %}
+
+{% block content %}
+<section class="card detail">
+    <h1>아기 상태</h1>
+    <p>오늘 아기를 돌보면서 직접 관찰한 점이나 평소와 다르게 느낀 점을 한두 줄 적어 보세요.</p>
+
+    {# 저장 버튼을 누르면 관찰 메모를 care_status 함수에 전달합니다. #}
+    <form class="observation-form" method="post" action="{% url 'test:care_status' %}">
+        {% csrf_token %}
+        <label for="observation">오늘의 관찰 메모</label>
+        <textarea id="observation" name="observation" rows="4" maxlength="300"
+                  placeholder="예: 오늘은 평소보다 자주 보챘어요." required>{{ observation }}</textarea>
+        {% if error %}
+            <p class="observation-error" role="alert">{{ error }}</p>
+        {% endif %}
+        <button type="submit">저장</button>
+    </form>
+
+    <section class="observation-history" aria-labelledby="observation-history-title">
+        <h2 id="observation-history-title">저장한 관찰 메모</h2>
+        {# 로그인한 회원이 작성한 메모를 저장 시각과 함께 보여 줍니다. #}
+        <ul>
+        {% for note in notes %}
+            <li>
+                <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y.m.d H:i" }}</time>
+                <p>{{ note.body|linebreaksbr }}</p>
+            </li>
+        {% empty %}
+            <li>아직 저장한 관찰 메모가 없어요.</li>
+        {% endfor %}
+        </ul>
+    </section>
+
+    <a href="{% url 'test:test2' %}">커뮤니티로 돌아가기</a>
+</section>
+{% endblock %}

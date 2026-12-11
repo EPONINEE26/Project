@@ -1,5 +1,5 @@
 from django.shortcuts import redirect, render
-from .models import CommunityComment, CommunityPost
+from .models import BabyObservation, CommunityComment, CommunityPost
 
 # Create your views here.
 def test2 (request):
@@ -45,8 +45,32 @@ def care_development(request):
 
 
 def care_status(request):
-    # 아기 상태 화면 표시
-    return render(request, 'care/status.html')
+    # 로그인한 회원에게만 관찰 메모를 저장하고 보여 줍니다.
+    if not request.user.is_authenticated:
+        return redirect('/accounts/login/?next=/test1/test2/status/')
+
+    observation = ''
+    error = ''
+    if request.method == 'POST':
+        # HTML 입력칸의 내용을 읽고 빈칸과 글자 수를 검사합니다.
+        observation = request.POST.get('observation', '').strip()
+        if not observation:
+            error = '관찰 내용을 입력해 주세요.'
+        elif len(observation) > 300:
+            error = '관찰 내용은 300자 이내로 입력해 주세요.'
+        else:
+            # 작성자는 서버에서 확인한 로그인 회원으로 지정합니다.
+            BabyObservation.objects.create(author=request.user, body=observation)
+            # 저장 뒤에는 조회 화면으로 이동해 새로고침해도 다시 저장되지 않습니다.
+            return redirect('test:care_status')
+
+    # 로그인한 회원이 작성한 메모만 최신순으로 조회합니다.
+    notes = BabyObservation.objects.filter(author=request.user).order_by('-created_at', '-id')
+    return render(request, 'care/status.html', {
+        'observation': observation,
+        'error': error,
+        'notes': notes,
+    })
 
 
 def home(request):
