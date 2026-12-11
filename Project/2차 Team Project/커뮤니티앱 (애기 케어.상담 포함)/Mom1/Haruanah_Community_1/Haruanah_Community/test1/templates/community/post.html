@@ -1,0 +1,33 @@
+{% extends "community/base.html" %}
+{% block content %}
+<main class="wrap standalone" id="main-content">
+    <a href="{% url 'test:test2' %}#feed">게시판으로 돌아가기</a>
+    {% if post %}
+    <small>{{ post.category }} · {{ post.author.username }}</small>
+    <h1>{{ post.title }}</h1>
+    <div>{{ post.body|linebreaksbr }}</div>
+    {% if user.is_authenticated and user.pk == post.author_id %}
+        {# 글 작성자에게만 삭제 버튼을 보여 줍니다. 삭제는 별도 POST 폼입니다. #}
+        <form class="post-delete" method="post"
+              action="{% url 'test:community_post_delete' post.pk %}"
+              onsubmit="return confirm('이 글과 연결된 댓글을 함께 삭제할까요?');">
+            {% csrf_token %}
+            <button type="submit">글 삭제</button>
+        </form>
+    {% endif %}
+    <h2>댓글</h2>
+    {% for comment in comments %}<p><strong>{{ comment.author.username }}</strong> · {{ comment.body }}</p>{% empty %}<p>아직 댓글이 없습니다.</p>{% endfor %}
+    {% if user.is_authenticated %}
+        <form class="stack" method="post">{% csrf_token %}
+            {% if comment_error %}<p role="alert">{{ comment_error }}</p>{% endif %}
+            <label>댓글 <input name="body" maxlength="300" value="{{ submitted_comment }}" required></label>
+            <button>댓글 등록</button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}?next={{ request.path }}">로그인 후 댓글 쓰기</a>
+    {% endif %}
+    {% else %}
+        <h1>게시글을 찾을 수 없습니다.</h1>
+    {% endif %}
+</main>
+{% endblock %}

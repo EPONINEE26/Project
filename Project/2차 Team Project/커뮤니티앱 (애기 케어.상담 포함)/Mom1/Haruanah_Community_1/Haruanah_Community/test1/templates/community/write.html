@@ -1,0 +1,15 @@
+{% extends "community/base.html" %}
+{% block content %}
+<main class="wrap standalone" id="main-content">
+    <a href="{% url 'test:test2' %}#feed">게시판으로 돌아가기</a>
+    <h1>글쓰기</h1>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <form class="stack" method="post">
+        {% csrf_token %}
+        <label>카테고리 <select name="category">{% for item in categories %}<option{% if submitted_category == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+        <label>제목 <input name="title" maxlength="100" value="{{ submitted_title }}" required></label>
+        <label>본문 <textarea name="body" rows="8" maxlength="5000" required>{{ submitted_body }}</textarea></label>
+        <button>등록</button>
+    </form>
+</main>
+{% endblock %}
