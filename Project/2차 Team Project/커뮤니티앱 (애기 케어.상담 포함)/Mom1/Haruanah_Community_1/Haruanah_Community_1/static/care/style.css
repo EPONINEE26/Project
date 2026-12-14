@@ -81,3 +81,9 @@ summary{cursor:pointer}
     font: inherit;
     cursor: pointer;
 }
+
+/* 첫 번째 안내 아래에만 여백을 줘 1번과 2번 사이를 넓힘 */
+.care-guide-list > li:first-child {
+    margin-bottom: 12px;
+}
+

@@ -25,6 +25,7 @@ urlpatterns = [
     path('support/', views.care_support, name='care_support'),
     path('clinics/', views.care_clinics, name='care_clinics'),
     path('faq/', views.care_faq, name='care_faq'),
+    path('faq/chat/', views.ai_counsel_chat, name='ai_counsel_chat'), 
 
     # 본인이 쓴 한 줄 육아일기 삭제
     path('status/<int:note_id>/delete/', views.care_status_delete,name='care_status_delete'),

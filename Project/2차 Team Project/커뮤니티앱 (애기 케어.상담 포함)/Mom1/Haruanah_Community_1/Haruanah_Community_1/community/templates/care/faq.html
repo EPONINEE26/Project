@@ -3,6 +3,129 @@
 <section class="card detail">
     <h1>AI 상담</h1>
     <p>입력한 질문에서 주제를 찾아 등록된 자료를 안내합니다.</p>
+    
+    <form id="aiSearchForm" onsubmit="handleInitialSearch(event)">
+        {% csrf_token %}
+        <label for="question">1. 육아 질문</label>
+        <input id="question" name="question" maxlength="200" required>
+        <button class="button" type="submit">2. 자료 찾기</button>
+    </form>
+
+    <h2>3. 안내 열기</h2>
+    
+    <div id="chatStream"></div>
+
+    <form id="followUpForm" onsubmit="handleFollowUp(event)" style="display: none; margin-top: 16px;">
+        <input id="followUpInput" maxlength="200" required placeholder="이어서 궁금한 점을 입력하세요">
+        <button class="button" type="submit">추가 질문</button>
+    </form>
+
+    <ul>
+        <li><a href="{% url 'community:care_support' %}">육아 지원과 부모 상담</a></li>
+        <li><a href="{% url 'community:care_clinics' %}">야간·휴일 소아진료</a></li>
+        <li><a href="{% url 'community:care_development' %}">발달 체크와 검진 안내</a></li>
+    </ul>
+
+    <p style="font-size: 0.85em; color: #777; margin-top: 12px;">
+        ※ 본 AI 상담은 중앙육아종합지원센터, 국민건강보험공단, 국립중앙의료원(E-Gen)의 공식 안내 자료를 기반으로 제공됩니다.
+    </p>
+</section>
+
+<script>
+    let chatHistory = [];
+
+    const TOPIC_LINKS = {
+        clinics: {
+            url: "{% url 'community:care_clinics' %}",
+            text: "야간·휴일 소아진료 안내와 공식 조회"
+        },
+        development: {
+            url: "{% url 'community:care_development' %}",
+            text: "발달 체크와 검진 안내"
+        },
+        support: {
+            url: "{% url 'community:care_support' %}",
+            text: "상담 기관과 공식 홈페이지"
+        }
+    };
+
+    async function handleInitialSearch(event) {
+        event.preventDefault();
+        const input = document.getElementById("question");
+        const text = input.value.trim();
+        if (!text) return;
+
+        input.value = "";
+        document.getElementById("followUpForm").style.display = "block";
+        await sendToAI(text);
+    }
+
+    async function handleFollowUp(event) {
+        event.preventDefault();
+        const input = document.getElementById("followUpInput");
+        const text = input.value.trim();
+        if (!text) return;
+
+        input.value = "";
+        await sendToAI(text);
+    }
+
+    async function sendToAI(userText) {
+        appendMessage("질문", userText);
+        chatHistory.push({ role: "user", content: userText });
+
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        const response = await fetch("{% url 'community:ai_counsel_chat' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken
+            },
+            body: JSON.stringify({ history: chatHistory })
+        });
+
+        // ★ 바로 이 부분이 추가된 에러 확인 코드입니다!
+        if (!response.ok) {
+            appendMessage("오류", "서버 응답 오류가 발생했습니다. VS Code 터미널의 에러 메시지를 확인해 주세요. (상태코드: " + response.status + ")");
+            return;
+        }
+
+        const data = await response.json();
+        let replyHtml = `<p>${data.reply}</p>`;
+
+        if (data.source) {
+            replyHtml += `<p style="font-size: 0.85em; color: #666;">📌 출처: ${data.source}</p>`;
+        }
+
+        if (TOPIC_LINKS[data.topic]) {
+            const link = TOPIC_LINKS[data.topic];
+            replyHtml += `<p><a href="${link.url}">👉 ${link.text}</a></p>`;
+        } else if (data.topic === "unknown") {
+            replyHtml += `<p>관련 자료를 찾지 못했어요. 아래에서 주제를 선택해 주세요.</p>`;
+        }
+
+        appendMessage("AI 상담", replyHtml);
+        chatHistory.push({ role: "assistant", content: data.reply });
+    }
+
+    function appendMessage(sender, html) {
+        const stream = document.getElementById("chatStream");
+        const box = document.createElement("div");
+        box.style.padding = "10px 0";
+        box.style.borderBottom = "1px solid #eee";
+        box.innerHTML = `<strong>${sender}</strong><div>${html}</div>`;
+        stream.appendChild(box);
+    }
+</script>
+
+{% endblock %}
+
+{% comment %} {% extends "care/base.html" %}
+{% block content %}
+<section class="card detail">
+    <h1>AI 상담</h1>
+    <p>입력한 질문에서 주제를 찾아 등록된 자료를 안내합니다.</p>
     <form method="post">
         {% csrf_token %}
         <label for="question">1. 육아 질문</label>
@@ -25,4 +148,5 @@
         <li><a href="{% url 'community:care_development' %}">발달 체크와 검진 안내</a></li>
     </ul>
 </section>
-{% endblock %}
+{% endblock %} {% endcomment %}
+

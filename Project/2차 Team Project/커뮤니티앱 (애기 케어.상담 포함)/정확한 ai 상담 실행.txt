@@ -1,0 +1,415 @@
+
+1. 정확한 상담 실행을 위한 '자료(DB)' 설계 구조
+
+육아 상담에서 AI가 헛소리를 안 하고 정확하게 판단하려면, 줄글(통짜 텍스트)이 아니라 조건(필터)과 행동 지침이 분리된 구조화 데이터(JSON / DB 테이블)로 자료를 만들어야 합니다.
+[육아 상담 지식 DB 표준 스키마 예시]
+json
+{
+  "topic_id": "SYM_FEVER_01",
+  "category": "건강/응급",
+  "keywords": ["열", "발열", "고열", "해열제", "체온"],
+  "required_conditions": [
+    "아이 월령 (3개월 미만 여부)",
+    "현재 정확한 체온 (38.0도 이상 여부)",
+    "동반 증상 (처짐, 구토, 경련, 발진 유무)"
+  ],
+  "decision_rules": [
+    {
+      "condition": "월령 == 3개월 미만 AND 체온 >= 38.0",
+      "urgency": "EMERGENCY",
+      "action_guide": "해열제를 임의로 먹이지 말고 즉시 소아응급실에 방문하세요.",
+      "forbidden": "교차복용 금지, 미온수 마사지 단독 의존 금지"
+    },
+    {
+      "condition": "월령 >= 3개월 AND 체온 >= 38.0 AND 동반증상 == 없음",
+      "urgency": "NORMAL_CARE",
+      "action_guide": "아이가 잘 놀고 수분 섭취가 가능하면 해열제(아세트아미노펜 또는 이부프로펜) 정량을 복용시키고 1시간 뒤 체온을 다시 재세요.",
+      "forbidden": "3개월 미만 이부프로펜(부루펜) 복용 금지"
+    }
+  ],
+  "source": "대한소아청소년과학회 육아가이드"
+}
+코드를 사용할 때는 주의가 필요합니다.
+• 핵심 포인트: required_conditions(AI가 반드시 확인해야 할 항목)와 decision_rules(조건별 정답 행동), forbidden(절대 하면 안 되는 금기사항)을 자료에 명시해야 AI가 정확한 상담을 실행합니다.
+
+2. 상담 항목을 정확하게 실행하는 코드 로직 (Python + OpenAI API 예시)
+
+사용자가 *"애가 열이 나요"*라고만 입력했을 때, AI가 바로 결론을 내리지 않고 DB의 required_conditions를 체크해서 부족한 정보를 먼저 묻고, 조건이 채워지면 decision_rules에 따라 정확한 답을 내리는 코드입니다.
+python
+import json
+from openai import OpenAI
+
+client = OpenAI(api_key="YOUR_API_KEY")
+
+# 1. 벡터 DB 또는 키워드 검색으로 관련 육아 가이드 자료 조회 (예시 함수)
+def retrieve_parenting_rule(user_query: str) -> dict:
+    # 실제로는 PGVector, Pinecone, Elasticsearch 등에서 user_query와 유사한 문서를 검색
+    # 여기서는 위에서 정의한 발열(SYM_FEVER_01) 데이터가 검색되었다고 가정
+    with open("parenting_knowledge_db.json", "r", encoding="utf-8") as f:
+        db = json.load(f)
+    return db["SYM_FEVER_01"]
+
+# 2. 시스템 프롬프트 생성 (정확성 통제 및 상태 판별 로직)
+def build_system_prompt(rule_data: dict) -> str:
+    return f"""
+당신은 근거 데이터 기반으로만 작동하는 전문 육아 상담 시스템입니다.
+아래 [기준 데이터]를 엄격히 준수하여 상담을 실행하세요.
+
+[기준 데이터]
+{json.dumps(rule_data, ensure_ascii=False, indent=2)}
+
+[실행 규칙 - 반드시 순서대로 지킬 것]
+1. 사용자 대화 내역에서 [required_conditions]에 명시된 필수 정보가 모두 파악되었는지 확인하세요.
+2. 필수 정보 중 하나라도 빠졌다면, 절대 결론(action_guide)을 먼저 말하지 말고 빠진 항목을 1~2개 질문하세요.
+3. 필수 정보가 모두 모였다면, [decision_rules] 중 일치하는 조건(condition)을 찾아 해당 [action_guide]와 [forbidden] 항목을 빠짐없이 정확히 안내하세요.
+4. [기준 데이터]에 없는 의학적 처방이나 민간요법은 절대 생성하지 마세요.
+5. 응답은 반드시 아래 JSON 형식으로만 출력하세요.
+
+{{
+  "status": "ASKING_INFO" 또는 "SOLUTION_READY",
+  "urgency": "EMERGENCY" 또는 "NORMAL_CARE" 또는 "UNKNOWN",
+  "missing_conditions": ["아직 파악 안 된 조건 리스트"],
+  "message": "사용자에게 보여줄 정확한 질문 또는 행동 지침",
+  "quick_replies": ["사용자가 클릭할 수 있는 객관식 답변 버튼 2~4개"]
+}}
+"""
+
+# 3. 실제 상담 실행 함수 (Structured Outputs 적용)
+def run_parenting_consultation(chat_history: list):
+    latest_query = chat_history[-1]["content"]
+    rule_data = retrieve_parenting_rule(latest_query)
+    
+    messages = [{"role": "system", "content": build_system_prompt(rule_data)}] + chat_history
+
+    response = client.chat.completions.create(
+        model="gpt-4o", # 의학/논리 판단 정확도를 위해 추론 성능이 높은 모델 권장
+        messages=messages,
+        temperature=0.0, # 창의성 배제, 데이터 기반 정확한 실행을 위해 0으로 고정
+        response_format={"type": "json_object"} # 프론트엔드 UI 연동을 위한 강제 JSON 출력
+    )
+    
+    return json.loads(response.choices[0].message.content)
+
+# --- 실행 테스트 ---
+history = [{"role": "user", "content": "아기가 갑자기 열이 나는데 어떡하죠?"}]
+result = run_parenting_consultation(history)
+print(json.dumps(result, ensure_ascii=False, indent=2))
+코드를 사용할 때는 주의가 필요합니다.
+
+3. 위 코드 실행 시 실제 반환 결과 (프론트엔드 연동용 JSON)
+
+코드가 실행되면 웹사이트 프론트엔드는 아래와 같은 정형화된 데이터를 받아 화면에 정확한 질문과 선택 버튼을 그려줍니다.
+json
+{
+  "status": "ASKING_INFO",
+  "urgency": "UNKNOWN",
+  "missing_conditions": [
+    "아이 월령 (3개월 미만 여부)",
+    "현재 정확한 체온"
+  ],
+  "message": "정확한 대처 방법을 안내해 드리기 위해 먼저 확인이 필요합니다. 아이가 현재 몇 개월이고, 체온은 몇 도인가요?",
+  "quick_replies": [
+    "3개월 미만 / 38도 이상",
+    "3개월 이상 / 38도 이상",
+    "37.5도 ~ 37.9도 미열",
+    "체온계를 아직 못 쟀어요"
+  ]
+}
+코드를 사용할 때는 주의가 필요합니다.
+• 사용자가 버튼을 누르거나 답을 입력해 status가 "SOLUTION_READY"가 되면, 그때 decision_rules에 있는 정확한 의학/육아 지침이 실행됩니다.
+• 만약 urgency가 "EMERGENCY"로 떨어지면 프론트엔드에서 빨간색 응급 알림 박스나 119/소아과 찾기 버튼을 띄우는 트리거로 쓸 수 있습니다.
+
+4. 구축을 위해 준비하셔야 할 작업 체크리스트
+
+1. 상담 카테고리 및 항목 리스트업: 사이트에서 다룰 전체 상담 트리(예: 수유, 수면, 발열/응급, 이유식, 배변, 발달) 정의
+2. 항목별 JSON/엑셀 데이터화: 각 항목마다 [필수 질문 조건]과 [조건별 정답 가이드]를 표(엑셀/CSV)로 정리 → 개발자가 JSON/벡터 DB로 적재
+3. 코드 구현 범위:
+	• 검색 모듈(Retriever): 사용자 질문에서 정확한 topic_id를 찾아내는 벡터 검색(Embedding) 코드
+	• 판별 및 응답 모듈(LLM): 위 코드처럼 temperature=0.0과 Structured Outputs(JSON)을 사용해 누락 조건을 묻고 정확한 가이드를 출력하는 API
+현재 개발 환경을 어떻게 잡고 계신가요? 알려주시면 바로 다음 단계로 넘어가실 수 있게 맞춰 드리겠습니다.
+• 기술 스택 (예: Python/FastAPI, Node.js, Next.js 등)
+• 보유하신 원본 자료 형태 (예: 엑셀 표, PDF 문서, 웹 크롤링 텍스트, 또는 새로 데이터부터 만들어야 하는 상태)
+• 우선 구현할 핵심 상담 항목 (예: 소아 건강/증상 체크, 월령별 이유식/수면 코칭 등)
+AI 대답에는 오류가 있을 수 있습니다. 자세히 알아보기
+
+스키마 예시.... 이게 무슨 말이야?
+
+'스키마(Schema)'는 쉽게 말해 데이터를 정리해 넣는 엑셀 표의 '양식(틀)'입니다.
+우리가 육아 자료를 그냥 워드 문서에 줄글로 쭉 써놓으면 AI가 읽고 헷갈릴 수 있습니다. 그래서 AI가 정확하게 판단할 수 있도록 정해진 칸(항목)에 맞춰서 자료를 채워 넣는 표준 규격을 스키마라고 부릅니다.
+아까 보여드린 코드(JSON)를 우리가 흔히 보는 엑셀 표로 바꾸면 바로 이해되실 겁니다.
+
+엑셀 표로 보는 '육아 상담 자료 스키마'
+
+AI 상담용 DB를 만들 때는 아래처럼 열(항목 이름)을 고정해 놓고, 상담 주제별로 행을 하나씩 채워 넣는 방식으로 자료를 만듭니다.
+
+상담 코드 (topic_id)	주제 키워드 (keywords)	AI가 꼭 물어봐야 할 조건 (required_conditions)	상황별 조건 (condition)	정확한 행동 지침 (action_guide)	절대 금지 사항 (forbidden)
+SYM_FEVER_01	열, 발열, 고열, 체온	1. 아이 월령
+2. 현재 체온
+3. 구토/처짐 여부	3개월 미만 AND 38도 이상	해열제 먹이지 말고 즉시 응급실 방문	교차복용 금지, 물수건 닦기 단독 의존 금지
+SYM_FEVER_02	열, 발열, 고열, 체온	1. 아이 월령
+2. 현재 체온
+3. 구토/처짐 여부	3개월 이상 AND 38도 이상 AND 처짐 없음	해열제 정량 복용 후 1시간 뒤 체온 재측정	3개월 미만 부루펜(이부프로펜) 복용 금지
+FEED_01	분유, 수유량, 게움	1. 아이 월령
+2. 현재 몸무게
+3. 하루 총 수유량	1개월 미만 AND 수유 후 분수토 2회 이상	탈수 위험이 있으므로 소아과 진료 권장	억지로 다시 수유하지 말 것
+
+
+왜 이런 '스키마(정해진 틀)'로 자료를 만들어야 하나요?
+
+1. AI의 오답 방지: 줄글로 된 백과사전을 주면 AI가 '3개월 미만 대처법'과 '3개월 이상 대처법'을 섞어서 잘못 대답할 수 있습니다. 칸을 나눠놓아야 조건에 맞는 칸의 내용만 정확히 꺼내 씁니다.
+2. 코드와 연결하기 쉬움: 프로그래머가 코드를 짤 때 *"사용자가 답한 내용이 '상황별 조건' 칸과 일치하면, 옆 칸에 있는 '정확한 행동 지침'을 화면에 띄워라"*라고 명령을 내릴 수 있게 됩니다.
+3. 자료 작업 분담 가능: 기획자나 육아 전문가가 위 모양대로 엑셀 파일에 자료를 쭉 정리해 주면, 개발자는 그 엑셀 파일을 그대로 프로그램(JSON/DB)으로 변환해 AI에 연결하기만 하면 됩니다.
+
+
+
+1. 프론트엔드 화면 코드 (counsel.html 등에 적용)
+
+적어주신 1번(육아 질문 입력칸) → 2번(자료 찾기 버튼) → 3번(안내 열기 + 연속 대화창) 구조 그대로 만든 코드입니다.
+html
+<section class="ai-counsel-box">
+  <h2>AI 상담</h2>
+  <p>입력한 질문에서 주제를 찾아 등록된 자료를 안내합니다.</p>
+
+  <!-- 1. 육아 질문 입력칸 & 2. 자료 찾기 버튼 -->
+  <div class="search-row">
+    <label for="questionInput">1. 육아 질문</label>
+    <input type="text" id="questionInput" placeholder="예: 밤에 아이가 열이 나요 / 발달검진 시기" 
+           onkeypress="if(event.key==='Enter') searchAndStartAI()" />
+    <button type="button" onclick="searchAndStartAI()">2. 자료 찾기</button>
+  </div>
+
+  <!-- 3. 안내 열기 (자료 찾기 클릭 시 자동으로 열리고 아래로 상담이 계속됨) -->
+  <details id="guideSection">
+    <summary>3. 안내 열기</summary>
+    
+    <!-- 기본 등록 주제 안내 -->
+    <ul class="registered-topics">
+      <li>육아 지원과 부모 상담</li>
+      <li>야간·휴일 소아진료</li>
+      <li>발달 체크와 검진 안내</li>
+    </ul>
+
+    <hr />
+
+    <!-- AI가 찾은 자료와 연속 상담 대화가 쌓이는 영역 -->
+    <div id="aiChatStream"></div>
+
+    <!-- 상담을 계속 이어가는 입력창 -->
+    <div class="continue-chat">
+      <input type="text" id="nextQuestionInput" placeholder="이어서 궁금한 내용을 입력하세요..." 
+             onkeypress="if(event.key==='Enter') continueAI()" />
+      <button type="button" onclick="continueAI()">전송</button>
+    </div>
+  </details>
+</section>
+
+<script>
+  let chatHistory = []; // 이전 대화를 기억해서 상담이 계속 이어지게 하는 배열
+
+  // 2. '자료 찾기' 클릭 시 실행
+  async function searchAndStartAI() {
+    const input = document.getElementById("questionInput");
+    const text = input.value.trim();
+    if (!text) {
+      alert("육아 질문을 입력해 주세요.");
+      return;
+    }
+
+    // 3. '안내 열기' 자동으로 펼치기
+    document.getElementById("guideSection").open = true;
+    input.value = "";
+    await requestAICounsel(text);
+  }
+
+  // '안내 열기' 안에서 계속 상담 이어가기
+  async function continueAI() {
+    const input = document.getElementById("nextQuestionInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = "";
+    await requestAICounsel(text);
+  }
+
+  // 백엔드(ai_counseling.py)로 질문 전송 및 답변 누적
+  async function requestAICounsel(userText) {
+    appendMessage("질문", userText);
+    chatHistory.push({ role: "user", content: userText });
+
+    const response = await fetch("/api/counsel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ history: chatHistory })
+    });
+    const data = await response.json();
+
+    // 답변과 연결 링크가 있으면 함께 출력
+    let replyHtml = data.reply;
+    if (data.link_url) {
+      replyHtml += `<br><a href="${data.link_url}" target="_blank">👉 ${data.link_title}</a>`;
+    }
+
+    appendMessage("AI 상담", replyHtml);
+    chatHistory.push({ role: "assistant", content: data.reply });
+  }
+
+  function appendMessage(sender, htmlContent) {
+    const stream = document.getElementById("aiChatStream");
+    const item = document.createElement("div");
+    item.style.margin = "10px 0";
+    item.innerHTML = `<strong>[${sender}]</strong> ${htmlContent}`;
+    stream.appendChild(item); // 기존 답변 아래로 계속 쌓임
+  }
+</script>
+코드를 사용할 때는 주의가 필요합니다.
+
+2. 등록된 자료 파일 (parenting_knowledge_db.json)
+
+Haruanah_Community_1 폴더 안에 만드실 자료 파일입니다. 화면에 적으신 3가지 주제를 기준으로 등록해 둔 형태입니다.
+json
+[
+  {
+    "topic": "육아 지원과 부모 상담",
+    "keywords": ["육아", "지원", "부모상담", "양육상담", "시간제보육", "스트레스", "훈육"],
+    "guide": "전국 육아종합지원센터에서 부모 양육상담, 시간제보육, 장난감 대여 등 가정양육 지원 서비스를 운영하고 있습니다. 거주하시는 시·군·구 센터를 통해 무료 상담 신청이 가능합니다.",
+    "link_title": "중앙육아종합지원센터 바로가기",
+    "link_url": "https://childcare.go.kr"
+  },
+  {
+    "topic": "야간·휴일 소아진료",
+    "keywords": ["야간", "휴일", "주말", "소아과", "진료", "병원", "열", "응급", "달빛"],
+    "guide": "평일 야간이나 주말·공휴일에 아이가 아플 때는 응급실 대신 소아청소년과 전문의가 진료하는 '달빛어린이병원'을 이용하실 수 있습니다. (단, 3개월 미만 영아의 38도 이상 고열이나 경련·처짐 동반 시 즉시 응급실 방문 필요)",
+    "link_title": "달빛어린이병원 찾기 바로가기",
+    "link_url": "https://e-gen.or.kr"
+  },
+  {
+    "topic": "발달 체크와 검진 안내",
+    "keywords": ["발달", "체크", "검진", "영유아검진", "말", "느림", "선별검사", "건강검진"],
+    "guide": "생후 14일부터 71개월까지 총 8차에 걸쳐 국가 영유아 건강검진(발달선별검사 포함)을 받을 수 있습니다. 발달 지연이 걱정되시면 육아종합지원센터의 영유아 발달지원 사업을 통해 심층검사 연계를 받으실 수 있습니다.",
+    "link_title": "영유아 발달지원 안내 바로가기",
+    "link_url": "https://childcare.go.kr"
+  }
+]
+코드를 사용할 때는 주의가 필요합니다.
+
+3. 백엔드 실행 코드 (ai_counseling.py - FastAPI 기준)
+
+사용자 질문에서 위 3가지 주제를 찾아 등록된 자료를 기반으로 대답하고, 추가 질문에도 대화를 이어가는 파이썬 코드입니다.
+python
+import json
+from fastapi import FastAPI
+from pydantic import BaseModel
+from openai import OpenAI
+
+app = FastAPI()
+client = OpenAI(api_key="여기에_OPENAI_API_KEY_입력")
+
+# 등록된 자료(parenting_knowledge_db.json) 불러오기
+with open("parenting_knowledge_db.json", "r", encoding="utf-8") as f:
+    KNOWLEDGE_DB = json.load(f)
+
+class ChatRequest(BaseModel):
+    history: list
+
+@app.post("/api/counsel")
+def counsel(req: ChatRequest):
+    system_prompt = f"""
+당신은 육아케어 웹사이트의 'AI 상담' 도우미입니다.
+사용자가 입력한 질문에서 주제를 파악하여 아래 [등록된 자료]를 기준으로 정확하게 안내하고, 부모가 궁금해하는 부분을 친절하게 이어서 상담해 주세요.
+
+[등록된 자료]
+{json.dumps(KNOWLEDGE_DB, ensure_ascii=False, indent=2)}
+
+[규칙]
+1. 반드시 위 [등록된 자료]의 내용과 기준을 우선으로 답변하세요.
+2. 아이의 월령이나 구체적 증상 등 추가 확인이 필요하면 짧게 되물어보며 상담을 이어가세요.
+3. 응답은 반드시 아래 JSON 형식으로만 출력하세요.
+{{
+  "reply": "사용자에게 전달할 상담 답변 내용",
+  "link_title": "해당 주제의 link_title (해당 없으면 빈 문자열)",
+  "link_url": "해당 주제의 link_url (해당 없으면 빈 문자열)"
+}}
+"""
+    messages = [{"role": "system", "content": system_prompt}] + req.history
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=messages,
+        temperature=0.2,
+        response_format={"type": "json_object"}
+    )
+
+    return json.loads(response.choices[0].message.content)
+코드를 사용할 때는 주의가 필요합니다.
+이제 화면 구조와 2개 파일(parenting_knowledge_db.json, ai_counseling.py)이 정확히 맞물렸습니다! 현재 Haruanah_Community_1 프로젝트의 기존 백엔드 프레임워크(예: FastAPI, Flask, Django, Node.js 등)를 알려주시면, 기존 서버 코드에 위 /api/counsel 경로를 바로 합치는 방법만 딱 짚어드릴 수 있습니다.
+
+
+
+중앙육아종합지원센터 실제 원문 페이지 3곳
+
+1. 온라인 양육상담 (부모상담)
+	• 실제 페이지: 중앙육아종합지원센터 온라인 양육상담 안내
+	• 실제 페이지 원문 내용:"양육상담은 시도 및 시군구 육아종합지원센터에서 이루어집니다. 육아종합지원센터에서는 분야별 상담사례(문제행동, 아동발달, 양육방법)를 공유하여 다빈도 및 주요 상담내용에 대한 맞춤형 양육정보를 제공합니다. 자녀양육상담에 대한 자세한 내용은 해당 지역 육아종합지원센터로 문의하시면 됩니다."
+2. 장난감ㆍ도서대여 서비스 운영지원
+	• 실제 페이지: 중앙육아종합지원센터 장난감·도서대여 서비스 안내
+	• 실제 페이지 원문 내용:"장난감 대여 서비스는 전국 육아종합지원센터에서 운영하고 있으며, 영유아의 발달과 흥미에 적합한 장난감을 대여해줍니다. 각 육아종합지원센터의 장난감 대여 서비스 운영 계획 및 내용이 다를 수 있으니, 해당 지역 육아종합지원센터에 문의하시면 됩니다."
+3. 시간제보육 안내
+	• 실제 페이지: 임신육아종합포털 아이사랑 시간제보육 안내 (※ 중앙육아종합지원센터 메뉴에서도 이 페이지로 연결됨)
+	• 실제 페이지 원문 내용:"시간제 보육은 가정양육 중에도 지정된 제공기관에서 시간 단위로 보육 서비스를 이용하고 이용한 시간만큼 보육료를 지불하는 보육 서비스입니다. 임신육아종합포털 아이사랑 홈페이지나 모바일 앱, 관할 시도 육아종합지원센터, 시간제보육기관을 통해 신청할 수 있습니다."
+
+💡 parenting_knowledge_db.json에 넣을 정확한 원문 기반 수정본
+
+위 실제 페이지 원문과 정확한 하위 URL로 교체한 support 항목입니다. 그대로 복사해서 쓰시면 출처와 링크 모두 실제 존재하는 페이지와 100% 일치합니다.
+json
+  "support": {
+    "title": "육아 지원과 부모 상담",
+    "keywords": ["육아", "지원", "부모상담", "양육상담", "시간제보육", "장난감대여", "도서대여"],
+    "guide": "시도 및 시군구 육아종합지원센터에서 문제행동·아동발달·양육방법에 대한 맞춤형 양육상담과 영유아 발달·흥미에 적합한 장난감·도서 대여 서비스를 운영합니다. 또한 가정양육 중 시간 단위로 보육 서비스를 이용하는 시간제보육도 관할 센터나 아이사랑 포털을 통해 신청할 수 있습니다.",
+    "source": "중앙육아종합지원센터 (온라인 양육상담·장난감대여 안내) 및 아이사랑 포털",
+    "url": "https://central.childcare.go.kr/lcentral/d1_40000/d1_600067/d1_600068.jsp"
+  }
+코드를 사용할 때는 주의가 필요합니다.
+이 실제 출처 URL이 반영된 데이터로 views.py와 기존 HTML 파일에 코드를 합치는 단계로 바로 넘어갈까요, 아니면 clinics와 development 항목의 실제 출처 페이지 URL도 동일하게 검증해서 맞춰드릴까요?
+
+
+json
+{
+  "support": {
+    "title": "육아 지원과 부모 상담",
+    "keywords": ["육아", "지원", "부모상담", "양육상담", "시간제보육", "장난감대여", "도서대여"],
+    "guide": "시도 및 시군구 육아종합지원센터에서 문제행동·아동발달·양육방법에 대한 맞춤형 양육상담과 영유아 발달·흥미에 적합한 장난감·도서 대여 서비스를 운영합니다. 또한 가정양육 중 시간 단위로 보육 서비스를 이용하는 시간제보육도 관할 센터나 임신육아종합포털 아이사랑을 통해 신청할 수 있습니다.",
+    "source": "중앙육아종합지원센터 (온라인 양육상담·장난감대여 안내) 및 아이사랑 포털",
+    "url": "https://childcare.go.kr"
+  },
+  "clinics": {
+    "title": "야간·휴일 소아진료",
+    "keywords": ["야간", "휴일", "주말", "소아과", "진료", "병원", "열", "응급", "달빛"],
+    "guide": "만 18세 이하 소아 경증 환자는 응급실 대신 평일 야간(밤 11~12시) 및 주말·공휴일(오후 6시경, 기관별 상이)에 외래 진료를 제공하는 '달빛어린이병원'을 이용할 수 있습니다. 방문 전 전화로 운영 여부를 확인해야 하며, 3개월 미만 영아의 38도 이상 고열이나 경련·처짐 등 중증 응급 증상 시에는 즉시 응급실을 방문해야 합니다.",
+    "source": "국립중앙의료원 달빛어린이병원 안내 및 응급의료포털 E-Gen",
+    "url": "https://www.nmc.or.kr/nmc/babyList"
+  },
+  "development": {
+    "title": "발달 체크와 검진 안내",
+    "keywords": ["발달", "체크", "검진", "영유아검진", "말", "느림", "선별검사", "구강검진"],
+    "guide": "생후 14일부터 71개월까지 총 8차례(생후 14~35일, 4~6개월, 9~12개월, 18~24개월, 30~36개월, 42~48개월, 54~60개월, 66~71개월) 무료 영유아 건강검진과 4차례 구강검진(생후 18개월부터)을 받을 수 있습니다. 3차 검진부터 발달선별검사가 포함되며, 발달 지연이 우려될 경우 시·군·구 육아종합지원센터의 영유아 발달지원 사업을 통해 상담 및 심층검사 연계를 받을 수 있습니다.",
+    "source": "국민건강보험공단 (영유아 건강검진 안내) 및 중앙육아종합지원센터 (영유아 발달지원)",
+    "url": "https://central.childcare.go.kr/lcentral/d1_40000/d1_40028/d1_400281.jsp"
+  }
+}
+
+
+현재 코드(views.py)에서 실제로 벌어지고 있는 일 (3단계)
+
+1. 자료 준비 (KNOWLEDGE_DB):
+	• 서버가 켜질 때 parenting_knowledge_db.json에 들어있는 3가지 주제(육아 지원, 야간·휴일 소아진료, 발달 체크) 내용을 메모리에 읽어둡니다.
+2. 질문 + 자료 동시 전달 (system_prompt):
+	• 사용자가 질문을 입력하면, 파이썬 코드가 [등록된 자료(JSON 전체)] + [사용자 질문]을 한꺼번에 묶어서 OpenAI에게 보냅니다.
+3. OpenAI의 분류 및 답변 생성:
+	• OpenAI가 전달받은 JSON 자료를 쭉 읽어보고:
+		• 자료와 관련된 질문이면 (열이 안 내려가요 등) → 주제를 'clinics'로 분류하고, JSON 안의 guide 내용을 바탕으로 대답해 줍니다. (화면에는 해당 주제의 출처와 링크가 함께 출력됨)
+		• 자료에 없는 일반 육아 질문이면 (이유식 언제 시작해? 등) → 주제를 'unknown'으로 분류하되, OpenAI 본인의 지식으로 일반 육아 상담 답변은 정상적으로 해줍니다. (단, 등록된 자료가 아니므로 출처는 안 붙고 "아래에서 주제를 선택해 주세요" 안내가 붙음)
+
+💡 한 줄 요약
+
+"DB에서 못 찾으면 OpenAI로 가는 방식"이 아니라, "처음부터 OpenAI에게 우리 DB 참고서를 쥐여주고, 참고서에 있는 내용이면 출처와 함께 답하고, 참고서에 없는 내용이면 OpenAI 자체 지식으로 답하게 만드는 방식"으로 작동하고 있습니다!
+

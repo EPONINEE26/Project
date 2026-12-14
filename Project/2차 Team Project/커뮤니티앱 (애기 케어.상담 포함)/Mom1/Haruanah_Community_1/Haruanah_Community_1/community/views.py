@@ -7,6 +7,13 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 from .models import BabyObservation, CommunityComment, CommunityPost
 
+import os
+import json
+from django.shortcuts import render
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from openai import OpenAI
+
 def community(request):
     return community_home(request)
 
@@ -30,6 +37,61 @@ def care_faq(request):
             context = {'topic': 'unknown'}
         return render(request, 'care/faq.html', context)
     return render(request, 'care/faq.html')
+
+# OpenAI 클라이언트 설정
+client = OpenAI(api_key="여기에_OPENAI_API_KEY_입력")
+
+# views.py와 같은 폴더에 있는 parenting_knowledge_db.json 불러오기
+DB_PATH = os.path.join(os.path.dirname(__file__), "parenting_knowledge_db.json")
+with open(DB_PATH, "r", encoding="utf-8") as f:
+    KNOWLEDGE_DB = json.load(f)
+
+
+# 1. 기존 AI 상담 화면(care/faq.html)을 열어주는 함수
+def care_faq(request):
+    return render(request, 'care/faq.html')
+
+
+# 2. 화면에서 '2. 자료 찾기' 또는 '추가 질문'을 눌렀을 때 실행되는 AI 연속 상담 함수
+@require_POST
+def ai_counsel_chat(request):
+    data = json.loads(request.body)
+    history = data.get("history", [])
+
+    system_prompt = f"""
+당신은 육아케어 웹사이트의 'AI 상담' 도우미입니다.
+사용자의 질문에서 주제를 찾아 아래 [등록된 자료]를 바탕으로 정확히 안내하고, 이어지는 질문에도 맥락을 유지해 상담하세요.
+
+[등록된 자료]
+{json.dumps(KNOWLEDGE_DB, ensure_ascii=False, indent=2)}
+
+[규칙]
+1. 질문에 맞는 주제를 'support', 'clinics', 'development' 중 하나로 분류하세요. (해당 없으면 'unknown')
+2. [등록된 자료]의 내용을 바탕으로 부모에게 필요한 핵심 안내를 해주고, 아이 월령이나 증상 등 추가 확인이 필요하면 짧게 질문하며 상담을 이어가세요.
+3. 반드시 아래 JSON 형식으로만 응답하세요.
+{{
+    "topic": "support 또는 clinics 또는 development 또는 unknown",
+    "reply": "사용자에게 보여줄 AI 상담 답변"
+}}
+"""
+    # 대화 내역(history) 중에서 가장 최근 6개 메시지만 OpenAI에게 보내겠다는 뜻
+    messages = [{"role": "system", "content": system_prompt}] + history[-6:]
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=messages,
+        temperature=0.2,
+        response_format={"type": "json_object"}
+    )
+
+    result = json.loads(response.choices[0].message.content)
+    topic = result.get("topic", "unknown")
+
+    # 해당 주제가 JSON에 있으면 출처(source) 텍스트를 꺼내서 함께 전달
+    source_text = KNOWLEDGE_DB[topic]["source"] if topic in KNOWLEDGE_DB else ""
+    result["source"] = source_text
+
+    return JsonResponse(result)
 
 def care_development(request):
     if request.method == 'POST':
