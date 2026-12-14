@@ -1,8 +1,22 @@
 {% extends "community/base.html" %}
 {% load static %}
 
+{# 홈에서만 기존 공통 헤더를 대신해 3단 배치를 사용합니다. #}
+{% block community_header %}{% endblock community_header %}
+
 {% block content %}
-<main class="wrap" id="main-content">
+<div class="community-pc">
+    {# 왼쪽 열: 프로젝트에 이미 들어 있는 토끼 브랜드 이미지 #}
+    <aside class="community-brand-panel">
+        <img src="{% static 'images/rabbit_banner.png' %}"
+             alt="아이의 하루를 함께 안아요. 하루안아 토끼 인형">
+    </aside>
+
+    {# 가운데 열: 아기 배너, 검색, 게시판 분류, 게시글 목록 #}
+    <main class="wrap community-main-panel" id="main-content">
+        <div class="community-main-title">
+            <a class="brand" href="{% url 'community:community' %}">하루안아 - 커뮤니티</a>
+        </div>
     {# 사용자 제공 연녹색 배너를 원본 비율로 표시 #}
     <img class="community-home-photo" src="{% static 'community/reference_home_banner.png' %}" alt="우리 아기의 하루도 함께 안아요. 토끼 인형 옆에서 웃는 아기">
     <section class="welcome">
@@ -60,16 +74,10 @@
             </div>
         </section>
 
-        <aside class="sidebar" aria-label="아기케어 상담 메뉴">
-            <section class="side-panel tools" id="care-tools" aria-labelledby="care-menu-title" tabindex="-1">
-                <h2 id="care-menu-title">아기케어·상담 메뉴</h2>
-                <a class="care-link" href="{% url 'community:care_status' %}"><span>아기 상태</span><span aria-hidden="true">›</span></a>
-                <a class="care-link" href="{% url 'community:care_development' %}"><span>발달 체크</span><span aria-hidden="true">›</span></a>
-                <a class="care-link" href="{% url 'community:care_support' %}"><span>상담 기관</span><span aria-hidden="true">›</span></a>
-                <a class="care-link" href="{% url 'community:care_clinics' %}"><span>소아진료</span><span aria-hidden="true">›</span></a>
-                <a class="care-link" href="{% url 'community:care_faq' %}"><span>AI 상담</span><span aria-hidden="true">›</span></a>
-            </section>
-        </aside>
+
     </div>
-</main>
-{% endblock %}
+    </main>
+
+    {% include "community/right_panel.html" %}
+</div>
+{% endblock content %}

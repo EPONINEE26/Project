@@ -5,10 +5,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>하루안아 - 커뮤니티</title>
-    <link rel="stylesheet" href="{% static 'community/community.css' %}?v=right-login-2">
+    <link rel="stylesheet" href="{% static 'community/community.css' %}?v=care-below-login-all-2">
 </head>
 <body>
     <a class="skip-link" href="#main-content">본문 바로가기</a>
+    {% block community_header %}
     <header class="top">
         <div class="wrap top-inner">
             <a class="brand" href="{% url 'community:community' %}">하루안아 <span>커뮤니티</span></a>
@@ -21,6 +22,7 @@
             </div>
         </div>
     </header>
+    {% endblock community_header %}
     {% block content %}{% endblock %}
 </body>
 </html>

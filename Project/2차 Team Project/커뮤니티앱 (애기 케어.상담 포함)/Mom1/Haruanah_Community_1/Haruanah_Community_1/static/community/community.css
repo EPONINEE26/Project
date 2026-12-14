@@ -124,3 +124,63 @@ button, .button { color: white; background: #2b5941; border-color: #2b5941; }
 /* 범위 선택과 검색 버튼이 검색어 입력칸을 밀어내지 않도록 배치 */
 .welcome-search select { flex: 0 0 auto; max-width: 42%; }
 .welcome-search button { flex: 0 0 auto; white-space: nowrap; }
+
+/* PC 3단: 브랜드 이미지 / 게시판 / 로그인과 아기케어·상담 */
+.community-pc {
+    width: min(1500px, calc(100% - 32px));
+    margin: 24px auto;
+    display: grid;
+    grid-template-columns: minmax(145px, 19%) minmax(0, 1fr) minmax(170px, 17%);
+    align-items: start;
+    gap: 16px;
+}
+
+.community-brand-panel img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+}
+
+.community-pc .community-main-panel {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid #ded9cc;
+    border-radius: 14px;
+    background: #fffdf8;
+}
+
+.community-main-title { margin-bottom: 12px; }
+.community-pc .community-home-photo { margin: 0 0 14px; }
+
+/* 가운데 영역에는 게시판 분류와 목록만 두 열로 표시 */
+.community-pc .layout {
+    grid-template-columns: minmax(112px, 23%) minmax(0, 1fr);
+    gap: 12px;
+}
+
+/* 오른쪽의 로그인과 상담 메뉴는 위아래로 배치 */
+.community-right-panel {
+    min-width: 0;
+    display: grid;
+    gap: 14px;
+}
+
+.community-login-button { justify-self: end; }
+
+@media (max-width: 1000px) {
+    .community-pc .welcome { flex-direction: column; align-items: stretch; gap: 12px; }
+    .community-pc .welcome-search { width: 100%; }
+}
+
+@media (max-width: 820px) {
+    .community-pc { grid-template-columns: 1fr; }
+    .community-brand-panel { width: min(180px, 100%); }
+}
+
+@media (max-width: 600px) {
+    .community-pc .layout { grid-template-columns: 1fr; }
+}
