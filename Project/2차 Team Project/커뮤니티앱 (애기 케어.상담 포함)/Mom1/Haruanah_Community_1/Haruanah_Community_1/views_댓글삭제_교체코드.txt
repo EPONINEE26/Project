@@ -1,20 +1,16 @@
-# community/views.py의 기존 community_comment_delete 함수 전체 교체
-# 기존 import의 Q, get_object_or_404, redirect, require_POST, CommunityComment 사용
+# community/views.py의 기존 community_comment_delete 함수만 교체합니다.
+# 기존 import의 Q, get_object_or_404, redirect, require_POST, CommunityComment 사용.
 @require_POST
 def community_comment_delete(request, pk, comment_id):
-    # 로그인이 필요한 경우 로그인 후 같은 글로 복귀
     if not request.user.is_authenticated:
         return redirect(f'/accounts/login/?next=/community/post/{pk}/')
 
-    # 댓글 번호와 소속 게시글 번호 확인
-    # 권한: 댓글 작성자 또는 이 댓글이 달린 게시글 작성자
+    # 로그인 회원이 댓글 작성자 또는 게시글 작성자인 경우에만 조회.
     comment = get_object_or_404(
         CommunityComment,
         Q(author=request.user) | Q(post__author=request.user),
         pk=comment_id,
         post_id=pk,
     )
-
-    # 선택한 댓글 한 건 삭제 후 같은 글 상세로 이동
     comment.delete()
     return redirect('community:community_post', pk=pk)

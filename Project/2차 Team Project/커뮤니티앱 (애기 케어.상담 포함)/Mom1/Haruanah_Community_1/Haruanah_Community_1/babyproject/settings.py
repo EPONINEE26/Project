@@ -20,7 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-=l&jy*y%i_!ab6z0if+ivp254w2wjxc%*4-pmqc+ir3x9=ng@e'
+SECRET_KEY = 'django-insecure-local-bHjqLk1-Pvb0JuJC3uuZF9XXvg6UdkFwDALrQFkvNNKJ6NouLzJ7nQ'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'home',
-    'community',
+    'community.apps.CommunityConfig',
 ]
 
 MIDDLEWARE = [
@@ -116,16 +116,20 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = 'c:/upload' 
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Django 기본 로그인에서 next가 비어 있을 경우 이동할 화면
+LOGIN_REDIRECT_URL = '/community/'
+LOGOUT_REDIRECT_URL = '/'

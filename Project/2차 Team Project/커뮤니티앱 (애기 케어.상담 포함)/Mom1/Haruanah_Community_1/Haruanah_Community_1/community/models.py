@@ -13,7 +13,7 @@ class CommunityPost(models.Model):
 
 class CommunityComment(models.Model):
     # 특정 게시글에 연결되는 댓글과 작성자
-    post = models.ForeignKey(CommunityPost, on_delete=models.CASCADE)
+    post = models.ForeignKey(CommunityPost, on_delete=models.PROTECT)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     body = models.CharField(max_length=300)
     created_at = models.DateTimeField(auto_now_add=True)
