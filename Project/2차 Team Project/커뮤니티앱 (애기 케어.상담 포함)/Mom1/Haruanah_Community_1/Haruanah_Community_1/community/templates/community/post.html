@@ -4,9 +4,9 @@
 {% block content %}
 <div class="community-pc">
     <aside class="community-brand-panel">
-        <img src="{% static 'images/rabbit_banner.png' %}" alt="아이의 하루를 함께 안아요. 하루안아 토끼 인형">
+        <img src="{% static 'images/rabbit_banner.png' %}" alt="아이의 하루를 함께 안아요">
     </aside>
-    <main class="wrap standalone community-main-panel" id="main-content">
+    <main class="wrap community-main-panel" id="main-content">
     <a href="{% url 'community:community' %}#feed">게시판으로 돌아가기</a>
     {% if post %}
     <small>{{ post.category }} · {{ post.author.username }}</small>
@@ -22,23 +22,51 @@
         </form>
     {% endif %}
     <h2>댓글</h2>
-    {% for comment in comments %}<p><strong>{{ comment.author.username }}</strong> · {{ comment.body }}</p>
-    {# 로그인한 작성자의 댓글에만 삭제 버튼 표시 #}
-    {% if user.is_authenticated and user.pk == comment.author_id %}
-        <form method="post" action="{% url 'community:community_comment_delete' post.pk comment.pk %}">
-            {% csrf_token %}
-            <button type="submit">댓글 삭제</button>
-        </form>
-    {% endif %}
-    {% empty %}<p>아직 댓글이 없습니다.</p>{% endfor %}
+    {% for comment in comments %}
+        <div class="community-comment-row">
+            <p><strong>{{ comment.author.username }}</strong> · {{ comment.body }}</p>
+            {# 어느 댓글을 지우는지 알 수 있게 해당 댓글 오른쪽에 버튼 표시 #}
+            {% if user.is_authenticated %}
+                {% if user.pk == comment.author_id or user.pk == post.author_id %}
+                    {# 클릭한 댓글 번호에 연결된 확인창만 열기 #}
+                    <button type="button"
+                            onclick="document.getElementById('comment-delete-{{ comment.pk }}').showModal()">댓글 삭제</button>
+                    <dialog class="community-comment-dialog"
+                            id="comment-delete-{{ comment.pk }}"
+                            aria-labelledby="comment-delete-title-{{ comment.pk }}">
+                        <p id="comment-delete-title-{{ comment.pk }}">이 댓글을 삭제할까요?</p>
+                        <form method="post"
+                              action="{% url 'community:community_comment_delete' post.pk comment.pk %}">
+                            {% csrf_token %}
+                            <div class="community-comment-dialog-actions">
+                                {# 확인은 삭제 요청 전송, 취소는 확인창만 닫기 #}
+                                <button type="submit">확인</button>
+                                <button type="button" class="quiet-button" autofocus
+                                        onclick="this.closest('dialog').close()">취소</button>
+                            </div>
+                        </form>
+                    </dialog>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>아직 댓글이 없습니다.</p>
+    {% endfor %}
+
     {% if user.is_authenticated %}
-        <form class="stack" method="post">{% csrf_token %}
+        <form class="stack" method="post">
+            {% csrf_token %}
             {% if comment_error %}<p role="alert">{{ comment_error }}</p>{% endif %}
-            <label>댓글 <input name="body" maxlength="300" value="{{ submitted_comment }}" required></label>
-            <button>댓글 등록</button>
+            {# 새 댓글을 등록하는 버튼은 입력칸 오른쪽에 표시 #}
+            <label for="comment-body">댓글 입력</label>
+            <div class="community-comment-entry">
+                <input id="comment-body" name="body" maxlength="300"
+                       value="{{ submitted_comment }}" required>
+                <button type="submit">댓글 등록</button>
+            </div>
         </form>
     {% else %}
-        <a href="{% url 'login' %}?next={{ request.path }}">로그인 후 댓글 쓰기</a>
+        <a href="{% url 'login' %}?next={{ request.path|urlencode }}">로그인 후 댓글 쓰기</a>
     {% endif %}
     {% else %}
         <h1>게시글을 찾을 수 없습니다.</h1>
