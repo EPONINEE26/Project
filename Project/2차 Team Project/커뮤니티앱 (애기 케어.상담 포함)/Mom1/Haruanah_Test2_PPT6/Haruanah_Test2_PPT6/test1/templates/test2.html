@@ -1,0 +1,59 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>하루안아 · 아기케어·상담</title>
+    <link rel="stylesheet" href="{% static 'care/ppt6.css' %}">
+</head>
+<body>
+    <main class="care-ppt" aria-label="아기케어·상담">
+        {# PPT 원본 화면과 같은 위치에 키보드로도 선택할 수 있는 링크를 배치 #}
+        <img src="{% static 'care/home_ppt6.png' %}" width="1344" height="756"
+             alt="하루안아 아기케어·상담. 아기 상태, 돌봄 기록, 발달체크, 상담 기관, 소아진료, 육아상담 안내">
+        <a href="/" aria-label="하루안아 메인" style="left:14.732143%;top:1.322751%;width:11.160714%;height:6.084656%"></a>
+        <a href="{% url 'test:test2' %}" aria-label="앱 홈" style="left:31.622024%;top:2.380952%;width:2.529762%;height:4.232804%"></a>
+        <a href="{% url 'test:care_records' %}" aria-label="아기 기록" style="left:34.449405%;top:2.380952%;width:4.985119%;height:4.232804%"></a>
+        <a href="{% url 'test:care_development' %}" aria-label="발달체크" style="left:39.955357%;top:2.380952%;width:4.687500%;height:4.232804%"></a>
+        <a href="{% url 'test:care_support' %}" aria-label="상담 기관" style="left:45.312500%;top:2.380952%;width:4.761905%;height:4.232804%"></a>
+        <a href="{% url 'test:care_clinics' %}" aria-label="소아진료" style="left:50.669643%;top:2.380952%;width:4.910714%;height:4.232804%"></a>
+        <a href="{% url 'test:care_faq' %}" aria-label="AI 상담" style="left:55.803571%;top:2.380952%;width:4.613095%;height:4.232804%"></a>
+        <a href="{% url 'test:care_community' %}" aria-label="육아 커뮤니티" style="left:60.788690%;top:2.380952%;width:6.250000%;height:4.232804%"></a>
+        <a href="{% url 'test:care_notifications' %}" aria-label="알림" style="left:72.842262%;top:2.380952%;width:2.529762%;height:4.232804%"></a>
+        <a href="{% url 'test:care_account' %}" aria-label="로그인 안내" style="left:75.818452%;top:2.645503%;width:3.943452%;height:3.968254%"></a>
+        <a href="{% url 'test:care_account' %}" aria-label="회원가입 안내" style="left:80.357143%;top:2.645503%;width:4.836310%;height:3.968254%"></a>
+        <a href="{% url 'test:care_status' %}" aria-label="아기 상태 입력" style="left:16.220238%;top:55.291005%;width:7.663690%;height:4.497354%"></a>
+        <a href="{% url 'test:care_predictions' %}" aria-label="수면·배변·수유 정보" style="left:16.071429%;top:62.566138%;width:32.142857%;height:6.613757%"></a>
+        <a href="{% url 'test:care_guide' %}" aria-label="이유식·발달 가이드 및 커뮤니티" style="left:50.669643%;top:45.767196%;width:34.375000%;height:25.132275%"></a>
+        <a href="{% url 'test:care_status' %}" aria-label="아기 상태" style="left:14.880952%;top:73.148148%;width:10.639881%;height:15.079365%"></a>
+        <a href="{% url 'test:care_records' %}" aria-label="돌봄 기록" style="left:26.785714%;top:73.148148%;width:10.639881%;height:15.079365%"></a>
+        <a href="{% url 'test:care_development' %}" aria-label="발달체크" style="left:38.690476%;top:73.148148%;width:10.639881%;height:15.079365%"></a>
+        <a href="{% url 'test:care_support' %}" aria-label="상담 기관" style="left:50.595238%;top:73.148148%;width:10.639881%;height:15.079365%"></a>
+        <a href="{% url 'test:care_clinics' %}" aria-label="소아진료" style="left:62.500000%;top:73.148148%;width:10.639881%;height:15.079365%"></a>
+        <a href="{% url 'test:care_faq' %}" aria-label="AI 상담" style="left:74.404762%;top:73.148148%;width:10.639881%;height:15.079365%"></a>
+    </main>
+</body>
+</html>
+
+{% comment %}
+{% extends "base.html" %}
+{% load static %}
+{% block script-block %}
+    <script>
+        // JavaScript 작성
+    </script>
+{% endblock script-block %}
+{% block container-block %}
+    <h2>test</h2>
+    <!-- 담당자 개발 영역 -->
+{% endblock container-block %}
+{% endcomment %}
+
+{% comment %}
+{% extends "care/base.html" %}
+{% load static %}
+
+{% extends "care/base.html" %}
+{% load static %}
+{% endcomment %}
