@@ -7,7 +7,7 @@
     <form id="aiSearchForm" onsubmit="handleInitialSearch(event)">
         {% csrf_token %}
         <label for="question">1. 육아 질문</label>
-        <input id="question" name="question" maxlength="200" required>
+        <input id="question" name="question" maxlength="200" required placeholder="질문이나 단어를 입력하세요">
         <button class="button" type="submit">2. 자료 찾기</button>
     </form>
 
@@ -27,7 +27,7 @@
     </ul>
 
     <p style="font-size: 0.85em; color: #777; margin-top: 12px;">
-        ※ 본 AI 상담은 중앙육아종합지원센터, 국민건강보험공단, 국립중앙의료원(E-Gen)의 공식 안내 자료를 기반으로 제공됩니다.
+        ※ 본 AI 상담은 중앙육아종합지원센터, 국민건강보험공단, 국립중앙의료원(E-Gen), 질병관리청의 공식 안내 자료를 기반으로 제공됩니다.
     </p>
 </section>
 
@@ -76,37 +76,41 @@
 
         const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
-        const response = await fetch("{% url 'community:ai_counsel_chat' %}", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": csrfToken
-            },
-            body: JSON.stringify({ history: chatHistory })
-        });
+        try {
+            const response = await fetch("{% url 'community:ai_counsel_chat' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({ history: chatHistory })
+            });
 
-        // ★ 바로 이 부분이 추가된 에러 확인 코드입니다!
-        if (!response.ok) {
-            appendMessage("오류", "서버 응답 오류가 발생했습니다. VS Code 터미널의 에러 메시지를 확인해 주세요. (상태코드: " + response.status + ")");
-            return;
+            if (!response.ok) {
+                appendMessage("오류", "서버 응답 오류 (상태코드: " + response.status + ")");
+                return;
+            }
+
+            const data = await response.json();
+            let replyHtml = `<p>${data.reply}</p>`;
+
+            if (data.source) {
+                replyHtml += `<p style="font-size: 0.85em; color: #666;">📌 출처: ${data.source}</p>`;
+            }
+
+            if (TOPIC_LINKS[data.topic]) {
+                const link = TOPIC_LINKS[data.topic];
+                replyHtml += `<p><a href="${link.url}">👉 ${link.text}</a></p>`;
+            } else if (data.link_url) {
+                replyHtml += `<p><a href="${data.link_url}" target="_blank">👉 ${data.link_title} 바로가기</a></p>`;
+            }
+
+            appendMessage("AI 상담", replyHtml);
+            chatHistory.push({ role: "assistant", content: data.reply });
+
+        } catch (err) {
+            appendMessage("오류", "통신 중 문제가 발생했습니다: " + err.message);
         }
-
-        const data = await response.json();
-        let replyHtml = `<p>${data.reply}</p>`;
-
-        if (data.source) {
-            replyHtml += `<p style="font-size: 0.85em; color: #666;">📌 출처: ${data.source}</p>`;
-        }
-
-        if (TOPIC_LINKS[data.topic]) {
-            const link = TOPIC_LINKS[data.topic];
-            replyHtml += `<p><a href="${link.url}">👉 ${link.text}</a></p>`;
-        } else if (data.topic === "unknown") {
-            replyHtml += `<p>관련 자료를 찾지 못했어요. 아래에서 주제를 선택해 주세요.</p>`;
-        }
-
-        appendMessage("AI 상담", replyHtml);
-        chatHistory.push({ role: "assistant", content: data.reply });
     }
 
     function appendMessage(sender, html) {
@@ -118,7 +122,6 @@
         stream.appendChild(box);
     }
 </script>
-
 {% endblock %}
 
 {% comment %} {% extends "care/base.html" %}
@@ -149,4 +152,3 @@
     </ul>
 </section>
 {% endblock %} {% endcomment %}
-
