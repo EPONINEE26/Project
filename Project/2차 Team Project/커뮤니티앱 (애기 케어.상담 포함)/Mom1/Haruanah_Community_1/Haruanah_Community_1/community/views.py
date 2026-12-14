@@ -72,7 +72,7 @@ def care_status(request):
 def care_status_delete(request, note_id):
     # 삭제 요청에서도 로그인 여부를 확인
     if not request.user.is_authenticated:
-         return redirect('/accounts/login/?next=/community/status/')
+        return redirect('/accounts/login/?next=/community/status/')
 
     # 메모 번호와 작성자가 모두 일치할 때만 한 건을 삭제
     note = get_object_or_404(BabyObservation, pk=note_id, author=request.user)
@@ -87,7 +87,7 @@ CATEGORIES = ['고민상담', '육아일상', '추천·후기', '동네소통']
 SEARCH_FIELDS = {'title': '제목', 'body': '내용', 'all': '제목 + 내용'}
 
 def community_home(request):
-    # GET 주소에서 분류, 검색어와 검색 범위를 읽음
+    # GET 주소에서 선택한 분류, 검색어, 검색 범위 읽기
     category = request.GET.get('category', '')
     query = request.GET.get('q', '').strip()
     search_field = request.GET.get('search_field', 'title')
@@ -111,29 +111,46 @@ def community_home(request):
         posts = posts.filter(author=request.user)
 
     context = {'categories': CATEGORIES, 'category': category,
-               'query': query, 'search_field': search_field, 'search_fields': SEARCH_FIELDS,
-               'search_label': SEARCH_FIELDS[search_field], 'posts': posts, 'mine': mine}
-     return render(request, 'community.html', context)
+            'query': query, 'search_field': search_field, 'search_fields': SEARCH_FIELDS,
+            'search_label': SEARCH_FIELDS[search_field], 'posts': posts, 'mine': mine}
+    
+    # templates 아래 community 폴더의 홈 화면을 열기
+    return render(request, 'community/community.html', context)
 
 def community_write(request):
     # 로그인한 회원이 작성한 글만 저장
     if not request.user.is_authenticated:
-         return redirect('/accounts/login/?next=/community/write/')
+        return redirect('/accounts/login/?next=/community/write/')
 
     if request.method == 'POST':
         category = request.POST.get('category')
         title = request.POST.get('title', '').strip()
         body = request.POST.get('body', '').strip()
 
+        # if category in CATEGORIES and title and body and len(title) <= 100 and len(body) <= 5000:
+        #     post = CommunityPost.objects.create(
+        #         author=request.user, category=category, title=title, body=body
+        #     )
+        #     return redirect('community:community_post', pk=post.pk)
+
+    # 분류를 선택하지 않았거나 제목·본문이 비어 있거나 길이를 초과하면 글을 저장하지 않음
+    # community/write.html에 error와 기존 입력값을 넘기므로, 입력한 내용을 고쳐 다시 등록할 수 있음
+    
         if category in CATEGORIES and title and body and len(title) <= 100 and len(body) <= 5000:
+            # 분류, 제목, 본문과 함께 로그인한 회원을 글 작성자로 저장
             post = CommunityPost.objects.create(
-                author=request.user, category=category, title=title, body=body
+                author=request.user,
+                category=category,
+                title=title,
+                body=body,
             )
+
+        # 새로 저장한 게시글의 상세 화면으로 이동
             return redirect('community:community_post', pk=post.pk)
 
         # 검증에 실패해도 수정할 수 있도록 입력한 내용을 다시 전달
         context = {'categories': CATEGORIES, 'error': '분류, 제목, 본문을 확인해 주세요.',
-                   'submitted_category': category, 'submitted_title': title, 'submitted_body': body}
+                'submitted_category': category, 'submitted_title': title, 'submitted_body': body}
         return render(request, 'community/write.html', context)
 
     return render(request, 'community/write.html', {'categories': CATEGORIES})
@@ -151,12 +168,15 @@ def community_post(request, pk):
             return redirect(f'/accounts/login/?next=/community/post/{pk}/')
         body = request.POST.get('body', '').strip()
         if body and len(body) <= 300:
+            # post=post는 지금 보고 있는 게시글에 댓글을 연결
+            # author=request.user는 그 댓글의 작성자로 현재 로그인한 회원을 저장
+            # body=body는 입력칸에 쓴 댓글 내용을 저장
             CommunityComment.objects.create(post=post, author=request.user, body=body)
             return redirect('community:community_post', pk=pk)
         error = '댓글을 1자 이상 300자 이내로 입력해 주세요.'
 
     context = {'post': post, 'comments': CommunityComment.objects.filter(post=post).order_by('id'),
-               'comment_error': error, 'submitted_comment': body}
+            'comment_error': error, 'submitted_comment': body}
     return render(request, 'community/post.html', context)
 
 @require_POST # 확인'이나 '전송' 버튼을 눌러서 데이터를 보낼 때만 문을 열어주겠다"는 뜻
@@ -176,3 +196,28 @@ def community_comment_delete(request, pk, comment_id):
     # 선택한 댓글 한 건만 삭제하고 같은 글 상세로 돌아감
     comment.delete()
     return redirect('community:community_post', pk=pk)
+
+@require_POST
+def community_post_delete(request, pk):
+    # 로그인하지 않은 경우 로그인 후 해당 게시글로 이동
+    if not request.user.is_authenticated:
+        return redirect(f'/accounts/login/?next=/community/post/{pk}/')
+
+    # 현재 로그인한 회원이 작성한 게시글만 조회
+    post = get_object_or_404(CommunityPost, pk=pk, author=request.user)
+
+    # 연결된 댓글이 있으면 글과 댓글을 보존하고 안내 표시
+    comments = CommunityComment.objects.filter(post=post).order_by('id')
+    if comments.exists():
+        message = '댓글이 남아 있어 게시글을 삭제할 수 없습니다.'
+        return render(request, 'community/post.html', {
+            'post': post,
+            'comments': comments,
+            'comment_error': message,
+            'post_delete_error': message,
+        }, status=409)
+
+    # 댓글이 없는 본인 게시글을 삭제하고 목록으로 이동
+    post.delete()
+    return redirect('community:community')
+

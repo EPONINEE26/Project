@@ -32,7 +32,7 @@ class Migration(migrations.Migration):
                 ('body', models.CharField(max_length=300)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('author', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
-                ('post', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='test1.communitypost')),
+                ('post', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='community.communitypost')),
             ],
         ),
     ]
