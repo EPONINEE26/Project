@@ -6,16 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>하루안아 - 커뮤니티</title>
     <link rel="stylesheet" href="{% static 'care/style.css' %}">
+    <link rel="stylesheet" href="{% static 'community/community.css' %}?v=comment-confirm-first-10">
 </head>
 <body>
-<header>
-    <div class="wrap bar">
-        <a class="brand" href="{% url 'community:community' %}">하루안아 - 커뮤니티</a>
-    </div>
-</header>
-<main class="wrap">
-    {% block content %}{% endblock %}
-</main>
+<div class="community-pc">
+    <aside class="community-brand-panel">
+        <img src="{% static 'images/rabbit_banner.png' %}" alt="아이의 하루를 함께 안아요">
+    </aside>
+    <main class="wrap community-main-panel" id="main-content">
+        <div class="community-main-title">
+            <a class="brand" href="{% url 'community:community' %}">하루안아 - 커뮤니티</a>
+        </div>
+        {% block content %}{% endblock %}
+    </main>
+    {% include "community/right_panel.html" %}
+</div>
 <!-- care/base.html을 상속하는 상세 화면의 하단에 표시. wrap은 공통 CSS에서 정렬과 폭을 지정할 때 쓰는 클래스. 이 문구는 발달 체크의 응답 처리 방식을 알림. care_development()는 선택값을 화면에만 전달하고, care_status()는 보호자가 작성한 관찰 메모를 별도로 저장. 푸터를 편집해도 저장 로직에는 영향이 없음. --> 
 <footer class="wrap">하루안아 - 커뮤니티 | 발달 체크 응답 미저장</footer>
 </body>

@@ -1,22 +1,14 @@
 {% extends "community/base.html" %}
 {% load static %}
 
-{# 홈에서만 기존 공통 헤더를 대신해 3단 배치를 사용합니다. #}
 {% block community_header %}{% endblock community_header %}
-
 {% block content %}
 <div class="community-pc">
-    {# 왼쪽 열: 프로젝트에 이미 들어 있는 토끼 브랜드 이미지 #}
     <aside class="community-brand-panel">
-        <img src="{% static 'images/rabbit_banner.png' %}"
-             alt="아이의 하루를 함께 안아요. 하루안아 토끼 인형">
+        <img src="{% static 'images/rabbit_banner.png' %}" alt="아이의 하루를 함께 안아요">
     </aside>
-
-    {# 가운데 열: 아기 배너, 검색, 게시판 분류, 게시글 목록 #}
     <main class="wrap community-main-panel" id="main-content">
-        <div class="community-main-title">
-            <a class="brand" href="{% url 'community:community' %}">하루안아 - 커뮤니티</a>
-        </div>
+        <div class="community-main-title"><a class="brand" href="{% url 'community:community' %}">하루안아 - 커뮤니티</a></div>
     {# 사용자 제공 연녹색 배너를 원본 비율로 표시 #}
     <img class="community-home-photo" src="{% static 'community/reference_home_banner.png' %}" alt="우리 아기의 하루도 함께 안아요. 토끼 인형 옆에서 웃는 아기">
     <section class="welcome">
@@ -44,9 +36,9 @@
         <aside class="side-panel board-nav">
             <h2>주제별 보기</h2>
             <nav class="tabs" aria-label="게시글 카테고리">
-                <a href="{% url 'community:community' %}?search_field={{ search_field }}&amp;q={{ query|urlencode }}{% if mine %}&amp;mine=1{% endif %}#feed" {% if not category %}aria-current="page"{% endif %}>전체</a>
+                <a href="{% url 'community:community' %}{% if mine %}?mine=1{% endif %}#feed" {% if not category %}aria-current="page"{% endif %}>전체</a>
                 {% for item in categories %}
-                    <a href="{% url 'community:community' %}?category={{ item|urlencode }}&amp;search_field={{ search_field }}&amp;q={{ query|urlencode }}{% if mine %}&amp;mine=1{% endif %}#feed" {% if category == item %}aria-current="page"{% endif %}>{{ item }}</a>
+                    <a href="{% url 'community:community' %}?category={{ item|urlencode }}{% if mine %}&amp;mine=1{% endif %}#feed" {% if category == item %}aria-current="page"{% endif %}>{{ item }}</a>
                 {% endfor %}
             </nav>
         </aside>
@@ -55,6 +47,8 @@
                 <h2 id="feed-title">{% if mine %}내 글{% else %}최근 이야기{% endif %}</h2>
                 <a class="button" href="{% url 'community:community_write' %}">글쓰기</a>
             </div>
+
+            <p class="community-current-category">현재 분류 · {{ category|default:"전체" }}</p>
 
             {% if query %}
                 <p class="filter-summary">{{ search_label }}에서 ‘{{ query }}’ 검색 결과 <a href="{% url 'community:community' %}?category={{ category|urlencode }}&amp;search_field={{ search_field }}{% if mine %}&amp;mine=1{% endif %}#feed">검색 지우기</a></p>
@@ -69,7 +63,7 @@
                         <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:'Y.m.d' }}</time>
                     </article>
                 {% empty %}
-                    <div class="empty"><h3>조건에 맞는 글이 없어요</h3><a href="{% url 'community:community' %}#feed">전체 게시글 보기</a></div>
+                    <div class="empty"><h3>{% if category %}{{ category }}에 표시할 글이 없어요{% else %}조건에 맞는 글이 없어요{% endif %}</h3><a href="{% url 'community:community' %}#feed">전체 게시글 보기</a></div>
                 {% endfor %}
             </div>
         </section>
@@ -77,7 +71,6 @@
 
     </div>
     </main>
-
     {% include "community/right_panel.html" %}
 </div>
 {% endblock content %}
