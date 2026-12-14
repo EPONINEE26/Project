@@ -3,7 +3,7 @@
 
 {% block community_header %}{% endblock community_header %}
 {% block content %}
-<div class="community-pc">
+<div class="community-pc community-pc-home">
     <aside class="community-brand-panel">
         <img src="{% static 'images/rabbit_banner.png' %}" alt="아이의 하루를 함께 안아요">
     </aside>
@@ -35,6 +35,9 @@
     <div class="layout">
         <aside class="side-panel board-nav">
             <h2>주제별 보기</h2>
+            {% if not user.is_authenticated %}
+                <p class="community-category-hint">주제를 선택하면 로그인 후 해당 목록으로 이동합니다.</p>
+            {% endif %}
             <nav class="tabs" aria-label="게시글 카테고리">
                 <a href="{% url 'community:community' %}{% if mine %}?mine=1{% endif %}#feed" {% if not category %}aria-current="page"{% endif %}>전체</a>
                 {% for item in categories %}
@@ -49,7 +52,6 @@
             </div>
 
             <p class="community-current-category">현재 분류 · {{ category|default:"전체" }}</p>
-
             {% if query %}
                 <p class="filter-summary">{{ search_label }}에서 ‘{{ query }}’ 검색 결과 <a href="{% url 'community:community' %}?category={{ category|urlencode }}&amp;search_field={{ search_field }}{% if mine %}&amp;mine=1{% endif %}#feed">검색 지우기</a></p>
             {% endif %}
@@ -63,7 +65,7 @@
                         <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:'Y.m.d' }}</time>
                     </article>
                 {% empty %}
-                    <div class="empty"><h3>{% if category %}{{ category }}에 표시할 글이 없어요{% else %}조건에 맞는 글이 없어요{% endif %}</h3><a href="{% url 'community:community' %}#feed">전체 게시글 보기</a></div>
+                    <div class="empty"><h3>조건에 맞는 글이 없어요</h3><a href="{% url 'community:community' %}#feed">전체 게시글 보기</a></div>
                 {% endfor %}
             </div>
         </section>

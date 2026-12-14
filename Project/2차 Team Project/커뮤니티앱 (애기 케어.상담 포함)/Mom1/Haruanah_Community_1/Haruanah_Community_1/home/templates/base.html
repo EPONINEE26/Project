@@ -59,7 +59,7 @@
                     <button
                         class="primary"
                         type="button"
-                        onclick="showMessage('로그인')">
+                        onclick="location.href='{% url 'login' %}?next={% url 'community:community' %}'">
 
                         로그인
 
@@ -135,7 +135,7 @@
                 <button
                     class="primary"
                     type="button"
-                    onclick="showMessage('로그인')">
+                    onclick="location.href='{% url 'login' %}?next={% url 'community:community' %}'">
                     로그인
                 </button>
 
