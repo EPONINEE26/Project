@@ -82,8 +82,24 @@ summary{cursor:pointer}
     cursor: pointer;
 }
 
-/* 첫 번째 안내 아래에만 여백을 줘 1번과 2번 사이를 넓힘 */
-.care-guide-list > li:first-child {
-    margin-bottom: 12px;
+/* 변경: 2번부터 같은 여백을 줌 */
+.care-guide-list > li + li {
+    margin-top: 12px;
 }
 
+/* 긴급전화 119 강조 */
+.emergency-number {
+    margin: 16px 0 0;
+    color: #8b1e1e;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.emergency-number strong {
+    display: inline-block;
+    margin-left: 8px;
+    color: #c40000;
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}

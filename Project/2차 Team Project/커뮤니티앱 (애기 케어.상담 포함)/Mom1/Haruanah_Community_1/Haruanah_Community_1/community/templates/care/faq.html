@@ -87,7 +87,10 @@
             });
 
             if (!response.ok) {
-                appendMessage("오류", "서버 응답 오류 (상태코드: " + response.status + ")");
+                appendMessage(
+                    "AI 상담",
+                    "현재 AI 연결이 어려워 간단한 안내를 제공할 수 없습니다. 잠시 후 다시 질문해 주세요."
+                );
                 return;
             }
 
