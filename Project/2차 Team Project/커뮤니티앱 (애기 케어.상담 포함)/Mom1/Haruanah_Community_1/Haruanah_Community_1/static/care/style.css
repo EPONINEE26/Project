@@ -82,9 +82,54 @@ summary{cursor:pointer}
     cursor: pointer;
 }
 
-/* 변경: 2번부터 같은 여백을 줌 */
+/* 변경: 2번부터 같은 여백을 줌
 .care-guide-list > li + li {
     margin-top: 12px;
+} */
+
+.care-guide-list {
+  list-style-type: disc !important; /* 점(•) 확실하게 표시 */
+  padding-left: 20px !important;    /* 점이 잘리지 않게 왼쪽 여백 확보 */
+}
+
+.care-guide-list li {
+  font-size: 14px !important;       /* 기본 글자 크기 */
+  line-height: 1.6;                 /* 줄 간격 */
+  color: #444444;                   /* 기본 글자를 살짝 연한 회색으로 두면 강조 글씨가 더 돋보여요 */
+}
+
+.care-guide-list li strong {
+  font-weight: 700 !important;      /* 굵기 강제 적용 */
+  font-size: 17px !important;       /* 기본 글자(16px)보다 2px 크게 강조 */
+  color: #111111 !important;        /* 가장 진한 검정색으로 강조 */
+}
+
+.care-guide-list p strong {
+  font-weight: 700 !important;      /* 굵기 강제 적용 */
+  font-size: 17px !important;       /* 기본 글자(16px)보다 2px 크게 강조 */
+  color: #111111 !important;        /* 가장 진한 검정색으로 강조 */
+}
+
+/* 제목 ("긴급한 상황이라면") 크게 강조 */
+.emergency-notice .emergency-title {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+  color: #d93025 !important; /* 긴급 느낌이 나도록 진한 빨간색 포인트 (검정을 원하시면 #111111) */
+  display: block;            /* 아래 문장과 자연스럽게 줄바꿈 */
+    margin-bottom: 8px;
+}
+
+/* 본문 강조 글씨 ("숨쉬기 힘들어하거나...") 크게 */
+.emergency-notice p strong {
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    color: #111111 !important;
+}
+
+/* 긴급전화: 119 숫자 더 크게 강조 */
+.emergency-notice .emergency-number strong {
+    font-size: 22px !important;
+    color: #d93025 !important;
 }
 
 /* 긴급전화 119 강조 */
