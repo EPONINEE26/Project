@@ -1,0 +1,14 @@
+{% extends "community/base.html" %}
+{% block content %}
+<main class="wrap standalone" id="main-content">
+    <h1>로그인</h1>
+    <form class="stack" method="post">
+        {% csrf_token %}
+        <!--파이썬 웹 프레임워크인 장고(Django)에서 폼(Form)의 각 입력 필드를 HTML의 <p>(문단) 태그로 감싸서 자동으로 화면에 출력해 주는 템플릿 변수-->
+        {{ form.as_p }}
+        {# 로그인 성공 후 요청한 화면으로 이동 #}
+        <input type="hidden" name="next" value="{{ next|default:'/community/' }}">
+        <button>로그인</button>
+    </form>
+</main>
+{% endblock %}
