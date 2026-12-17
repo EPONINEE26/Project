@@ -184,7 +184,7 @@ summary{cursor:pointer}
 }
 .care-editorial .care-editorial-action::after {
     content: "›";
-    display: grid;
+    display: grid;0
     place-items: center;
     position: absolute;
     right: .15rem;
