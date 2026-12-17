@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>하루안아 - 커뮤니티</title>
+    {# [수정] 브라우저가 새 CSS를 다시 받도록 버전 값 9를 10으로 변경. 원본 줄은 아래에 보존 #}
+    {% comment %}<link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-9">{% endcomment %}
+    <link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-11">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">본문 바로가기</a>
+    {% block community_header %}
+    <header class="top">
+        <div class="wrap top-inner">
+            <a class="brand" href="{% url 'community:community' %}">하루안아 <span>커뮤니티</span></a>
+            {# 로그인 전 계정 버튼 하나만 표시 #}
+            <div class="header-actions">
+                {% if not user.is_authenticated %}
+                    {# 로그인 버튼은 오른쪽 계정 칸에 두고 로그인 후 홈으로 복귀 #}
+                    <a class="account-link header-login" href="{% url 'login' %}?next={% url 'community:community' %}">로그인</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    {% endblock community_header %}
+    {% block content %}{% endblock %}
+</body>
+</html>
