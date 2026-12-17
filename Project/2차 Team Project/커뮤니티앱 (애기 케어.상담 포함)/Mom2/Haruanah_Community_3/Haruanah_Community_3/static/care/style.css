@@ -1,9 +1,9 @@
 
 :root {
-    --care-body-size: 20px;       
-    --care-title-size: 24px;      
-    --care-emergency-size: 24px;  
-    --care-label-size: 14px;      
+    --care-body-size: 18px;       
+    --care-title-size: 22px;      
+    --care-emergency-size: 22px;  
+    --care-label-size: 13px;      
 }
 
 * { box-sizing: border-box; }
@@ -362,14 +362,35 @@ summary{cursor:pointer}
 .care-question-row[open] .care-question-toggle::before { content: "−"; }
 .care-question-answer { padding: .65rem .9rem .95rem; background: #f8faf6; }
 .care-question-answer p { margin: 0 0 .55rem; }
-.care-question-form .care-search-row { display: grid; gap: .65rem; }
+care-question-form {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.care-question-form {
+    width: 100%;
+    box-sizing: border-box;
+}
+.care-question-form .care-search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .65rem;
+    width: 100%;
+}
 .care-question-form textarea {
     width: 100%;
     min-height: 6rem;
+    padding: .75rem;
+    border: 1px solid #a7b6a1;
+    border-radius: .5rem;
     resize: vertical;
     font: inherit;
+    box-sizing: border-box;
 }
-.care-question-form button { justify-self: end; }
+.care-question-form button {
+    justify-self: end;
+    cursor: pointer;
+}
 @media (max-width: 560px) {
     .care-question-columns { display: none; }
     .care-question-row > summary { grid-template-columns: 2rem minmax(0, 1fr) 1.25rem; }

@@ -1,56 +1,14 @@
 {% extends "care/base.html" %}
 {% block content %}
 <section class="card detail care-resource care-question-board">
-    <h1>FAQ &amp; AI 상담</h1>
-    <nav class="care-tabs" aria-label="상담 메뉴">
-        <a href="{% url 'community:care_faq' %}" {% if section == 'faq' %}aria-current="page"{% endif %}>자주 묻는 질문</a>
-        <a href="{% url 'community:care_faq' %}?section=chat" {% if section == 'chat' %}aria-current="page"{% endif %}>AI 상담</a>
-    </nav>
-
-    {% if section == 'faq' %}
-        <h2>질문게시판 (FAQ)</h2>
-        <form method="get" class="care-search">
-            <label for="faq-query"><strong>질문 검색</strong></label>
-            <div class="care-search-row">
-                <input id="faq-query" name="q" type="search" value="{{ query }}" maxlength="100" placeholder="예: 양육 상담, 야간 진료, 발달 체크">
-                {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
-                <button class="button" type="submit">검색</button>
-            </div>
-        </form>
-        <nav class="care-filters" aria-label="FAQ 분류">
-            <a href="?q={{ query|urlencode }}" {% if not category %}aria-current="page"{% endif %}>전체</a>
-            {% for key, title in categories.items %}
-                <a href="?category={{ key }}&amp;q={{ query|urlencode }}" {% if category == key %}aria-current="page"{% endif %}>{{ title }}</a>
-            {% endfor %}
+    <h1>AI 상담</h1>
+        <nav class="care-tabs" aria-label="상담 메뉴">
+            {% comment %}
+            <a href="{% url 'community:care_faq' %}" {% if section == 'faq' %}aria-current="page"{% endif %}>자주 묻는 질문</a>
+            <a href="{% url 'community:care_faq' %}?section=chat" {% if section == 'chat' %}aria-current="page"{% endif %}>AI 상담</a>
+            {% endcomment %}
         </nav>
-        <p class="care-count"><strong>{{ entries|length }}건</strong></p>
-        {% if entries %}
-            <div class="care-question-list">
-                <div class="care-question-columns" aria-hidden="true"><span>번호</span><span>분류</span><span>질문</span><span></span></div>
-                {% for item in entries %}
-                    {# JSON 검색 결과는 답변을 펼쳐서 표시. 원본: details 태그에 open 없음 #}
-                    <details class="care-question-row"{% if item.from_json %} open{% endif %}>
-                        <summary>
-                            <span class="care-question-number">{{ forloop.counter|stringformat:"02d" }}</span>
-                            <span class="care-tag">{{ item.category_label }}</span>
-                            <strong>{{ item.question }}</strong>
-                            <span class="care-question-toggle" aria-hidden="true"></span>
-                        </summary>                        
-                        <div class="care-question-answer">
-                            <p>{{ item.answer }}</p>
-                            <p>{{ item.guide }}</p>
-                            <a class="care-text-link" href="{{ item.url }}"><strong>{{ item.link_title }}</strong></a>
-                            {# JSON 검색 결과는 링크 주소를 글자로도 표시 #}
-                            {% if item.from_json %}<p>{{ item.url }}</p>{% endif %}
-                        </div>
-                    </details>
-                {% endfor %}
-            </div>
-        {% else %}
-            <p class="care-empty">조건에 맞는 질문이 없습니다. 검색어를 바꾸거나 <a href="{% url 'community:care_faq' %}">전체 질문 보기</a>를 선택하세요.</p>
-        {% endif %}
-    {% else %}
-        <h2>AI 상담</h2>
+        {% comment %} <h2>AI 상담</h2> {% endcomment %}
         <p class="care-intro">등록된 <strong>육아 안내 자료</strong>에서 관련 항목을 찾습니다. 현재는 키워드로 안내 자료를 조회하는 방식입니다.</p>
         <form id="care-question-form" action="{% url 'community:ai_counsel_chat' %}" method="post" class="care-search care-question-form">
             {% csrf_token %}
@@ -80,7 +38,7 @@
             const guideDetails = document.getElementById("care-guide-details");
             const guideText = document.getElementById("care-guide-text");
             const source = document.getElementById("care-source");
-
+            
             form.addEventListener("submit", async function (event) {
                 event.preventDefault();
                 result.hidden = false;
@@ -123,6 +81,55 @@
                 }
             });
         </script>
-    {% endif %}
+    {% comment %} {% endif %} {% endcomment %}
 </section>
 {% endblock %}
+
+                        
+        {% comment %} 
+            <nav class="care-tabs" aria-label="상담 메뉴"><a href="{% url 'community:care_faq' %}" {% if section == 'faq' %}aria-current="page"{% endif %}>자주 묻는 질문</a>
+                <a href="{% url 'community:care_faq' %}?section=chat" {% if section == 'chat' %}aria-current="page"{% endif %}>AI 상담</a>
+            </nav>
+    {% if section == 'faq' %}
+        <h2>질문게시판 (FAQ)</h2>
+        <form method="get" class="care-search">
+            <label for="faq-query"><strong>질문 검색</strong></label>
+            <div class="care-search-row">
+                <input id="faq-query" name="q" type="search" value="{{ query }}" maxlength="100" placeholder="예: 양육 상담, 야간 진료, 발달 체크">
+                {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+                <button class="button" type="submit">검색</button>
+            </div>
+        </form>
+        <nav class="care-filters" aria-label="FAQ 분류">
+            <a href="?q={{ query|urlencode }}" {% if not category %}aria-current="page"{% endif %}>전체</a>
+            {% for key, title in categories.items %}
+                <a href="?category={{ key }}&amp;q={{ query|urlencode }}" {% if category == key %}aria-current="page"{% endif %}>{{ title }}</a>
+            {% endfor %}
+        </nav>
+        <p class="care-count"><strong>{{ entries|length }}건</strong></p>
+        {% if entries %}
+            <div class="care-question-list">
+                <div class="care-question-columns" aria-hidden="true"><span>번호</span><span>분류</span><span>질문</span><span></span></div>
+                {% for item in entries %}
+                    {# JSON 검색 결과는 답변을 펼쳐서 표시. 원본: details 태그에 open 없음 #}
+                    <details class="care-question-row"{% if item.from_json %} open{% endif %}>
+                        <summary>
+                            <span class="care-question-number">{{ forloop.counter|stringformat:"02d" }}</span>
+                            <span class="care-tag">{{ item.category_label }}</span>
+                            <strong>{{ item.question }}</strong>
+                            <span class="care-question-toggle" aria-hidden="true"></span>
+                        </summary>                        
+                        <div class="care-question-answer">
+                            <p>{{ item.answer }}</p>
+                            <p>{{ item.guide }}</p>
+                            <a class="care-text-link" href="{{ item.url }}"><strong>{{ item.link_title }}</strong></a>
+                            {# JSON 검색 결과는 링크 주소를 글자로도 표시 #}
+                            {% if item.from_json %}<p>{{ item.url }}</p>{% endif %}
+                        </div>
+                    </details>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="care-empty">조건에 맞는 질문이 없습니다. 검색어를 바꾸거나 <a href="{% url 'community:care_faq' %}">전체 질문 보기</a>를 선택하세요.</p>
+        {% endif %}
+    {% else %} {% endcomment %}
