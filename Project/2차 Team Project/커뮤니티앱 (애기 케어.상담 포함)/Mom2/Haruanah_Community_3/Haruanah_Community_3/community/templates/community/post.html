@@ -19,8 +19,8 @@
     {% if user.is_authenticated and user.pk == post.author_id %}
         {# 글 작성자에게만 삭제 버튼을 보여 줍니다. 삭제는 별도 POST 폼 #}
         <form class="post-delete" method="post"
-              action="{% url 'community:community_post_delete' post.pk %}"
-              onsubmit="return confirm('이 게시글을 삭제할까요? 댓글이 남아 있으면 삭제할 수 없습니다.');">
+            action="{% url 'community:community_post_delete' post.pk %}"
+            onsubmit="return confirm('이 게시글을 삭제할까요? 댓글이 남아 있으면 삭제할 수 없습니다.');">
             {% csrf_token %}
             <button type="submit">글 삭제</button>
         </form>

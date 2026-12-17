@@ -75,13 +75,13 @@ def check_community_policy(request):
     return None
 
 
-# [추가] 로그인 화면을 연결하기 전까지 쓰는 임시 로그인 (연결 후에는 호출 줄 삭제)
+# 로그인 화면을 연결하기 전까지 쓰는 임시 로그인 (연결 후에는 호출 줄 삭제)
 # 개발 모드(DEBUG=True)에서 로그인하지 않았으면 '테스트회원'으로 자동 로그인
 def test_login(request):
     if settings.DEBUG and not request.user.is_authenticated:
         # 테스트회원이 없으면 만들고, 있으면 가져옴
         user, created = get_user_model().objects.get_or_create(username='테스트회원')
-        login(request, user)
+        login(request, user)   
 
 def community(request):
     return community_home(request)
@@ -93,7 +93,7 @@ def care_clinics(request):
     return render(request, 'care/clinics.html')
 
 def care_faq(request):
-    # 분류와 검색어는 GET으로 받아 주소를 다시 열어도 검색 조건을 유지합니다.
+    # 분류와 검색어는 GET으로 받아 주소를 다시 열어도 검색 조건을 유지
     section = "chat" if request.GET.get("section") == "chat" else "faq"
     category = request.GET.get("category", "")
     if category not in FAQ_CATEGORIES:
@@ -108,9 +108,9 @@ def care_faq(request):
         searchable = " ".join([label, item["question"], item["answer"], *item["keywords"]]).casefold()
         if all(term in searchable for term in terms):
             entries.append({**item, "category_label": label, "url": reverse(item["route"])})
-    # [추가] 검색어가 있으면 안내 자료(JSON)에서 키워드를 찾아 간단 설명과 링크를 보여줍니다.
+    # 검색어가 있으면 안내 자료(JSON)에서 키워드를 찾아 간단 설명과 링크를 보여줌
     if query:
-        # [추가] 검색어에서 공백과 기호를 지움. 예: "열이 많이 나요!" -> "열이많이나요"
+        # 검색어에서 공백과 기호를 지움. 예: "열이 많이 나요!" -> "열이많이나요"
         text = re.sub(r"[^가-힣a-z0-9]", "", query.casefold())
         with Path(__file__).with_name("parenting_knowledge_db.json").open(encoding="utf-8") as source:
             knowledge = json.load(source)
@@ -121,33 +121,52 @@ def care_faq(request):
             if category and group != category:
                 continue
             found = False
-            # [추가] faq_keywords가 있으면 그것을, 없으면 keywords를 사용
+            # faq_keywords가 있으면 그것을, 없으면 keywords를 사용
             for keyword in item.get("faq_keywords", item["keywords"]):
                 key = re.sub(r"[^가-힣a-z0-9]", "", keyword.casefold())
-                # [추가] 한 글자 키워드(열, 말)는 다른 단어와 겹치므로 제외
-                if len(key) >= 2 and key in text:
+                # 한 글자(열, 말)는 단어가 똑같을 때, 두 글자 이상은 검색어에 포함되면 찾음
+                if key in terms or (len(key) >= 2 and key in text):
                     found = True
+                content = item["title"] + item["summary"] + item["guide"] + "".join(item["keywords"])
+                # 띄어쓰기와 기호를 지움
+                content = re.sub(r"[^가-힣a-z0-9]", "", content.casefold())
+                # 검색어의 단어마다 기호를 지움
+                words = [re.sub(r"[^가-힣a-z0-9]", "", word) for word in terms]
+                # 검색어가 2글자 이상이고 모든 단어가 자료에 있으면 찾음
+                if len(text) >= 2 and all(word in content for word in words):
+                    found = True            
+                # # 한 글자 키워드(열, 말)는 다른 단어와 겹치므로 제외
+                # if len(key) >= 2 and key in text:
+                #     found = True
+
             if found:
                 found_entries.append({
                     "category_label": FAQ_CATEGORIES.get(group, "이유식"),
                     "question": item["title"],
+                    # \n\n : 줄바꿈 두 번
                     "answer": item["summary"],
+                    "guide": item["guide"],  # 상세 안내 전달
                     "url": item.get("faq_url", item["url"]),
-                    "link_title": "자료 링크 열기",
-                    "from_json": True,  # [추가] 화면에서 답변을 펼쳐 보여주기 위한 표시
+                    # "question": item["title"],
+                    # "answer": item["summary"],
+                    # "url": item.get("faq_url", item["url"]),
+                    # # FAQ 링크 제목이 있으면 사용하고, 없으면 일반 링크 제목 사용
+                    "link_title": item.get("faq_url_title", item["url_title"]),
+                    # "link_title": "자료 링크 열기",
+                    "from_json": True,  # 화면에서 답변을 펼쳐 보여주기 위한 표시
                 })
-        # [추가] JSON에서 찾은 것이 있으면 그 결과를 보여주고, 없으면 원본 검색 결과를 유지
-        if found_entries:
-            entries = found_entries
+        # JSON에서 찾은 것이 있으면 그 결과를 보여주고, 없으면 원본 검색 결과를 유지
+            if found_entries:
+                entries = found_entries
     return render(request, "care/faq.html", {
-        "section": section, "query": query, "category": category,
-        "categories": FAQ_CATEGORIES, "entries": entries,
-    })
+    "section": section, "query": query, "category": category,
+    "categories": FAQ_CATEGORIES, "entries": entries,
+})
 
 
 @require_POST
 def ai_counsel_chat(request):
-    # 이전 화면의 JSON 요청과 새 화면의 폼 요청을 모두 받습니다.
+    # 이전 화면의 JSON 요청과 새 화면의 폼 요청을 모두 받음
     if request.content_type == "application/json":
         try:
             history = json.loads(request.body)["history"]
@@ -159,9 +178,13 @@ def ai_counsel_chat(request):
     if not isinstance(question, str) or not question.strip() or len(question.strip()) > 200:
         return JsonResponse({"reply": "질문을 1~200자로 입력해 주세요."}, status=400)
 
-    # 입력과 등록 키워드의 공백·구두점 차이를 없애고,
-    # 양육 상담 / 육아 상담처럼 자주 쓰는 표현을 등록 키워드에 연결합니다.
+    # 입력과 등록 키워드의 공백·구두점 차이를 없애고,양육 상담 / 육아 상담처럼 자주 쓰는 표현을 등록 키워드에 연결
+    # 파이썬(Python)에서 문자열 question을 소문자로 바꾼 뒤, 한글·영문·숫자를 제외한 모든 문자(특수문자, 공백 등)를 제거하는 전처리 코드
     question = re.sub(r"[^가-힣a-z0-9]", "", question.casefold())
+    # 특수문자만 입력 시 빈 문자열 방어
+    if not question:
+        return JsonResponse({"reply": "한글, 영문 또는 숫자를 포함해 입력해 주세요."}, status=400)
+    
     aliases = {
         "부모상담": ("육아상담", "부모교육"),
         "장난감대여": ("장난감빌리기", "장난감빌려주는곳"),
@@ -178,11 +201,14 @@ def ai_counsel_chat(request):
     best_topic, best_item, best_score = "", None, (0, 0)
     for topic, item in knowledge.items():
         matches = []
-        for keyword in item["keywords"]:
+        # JSON 데이터 keywords 키 누락 방어
+        # 딕셔너리에서 "keywords" 값을 꺼내오되 만약 그 키가 없으면 에러 대신 빈 리스트([])를 대신 돌려달라는 뜻
+        for keyword in item.get("keywords", []):
+        # for keyword in item["keywords"]:
             key = re.sub(r"[^가-힣a-z0-9]", "", keyword.casefold())
             # 한 키워드의 여러 유사어가 겹쳐도 한 번만 점수에 반영합니다.
             length = max((len(term) for term in (key, *aliases.get(key, ()))
-                          if term and term in question), default=0)
+            if term and term in question), default=0)
             if length:
                 matches.append(length)
         score = (max(matches, default=0), sum(matches))
@@ -250,7 +276,7 @@ def care_status(request):
 def care_status_delete(request, note_id):
     # 삭제 요청에서도 로그인 여부를 확인
     if not request.user.is_authenticated:
-         return redirect('/accounts/login/?next=/community/status/')
+        return redirect('/accounts/login/?next=/community/status/')
 
     # 메모 번호와 작성자가 모두 일치할 때만 한 건을 삭제
     note = get_object_or_404(BabyObservation, pk=note_id, author=request.user)
@@ -295,11 +321,13 @@ def community_home(request):
         posts = posts.filter(author=request.user)
 
     context = {'categories': CATEGORIES, 'category': category,
-               'query': query, 'search_field': search_field, 'search_fields': SEARCH_FIELDS,
-               'search_label': SEARCH_FIELDS[search_field], 'posts': posts, 'mine': mine}
+            'query': query, 'search_field': search_field, 'search_fields': SEARCH_FIELDS,
+            'search_label': SEARCH_FIELDS[search_field], 'posts': posts, 'mine': mine}
     return render(request, 'community/community.html', context)
 
 def community_write(request):
+    # 글쓰기 전에 테스트회원으로 로그인 (비로그인, DEBUG=True일 때만)
+    test_login(request)
     # 로그인한 회원이 작성한 글만 저장
     if not request.user.is_authenticated:
         return redirect('/accounts/login/?next=/community/write/')
@@ -310,23 +338,25 @@ def community_write(request):
         body = request.POST.get('body', '').strip()
 
         if category in CATEGORIES and title and body and len(title) <= 100 and len(body) <= 5000:
-           blocked = check_community_policy(request)
+            blocked = check_community_policy(request)
             if blocked:
                 return blocked
             
             post = CommunityPost.objects.create(
-              author=request.user, category=category, title=title, body=body
+                author=request.user, category=category, title=title, body=body
             )
-           return redirect('community:community_post', pk=post.pk)
+            return redirect('community:community_post', pk=post.pk)
         
         # 검증에 실패해도 수정할 수 있도록 입력한 내용을 다시 전달
-        context = {'categories': CATEGORIES, 'error': '분류, 제목, 본문을 확인해 주세요.',
-                   'submitted_category': category, 'submitted_title': title, 'submitted_body': body}
+        context = {'categories': CATEGORIES, 'error': '분류, 제목, 내용을 확인해 주세요.',
+                'submitted_category': category, 'submitted_title': title, 'submitted_body': body}
         return render(request, 'community/write.html', context)
 
     return render(request, 'community/write.html', {'categories': CATEGORIES})
 
 def community_post(request, pk):
+    # 댓글을 쓰기 전에 테스트회원으로 로그인 (비로그인, DEBUG=True일 때만)
+    test_login(request)    
     # 글 번호로 게시글을 찾아 본문과 댓글을 보여줌
     post = CommunityPost.objects.filter(id=pk).first()
     if not post:
@@ -361,11 +391,11 @@ def community_post(request, pk):
 
 @require_POST
 def community_comment_delete(request, pk, comment_id):
-    test_login(request)  # [추가] 임시 로그인
+    test_login(request)  # 임시 로그인
     if not request.user.is_authenticated:
         return redirect(f'/accounts/login/?next=/community/post/{pk}/')
 
-    # 로그인 회원이 댓글 작성자 또는 게시글 작성자인 경우에만 조회.
+    # 로그인 회원이 댓글 작성자 또는 게시글 작성자인 경우에만 조회
     comment = get_object_or_404(
         CommunityComment,
         Q(author=request.user) | Q(post__author=request.user),
@@ -378,7 +408,7 @@ def community_comment_delete(request, pk, comment_id):
 
 @require_POST
 def community_post_delete(request, pk):
-    test_login(request)  # [추가] 임시 로그인
+    test_login(request)  # 임시 로그인
     # 글 작성자 본인에게만 글 전체 삭제 권한 부여
     if not request.user.is_authenticated:
         return redirect(f'/accounts/login/?next=/community/post/{pk}/')

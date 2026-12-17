@@ -1,5 +1,4 @@
 {% extends "care/base.html" %}
-
 {% block content %}
 <section class="card detail">
     <h1>아기 상태</h1>
@@ -10,7 +9,7 @@
         {% csrf_token %}
         <label for="observation">오늘의 관찰 메모</label>
         <textarea id="observation" name="observation" rows="4" maxlength="300"
-                  placeholder="예: 오늘은 평소보다 자주 보챘어요." required>{{ observation }}</textarea>
+                placeholder="예: 오늘은 평소보다 자주 보챘어요." required>{{ observation }}</textarea>
         {% if error %}
             <p class="observation-error" role="alert">{{ error }}</p>
         {% endif %}
@@ -27,8 +26,8 @@
                 <p>{{ note.body|linebreaksbr }}</p>
                 {# 저장 폼과 별도로 이 메모의 번호를 삭제 주소에 전달 #}
                 <form class="observation-delete" method="post"
-                      action="{% url 'community:care_status_delete' note.pk %}"
-                      onsubmit="return confirm('이 관찰 메모를 삭제할까요?');">
+                    action="{% url 'community:care_status_delete' note.pk %}"
+                    onsubmit="return confirm('이 관찰 메모를 삭제할까요?');">
                     {% csrf_token %}
                     <button type="submit">삭제</button>
                 </form>
@@ -38,7 +37,6 @@
         {% endfor %}
         </ul>
     </section>
-
     <a href="{% url 'community:community' %}">커뮤니티로 돌아가기</a>
 </section>
 {% endblock %}

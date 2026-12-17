@@ -28,18 +28,19 @@
             <div class="care-question-list">
                 <div class="care-question-columns" aria-hidden="true"><span>번호</span><span>분류</span><span>질문</span><span></span></div>
                 {% for item in entries %}
-                    {# [수정] JSON 검색 결과는 답변을 펼쳐서 표시. 원본: details 태그에 open 없음 #}
+                    {# JSON 검색 결과는 답변을 펼쳐서 표시. 원본: details 태그에 open 없음 #}
                     <details class="care-question-row"{% if item.from_json %} open{% endif %}>
                         <summary>
                             <span class="care-question-number">{{ forloop.counter|stringformat:"02d" }}</span>
                             <span class="care-tag">{{ item.category_label }}</span>
                             <strong>{{ item.question }}</strong>
                             <span class="care-question-toggle" aria-hidden="true"></span>
-                        </summary>
+                        </summary>                        
                         <div class="care-question-answer">
                             <p>{{ item.answer }}</p>
+                            <p>{{ item.guide }}</p>
                             <a class="care-text-link" href="{{ item.url }}"><strong>{{ item.link_title }}</strong></a>
-                            {# [추가] JSON 검색 결과는 링크 주소를 글자로도 표시 #}
+                            {# JSON 검색 결과는 링크 주소를 글자로도 표시 #}
                             {% if item.from_json %}<p>{{ item.url }}</p>{% endif %}
                         </div>
                     </details>
