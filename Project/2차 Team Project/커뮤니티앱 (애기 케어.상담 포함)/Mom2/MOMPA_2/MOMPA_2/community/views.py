@@ -16,9 +16,9 @@ import re
 from pathlib import Path
 
 from django.http import JsonResponse
-from .faq_content import FAQ_CATEGORIES, FAQ_ITEMS
 import urllib.request
 from django.core.paginator import Paginator  
+from .ai_counselor import get_ai_counsel_reply
 
 
 import re  # 글자에서 특수문자, 숫자 제거 및 개인정보 패턴 검사용 도구 불러오기
@@ -81,12 +81,11 @@ def check_community_policy(request):
 
 # 로그인 화면을 연결하기 전까지 쓰는 임시 로그인 (연결 후에는 호출 줄 삭제)
 # 개발 모드(DEBUG=True)에서 로그인하지 않았으면 '테스트회원'으로 자동 로그인
-# [삭제] 회원가입·로그인 앱(member)을 연결했으므로 임시 로그인 함수는 사용하지 않음
-# def test_login(request):
-#     if settings.DEBUG and not request.user.is_authenticated:
-#         # 테스트회원이 없으면 만들고, 있으면 가져옴
-#         user, created = get_user_model().objects.get_or_create(username='테스트회원')
-#         login(request, user)   
+def test_login(request):
+    if settings.DEBUG and not request.user.is_authenticated:
+        # 테스트회원이 없으면 만들고, 있으면 가져옴
+        user, created = get_user_model().objects.get_or_create(username='테스트회원')
+        login(request, user)   
 
 def community(request):
     return community_home(request)
@@ -100,28 +99,66 @@ def care_clinics(request):
 def care_faq(request):
     return render(request, "care/faq.html", {"section": "chat"})
 
-
 @require_POST
 def ai_counsel_chat(request):
-    # 이전 화면의 JSON 요청과 새 화면의 폼 요청을 모두 받음
+    # 1. 화면에서 부모님이 입력한 질문 글자 꺼내오기
     if request.content_type == "application/json":
         try:
-            history = json.loads(request.body)["history"]
-            question = history[-1]["content"]
+            data = json.loads(request.body)
+            raw_question = data.get("question", "")
+            if not raw_question and isinstance(data.get("history"), list) and data["history"]:
+                raw_question = data["history"][-1].get("content", "")
         except (ValueError, KeyError, IndexError, TypeError):
-            question = ""
+            raw_question = ""
     else:
-        question = request.POST.get("question", "")
-    if not isinstance(question, str) or not question.strip() or len(question.strip()) > 200:
+        raw_question = request.POST.get("question", "")
+
+    # 2. 빈칸이거나 200자가 넘으면 다시 입력해 달라고 안내
+    if not isinstance(raw_question, str) or not raw_question.strip() or len(raw_question.strip()) > 200:
         return JsonResponse({"reply": "질문을 1~200자로 입력해 주세요."}, status=400)
 
-    # 입력과 등록 키워드의 공백·구두점 차이를 없애고,양육 상담 / 육아 상담처럼 자주 쓰는 표현을 등록 키워드에 연결
-    # 파이썬(Python)에서 문자열 question을 소문자로 바꾼 뒤, 한글·영문·숫자를 제외한 모든 문자(특수문자, 공백 등)를 제거하는 전처리 코드
-    question = re.sub(r"[^가-힣a-z0-9]", "", question.casefold())
-    # 특수문자만 입력 시 빈 문자열 방어
-    if not question:
+    raw_question = raw_question.strip()
+    # 띄어쓰기, 특수문자를 지우고 한글·영어·숫자만 남김 (단어 비교용)
+    cleaned_q = re.sub(r"[^가-힣a-z0-9]", "", raw_question.casefold())
+    if not cleaned_q:
         return JsonResponse({"reply": "한글, 영문 또는 숫자를 포함해 입력해 주세요."}, status=400)
-    
+
+    # 3. 서버 메모장(request.session)에서 현재 상태 확인하기
+    # - is_openai_mode: 지금 OpenAI 상세 상담이 켜져 있는지(True) 꺼져 있는지(False)
+    # - waiting_yes: 방금 요약본을 보여주고 부모의 '네' 대답을 기다리는 중인지(True/False)
+    # - saved_topic: 방금 요약본으로 보여준 주제 내용
+    is_openai_mode = request.session.get("is_openai_mode", False)
+    waiting_yes = request.session.get("waiting_yes", False)
+    saved_topic = request.session.get("saved_topic", None)
+
+    # [경우 A] 방금 요약본을 보여준 뒤, 부모가 "네"라고 답한 경우 -> OpenAI 상담 켜기
+    yes_words = {"네", "예", "응", "어", "네네", "좋아요", "필요해요", "부탁해요", "알려주세요", "상세상담"}
+    if waiting_yes and cleaned_q in yes_words:
+        request.session["waiting_yes"] = False      # 이제 '네' 기다리는 상태는 끔
+        request.session["is_openai_mode"] = True    # 메모장에 "OpenAI 상담 켜짐(True)"으로 기록!
+
+        topic_title = saved_topic.get("title", "육아") if saved_topic else "육아"
+        prompt_q = f"방금 안내받은 '{topic_title}' 내용에 대해 아기 월령이나 구체적 증상을 바탕으로 더 상세히 상담하고 싶습니다."
+        ai_reply = get_ai_counsel_reply(prompt_q, matched_topic=saved_topic)
+
+        return JsonResponse({
+            "reply": f"네, 지금부터 AI 상세 상담을 시작합니다.\n\n{ai_reply}",
+            "topic": "ai_counsel",
+            "title": "AI 상세 상담",
+            "source": "OpenAI 기반 아기케어 AI 상담",
+        })
+
+    # [경우 B] 메모장에 "OpenAI 상담 켜짐(True)"으로 기록되어 있는 경우 -> 계속 OpenAI가 답변
+    if is_openai_mode:
+        ai_reply = get_ai_counsel_reply(raw_question, matched_topic=saved_topic)
+        return JsonResponse({
+            "reply": ai_reply,
+            "topic": "ai_counsel",
+            "title": "AI 상세 상담",
+            "source": "OpenAI 기반 아기케어 AI 상담",
+        })
+
+    # [경우 C] 처음 질문할 때 -> 먼저 JSON 파일(parenting_knowledge_db.json)에서 단어 찾기
     aliases = {
         "부모상담": ("육아상담", "부모교육"),
         "장난감대여": ("장난감빌리기", "장난감빌려주는곳"),
@@ -138,37 +175,54 @@ def ai_counsel_chat(request):
     best_topic, best_item, best_score = "", None, (0, 0)
     for topic, item in knowledge.items():
         matches = []
-        # JSON 데이터 keywords 키 누락 방어
-        # 딕셔너리에서 "keywords" 값을 꺼내오되 만약 그 키가 없으면 에러 대신 빈 리스트([])를 대신 돌려달라는 뜻
         for keyword in item.get("keywords", []):
-        # for keyword in item["keywords"]:
             key = re.sub(r"[^가-힣a-z0-9]", "", keyword.casefold())
-            # 한 키워드의 여러 유사어가 겹쳐도 한 번만 점수에 반영합니다.
-            length = max((len(term) for term in (key, *aliases.get(key, ()))
-            if term and term in question), default=0)
+            length = max(
+                (len(term) for term in (key, *aliases.get(key, ())) if term and term in cleaned_q),
+                default=0,
+            )
             if length:
                 matches.append(length)
         score = (max(matches, default=0), sum(matches))
         if score > best_score:
             best_topic, best_item, best_score = topic, item, score
-    if best_item is None:
+
+    # JSON 파일에서 요약본을 찾았을 때 -> 요약본 보여주고 메모장에 "'네' 대답 기다림(True)" 기록
+    if best_item is not None:
+        request.session["waiting_yes"] = True
+        request.session["saved_topic"] = best_item
+
+        intro_msg = "먼저 검증된 공식 데이터 내에서 안내해 드리겠습니다.\n\n"
+        outro_msg = "\n\n더 상세한 상담이 필요하십니까? (원하시면 '네'를 입력해 주세요)"
+
         return JsonResponse({
-            "reply": "일치하는 안내 자료가 없습니다. 자주 묻는 질문에서 다른 검색어를 사용해 보세요.",
-            "topic": "unknown", "source": "",
-            "link_title": "자주 묻는 질문", "link_url": reverse("community:care_faq"),
+            "topic": best_topic,
+            "title": best_item["title"],
+            "reply": intro_msg + best_item["summary"] + outro_msg,
+            "guide": best_item["guide"],
+            "source": best_item["source"],
+            "link_title": best_item["url_title"],
+            "link_url": best_item["url"],
         })
+
+    # [경우 D] JSON 파일에 없는 질문일 때 -> 메모장에 "OpenAI 상담 켜짐(True)" 기록 후 바로 AI 답변
+    request.session["waiting_yes"] = False
+    request.session["is_openai_mode"] = True
+    ai_reply = get_ai_counsel_reply(raw_question)
+
     return JsonResponse({
-        "topic": best_topic,
-        "title": best_item["title"],
-        "reply": best_item["summary"],
-        "guide": best_item["guide"],
-        "source": best_item["source"],
-        # [수정] 고정 문구 대신 DB의 url_title 표시
-        # "link_title": "자료 출처 열기",
-        "link_title": best_item["url_title"],
-        "link_url": best_item["url"],
+        "reply": ai_reply,
+        "topic": "ai_counsel",
+        "title": "AI 상세 상담",
+        "source": "OpenAI 기반 아기케어 AI 상담",
     })
 
+def ai_counsel(request):
+    # AI 상담 화면에 처음 들어올 때 메모장 초기화 (처음엔 항상 JSON 검색부터 시작하도록 설정)
+    request.session["is_openai_mode"] = False
+    request.session["waiting_yes"] = False
+    request.session["saved_topic"] = None
+    return render(request, "care/ai_counsel.html")
 
 def care_development(request):
     if request.method == 'POST':
@@ -287,8 +341,8 @@ def community_home(request):
 
 def community_write(request):
     # 글쓰기 전에 테스트회원으로 로그인 (비로그인, DEBUG=True일 때만)
-    # [삭제] 임시 로그인 호출 (실제 로그인 사용)
-    # test_login(request)
+    test_login(request)
+    
     # 로그인한 회원이 작성한 글만 저장
     if not request.user.is_authenticated:
         return redirect('/accounts/login/?next=/community/write/')

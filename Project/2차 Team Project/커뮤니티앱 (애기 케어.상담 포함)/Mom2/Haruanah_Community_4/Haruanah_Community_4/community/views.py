@@ -80,7 +80,6 @@ def check_community_policy(request):
 
 # 로그인 화면을 연결하기 전까지 쓰는 임시 로그인 (연결 후에는 호출 줄 삭제)
 # 개발 모드(DEBUG=True)에서 로그인하지 않았으면 '테스트회원'으로 자동 로그인
-# [삭제] 회원가입·로그인 앱(member)을 연결했으므로 임시 로그인 함수는 사용하지 않음
 # def test_login(request):
 #     if settings.DEBUG and not request.user.is_authenticated:
 #         # 테스트회원이 없으면 만들고, 있으면 가져옴

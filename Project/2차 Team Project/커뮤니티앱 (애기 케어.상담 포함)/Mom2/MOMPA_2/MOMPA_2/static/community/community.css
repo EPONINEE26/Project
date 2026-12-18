@@ -1,5 +1,4 @@
-/* [수정 2026-12-18] 디자인 가이드 3·4장 적용: 글꼴 Malgun Gothic -> SUIT Variable(대체 pret), 가이드에 없는 색상을 가이드 색상으로 교체.
-   원본 색상 -> 교체 색상: #1f4a35->#315522, #24362d->#315522, #28563f->#315522, #2a5943->#315522, #2b5941->#315522, #315742->#315522, #3f5b4a->#60665e, #416653->#60665e, #465e50->#60665e, #4b7459->#60665e, #52675a->#60665e, #52685c->#60665e, #6b7d72->#747a70, #6f9476->#777e74, #7b312a->#a33c32, #c9a39a->#a33c32, #cad9ce->#c9d8c3, #d5e3d3->#d7dfd2, #d8dfd2->#d7dfd2, #dce5db->#e0e4db, #ded9cc->#d7dfd2, #dfeadb->#e0e4db, #e1e8de->#e0e4db, #e3e8df->#e0e4db, #e3eedf->#e0e4db, #e6eee0->#edf5e6, #e7eee5->#edf5e6, #edf3e9->#edf5e6, #eef3e8->#edf5e6, #f1f4ea->#f2f6ed, #f4f6ef->#f2f6ed, #f4f7ef->#f2f6ed, #f6f7f2->#f7f7f1, #f8f6ec->#f7f7f1, #fff5f1->#f7f7f1, #fffdf8->#ffffff */
+
 * { box-sizing: border-box; }
 :root {
     color-scheme: light;
@@ -65,6 +64,7 @@ button, .button { color: white; background: #315522; border-color: #315522; }
 .stack button { justify-self: start; }
 .visually-hidden, .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip-link:focus { position: fixed; top: 8px; left: 8px; z-index: 3; padding: 8px; background: white; }
+
 @media(max-width: 860px) {
     .layout { grid-template-columns: minmax(0,1fr) 225px; gap: 12px; }
     .board { padding: 14px; }
@@ -106,7 +106,6 @@ button, .button { color: white; background: #315522; border-color: #315522; }
     .layout { grid-template-columns: 1fr; }
     .board-nav .tabs { display: flex; }
 }
-
 
 /* 커뮤니티 헤더는 왼쪽 제목과 오른쪽 계정을 별도 열에 배치 */
 .top .top-inner {
@@ -169,7 +168,8 @@ button, .button { color: white; background: #315522; border-color: #315522; }
         align-self: stretch;
     }
     .community-pc-home > .community-main-panel { grid-column: 2; }
-    .community-pc-home > .community-right-panel { grid-column: 3; padding-top: 14px; padding-bottom: 14px; }
+    /* .community-pc-home > .community-right-panel { grid-column: 3; padding-top: 14px; padding-bottom: 14px; } */
+    .community-pc-home > .community-right-panel { grid-column: 3; padding-top: 10px; padding-bottom: 14px; }
     .community-pc-home .community-right-top { grid-row: 1 / span 3; }
     .community-pc-home .layout,
     .community-pc-home #care-tools { grid-row: 4; align-self: start; }
@@ -204,7 +204,6 @@ button, .button { color: white; background: #315522; border-color: #315522; }
 .community-comment-dialog-actions .quiet-button { background: #ffffff; color: #315522; }
 
 .community-category-hint { margin: 7px 0 0; color: #60665e; font-size: 13px; line-height: 1.45; }
-
 
 /* 게시판과 모든 상세 화면이 같은 PC 크기와 세 열을 사용합니다. */
 html { scrollbar-gutter: stable both-edges; }
@@ -250,25 +249,25 @@ html { scrollbar-gutter: stable both-edges; }
     .community-sized-frame > .community-brand-panel { grid-row: 3; justify-self: center; }
 }
 
-/* [추가] 화면 크기 통일 시작: PC(821px 이상)의 모든 커뮤니티 화면 높이를 커뮤니티 화면 기준 773px로 고정 */
+/* 화면 크기 통일 시작: PC(821px 이상)의 모든 커뮤니티 화면 높이를 커뮤니티 화면 기준 773px로 고정 */
 @media (min-width: 821px) {
-    /* [수정] 바깥 틀: 높이를 1000px에서 773px로 변경하고, 내용이 길어도 행이 늘어나지 않게 함 */
+    /* 바깥 틀: 높이를 1000px에서 773px로 변경하고, 내용이 길어도 행이 늘어나지 않게 함 */
     .community-pc.community-sized-frame {
         height: 773px;      /* [수정] 1000px에서 773px로 변경 */
         min-height: 773px;  /* [추가] 위쪽 원본의 min-height 1000px를 대신함 */
         grid-template-rows: minmax(0, 1fr);
     }
-    /* [추가] 가운데 칸: 넘치는 내용은 칸 안에서 세로 스크롤 */
+    /* 가운데 칸: 넘치는 내용은 칸 안에서 세로 스크롤 */
     .community-sized-frame > .community-main-panel {
         min-height: 0;
         overflow-y: auto;
     }
-    /* [추가] 5개 상세 화면: 가운데 칸을 위(제목·배너)와 아래(흰 상자)의 세로 배치로 변경 */
+    /* 5개 상세 화면: 가운데 칸을 위(제목·배너)와 아래(흰 상자)의 세로 배치로 변경 */
     .community-pc.care-page > .community-main-panel {
         display: flex;
         flex-direction: column;
     }
-    /* [추가] 흰 상자가 남은 높이를 모두 차지하게 해 5개 화면의 상자 크기를 같게 함. 긴 내용은 상자 안에서 스크롤 */
+    /* 흰 상자가 남은 높이를 모두 차지하게 해 5개 화면의 상자 크기를 같게 함. 긴 내용은 상자 안에서 스크롤 */
     .care-page .care-page-content {
         flex: 1 1 0;
         min-height: 0;
@@ -286,7 +285,7 @@ html { scrollbar-gutter: stable both-edges; }
         right: 14px;
         margin-top: 0;
     }
-    /* [추가] 5개 화면의 글꼴, 글자 크기, 색을 커뮤니티 화면과 같게 함 */
+    /* 5개 화면의 글꼴, 글자 크기, 색을 커뮤니티 화면과 같게 함 */
     body.care-body {
         background: #f7f7f1;
     }
@@ -300,17 +299,16 @@ html { scrollbar-gutter: stable both-edges; }
     .care-page a.care-link {
         color: #315522;
     }
-    /* [추가] 로그인 버튼 색을 커뮤니티 화면과 같게 함 */
+    /* 로그인 버튼 색을 커뮤니티 화면과 같게 함 */
     .care-page a.community-login-button {
         background: #315522;
     }
-    /* [추가] 커뮤니티 화면에는 하단 문구가 없으므로 5개 화면에서도 숨김 */
+    /* 커뮤니티 화면에는 하단 문구가 없으므로 5개 화면에서도 숨김 */
     body.care-body > footer {
         display: none;
     }
 }
-/* [추가] 화면 크기 통일 끝 */
-
+/* 화면 크기 통일 끝 */
 /* ===== 게시판형 목록 ===== */
 .board .posts { display: block; margin: 8px 0 0; border-top: 2px solid #315522; }
 .board .post-card {

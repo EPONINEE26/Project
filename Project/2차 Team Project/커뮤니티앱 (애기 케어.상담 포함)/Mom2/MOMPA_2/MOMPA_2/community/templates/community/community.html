@@ -29,7 +29,7 @@
 			<aside class="side-panel board-nav">
 				<h2>주제별 보기</h2>
 				{% if not user.is_authenticated %}
-				<p class="community-category-hint">주제를 선택하면 로그인 후 해당 목록으로 이동합니다.</p>
+				<p class="community-category-hint">주제를 선택하면 로그인 후 <br>해당 목록으로 이동합니다.</p>
 				{% endif %}
 				<nav class="tabs" aria-label="게시글 카테고리">
 					<a href="{% url 'community:community' %}{% if mine %}?mine=1{% endif %}#feed"{% if not category %} aria-current="page"{% endif %}>전체</a>
@@ -39,7 +39,7 @@
 				</nav>
 			</aside>
 			<aside class="side-panel board-nav" id="care-tools">
-				<h2>아기케어·상담 <br>메뉴</h2>
+				<h2>아기케어·상담 메뉴</h2>
 				<nav class="tabs">
 					<a href="{% url 'community:care_status' %}">육아 일기</a>
 					<a href="{% url 'community:care_development' %}">발달 체크</a>

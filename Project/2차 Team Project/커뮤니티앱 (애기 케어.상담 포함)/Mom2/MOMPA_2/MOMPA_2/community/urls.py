@@ -24,8 +24,8 @@ urlpatterns = [
     path('development/', views.care_development, name='care_development'),
     path('support/', views.care_support, name='care_support'),
     path('clinics/', views.care_clinics, name='care_clinics'),
-    path('faq/', views.care_faq, name='care_faq'),
-    path('faq/chat/', views.ai_counsel_chat, name='ai_counsel_chat'), 
+    path('ai-counsel/', views.ai_counsel, name='ai_counsel'),
+    path('ai-counsel/chat/', views.ai_counsel_chat, name='ai_counsel_chat'),
 
     # 본인이 쓴 육아 일기 상세보기
     path('status/<int:note_id>/', views.care_status_detail, name='care_status_detail'),
