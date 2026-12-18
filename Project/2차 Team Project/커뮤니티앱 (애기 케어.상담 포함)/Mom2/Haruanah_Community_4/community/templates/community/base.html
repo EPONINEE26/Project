@@ -1,0 +1,46 @@
+{# [수정] community/templates/community/base.html : 공통 화면(home/base.html) 상속 #}
+{% extends "home/base.html" %}
+{% load static %}
+{% block title %}커뮤니티 | 하루안아{% endblock %}
+{% block app_css %}
+<link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-12">
+<style>
+    .hr-care-menu { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+    .hr-care-menu a { background:#fff; border:1px solid #e0e4db; border-radius:8px; padding:8px 13px; font-weight:600; color:#315522; }
+    .hr-community .layout { grid-template-columns:150px minmax(0,1fr); }
+    .hr-community .board, .hr-community .side-panel { background:#fff; border-color:#e0e4db; border-radius:13px; }
+    @media (max-width:780px) { .hr-community .layout { grid-template-columns:minmax(0,1fr); } }
+</style>
+{% endblock %}
+
+{% comment %} [삭제] 원본 코드 보존
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>하루안아 - 커뮤니티</title>  
+    <link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-11">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">본문 바로가기</a>
+    {% block community_header %}
+    <header class="top">
+        <div class="wrap top-inner">
+            <a class="brand" href="{% url 'community:community' %}">하루안아 <span>커뮤니티</span></a>
+            {# 로그인 전 계정 버튼 하나만 표시 #}
+            <div class="header-actions">
+                {% if not user.is_authenticated %}
+                    {# 로그인 버튼은 오른쪽 계정 칸에 두고 로그인 후 홈으로 복귀 #}
+                    <a class="account-link header-login" href="{% url 'login' %}?next={% url 'community:community' %}">로그인</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    {% endblock community_header %}
+    {% block content %}{% endblock %}
+</body>
+</html>
+
+{% endcomment %}

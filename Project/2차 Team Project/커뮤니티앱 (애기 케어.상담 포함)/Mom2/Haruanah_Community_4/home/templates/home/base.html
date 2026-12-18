@@ -1,0 +1,117 @@
+{# [추가] home/templates/home/base.html : 모든 앱이 상속하는 공통 화면 (헤더, 오른쪽 영역, 푸터) #}
+{% load static %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}하루안아{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+    {# 앱 전용 CSS는 공통 CSS보다 먼저 읽어서 공통 규격이 우선하도록 함 #}
+    {% block app_css %}{% endblock %}
+    <style>
+        :root { --deep:#315522; --paper:#f7f7f1; --line:#e0e4db; --ink:#151715; --muted:#60665e; }
+        * { box-sizing: border-box; }
+        html { scrollbar-gutter:auto; line-height:1.6; }
+        body { margin:0; background:var(--paper); color:var(--ink); font-family:'SUIT Variable', pret, sans-serif; font-size:15px; letter-spacing:-0.025em; }
+        a { color:inherit; text-decoration:none; }
+        :focus-visible { outline:3px solid #83a676; outline-offset:3px; }
+
+        header.hr-header { background:#fff; border-bottom:1px solid var(--line); }
+        .hr-header-in { max-width:1160px; min-height:78px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+        .hr-logo { font-size:30px; font-weight:800; color:var(--deep); letter-spacing:-0.06em; }
+        .hr-header nav.hr-menu { display:flex; gap:48px; font-size:16px; font-weight:600; width:auto; order:0; }
+        .hr-header nav.hr-menu a { padding:0; background:none; }
+        .hr-account { display:flex; align-items:center; gap:16px; }
+        .hr-account details { position:relative; }
+        .hr-account summary { cursor:pointer; font-weight:600; }
+        .hr-account details form { position:absolute; right:0; top:28px; z-index:5; margin:0; }
+
+        .hr-layout { max-width:1160px; margin:0 auto; padding-top:26px; display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:22px; align-items:start; }
+        .hr-main { min-width:0; }
+        .hr-side { display:grid; gap:18px; }
+        .hr-card { background:#fff; border:1px solid var(--line); border-radius:13px; padding:21px 22px; }
+        .hr-card h2 { font-size:19px; margin:0 0 14px; }
+        .hr-head { display:flex; justify-content:space-between; align-items:center; }
+        .hr-empty { color:#777e74; text-align:center; }
+        .hr-icon { display:inline-flex; align-items:center; justify-content:center; width:35px; height:35px; border-radius:50%; background:var(--bg); color:var(--ac); flex:0 0 auto; }
+        .hr-icon svg { width:19px; height:19px; }
+        .hr-row { display:flex; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+        .hr-row b { margin-left:auto; }
+
+        .hr-btn, .hr-outline { display:inline-block; text-align:center; border-radius:8px; font:inherit; font-weight:600; cursor:pointer; }
+        .hr-header .hr-btn, .hr-btn { background:var(--deep); color:#fff; border:0; padding:13px 25px; }
+        .hr-outline { background:#fff; color:var(--deep); border:1px solid #c9d8c3; padding:12px 16px; }
+        .hr-full { display:block; width:100%; margin-top:10px; }
+
+        .hr-form { max-width:510px; margin:36px auto 48px; padding:31px 34px; }
+        .hr-form h1 { color:var(--deep); font-size:28px; }
+        .hr-form label { display:block; margin:14px 0 7px; font-weight:600; }
+        .hr-form input { width:100%; height:44px; border:1px solid #d7dfd2; border-radius:7px; padding:10px 13px; font:inherit; }
+        .hr-error { color:#a33c32; font-size:13px; }
+
+        footer.hr-footer { max-width:1160px; margin:30px auto 0; padding:16px 0; border-top:1px solid var(--line); background:var(--paper); color:#747a70; font-size:12px; display:flex; justify-content:space-between; }
+        footer.hr-footer div { display:flex; gap:20px; }
+
+        .sleep {--ac:#73549a;--bg:#eee8f7;} .feed {--ac:#a26130;--bg:#faeadb;}
+        .diaper {--ac:#407451;--bg:#dfeee2;} .food {--ac:#936b1c;--bg:#faf1d8;}
+        .album {--ac:#a16e86;--bg:#f6e5ec;} .allergy, .calendar {--ac:#507d99;--bg:#e5eff7;}
+        .baby {--ac:#315522;--bg:#edf5e6;}
+
+        @media (max-width:1190px) {
+            .hr-header-in, .hr-layout, footer.hr-footer { margin-left:22px; margin-right:22px; }
+            .hr-header nav.hr-menu { gap:25px; }
+            .hr-layout { grid-template-columns:minmax(0,1fr) 290px; }
+        }
+        @media (max-width:780px) {
+            .hr-header-in { flex-wrap:wrap; padding:12px 0; }
+            .hr-header nav.hr-menu { order:3; width:100%; }
+            .hr-layout { grid-template-columns:minmax(0,1fr); }
+        }
+    </style>
+</head>
+<body>
+    <header class="hr-header">
+        <div class="hr-header-in">
+            <a class="hr-logo" href="{% url 'index' %}">하루안아</a>
+            {# 기록·앨범·스토어는 담당 앱 연결 전 임시 링크 #}
+            <nav class="hr-menu" aria-label="주 메뉴">
+                <a href="#">기록</a>
+                <a href="#">앨범</a>
+                <a href="#">스토어</a>
+                <a href="{% url 'community:community' %}">커뮤니티</a>
+            </nav>
+            <div class="hr-account">
+                {% if user.is_authenticated %}
+                    <span aria-label="알림" role="img">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4"/></svg>
+                    </span>
+                    <details>
+                        <summary>{{ user.username }}님</summary>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="hr-outline" type="submit">로그아웃</button>
+                        </form>
+                    </details>
+                {% else %}
+                    <a class="hr-btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">로그인</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    {% block layout %}
+    <div class="hr-layout">
+        <main class="hr-main" id="main-content">
+            {% block content %}{% endblock %}
+        </main>
+        {% include "home/right_panel.html" %}
+    </div>
+    {% endblock %}
+
+    <footer class="hr-footer">
+        <span>© 하루안아</span>
+        <div><a href="#">이용약관</a><a href="#">개인정보처리방침</a><a href="#">문의하기</a></div>
+    </footer>
+</body>
+</html>

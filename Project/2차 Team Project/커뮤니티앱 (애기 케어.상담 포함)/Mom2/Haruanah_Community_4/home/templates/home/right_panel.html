@@ -1,0 +1,21 @@
+{# [추가] home/templates/home/right_panel.html : 모든 앱 공통 오른쪽 영역 #}
+{# 아이 정보 앱이 child, summary 값을 전달하면 표시되고, 없으면 빈 상태 #}
+<aside class="hr-side" aria-label="아이 프로필과 육아 요약">
+    <section class="hr-card">
+        <h2>아이 프로필</h2>
+        {% if child %}
+            <p><strong>{{ child.name }}</strong><br>생후 {{ child.days }}일</p>
+            <p>키 {{ child.height|default_if_none:"—" }} cm · 몸무게 {{ child.weight|default_if_none:"—" }} kg</p>
+        {% else %}
+            <p class="hr-empty">등록된 아이가 없어요.</p>
+        {% endif %}
+    </section>
+    <section class="hr-card">
+        <h2>오늘의 육아 요약</h2>
+        <div>{% now "n월 j일 l" %}</div>
+        <div class="hr-row"><span class="hr-icon sleep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/></svg></span>수면<b>{% if summary %}{{ summary.sleep|default_if_none:"—" }}{% else %}—{% endif %}</b></div>
+        <div class="hr-row"><span class="hr-icon feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h6v11H9zM10 9V6h4v3M12 6V3M9 13h3M9 16h3"/></svg></span>수유<b>{% if summary %}{{ summary.feed|default_if_none:"—" }}{% else %}—{% endif %}</b></div>
+        <div class="hr-row"><span class="hr-icon diaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3c0 5-4 9-9 9s-9-4-9-9zM3 11c4 0 6 3 6 7M21 11c-4 0-6 3-6 7"/></svg></span>기저귀<b>{% if summary %}{{ summary.diaper|default_if_none:"—" }}{% else %}—{% endif %}</b></div>
+        <div class="hr-row"><span class="hr-icon food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a8 8 0 0 1-16 0ZM13 9l6-6"/></svg></span>이유식<b>{% if summary %}{{ summary.food|default_if_none:"—" }}{% else %}—{% endif %}</b></div>
+    </section>
+</aside>
