@@ -1,4 +1,13 @@
-Haruanah_Community_2
+key_gMthyX7bB5X8vAi5 
+MOMPA 
+
+SMART 목표 설정 기법
+
+• S : Specific (구체적인) - 목표가 명확하고 구체적이어야 함
+• M : Measurable (측정 가능한) - 달성 여부를 수치나 기준으로 측정할 수 있어야 함
+• A : Achievable (달성 가능한) - 현실적으로 이룰 수 있는 수준이어야 함 (경우에 따라 Attainable이나 Actionable로 쓰기도 합니다)
+• R : Relevant (관련성 있는) - 자신의 비전이나 전체 방향과 부합해야 함 (경우에 따라 Realistic으로 쓰기도 합니다)
+• T : Time-bound (기한이 정해진) - 목표를 달성할 명확한 마감 시한이 있어야 함
 
 요구서항정의서 통일
 요구사항 ID, 관련DB테이블 영어로 통일 
@@ -25,6 +34,17 @@ S3 스토리지
 데이터 분석 
 OpenAI를 쓰면 버젼이 뭔지를 작성하면 좋음
 어떠한 모델을 사용해서 분석을 할 예정이라는 사용프로그램을 작성하면 좋음
+기대 효과 적으면 좋음
+PT 자료에는 추진계획이라는 페이지로 만드는 것이 좋음 (제출 계획서에는 WBS 로 작성해야함)
+기술을 비즈니스 언어 ("효과")로 풀어내기
+핵심내용만 명확하게 담기
+페르소나 작성 (멤버십 앱 사용자에의 주요사용 app 등의 정보 및 그 사용자에 대한 정확한 정보를 입력해서 왜 이 프로젝트의 주제를 설명할 수 있음
+목표범위설정, 초기 아이디어 도출, 아이디어 그룹화, 우선순위화, 아이디어 업그레이드, 아이디어 상새화 작성하면 좋음 
+화면 Prototype, To-Be Scenario
+사업가치, 사용자가치, 기술가치 생각하면서 진행하면 좋음
+ 
+한화손해보험사 사이트를 참고해서 상담기관, 소아 진료 페이지 진행
+https://www.hwgi.kr/woman_baby?campaign=keyword&media=naver&utm_medium=keyword&utm_source=naver_pc&utm_campaign=main&utm_content=260429_naversa&utm_term=%EB%B3%B4%ED%97%98&NaPm=ct%3Dmxpiqm84%7Cci%3DER6bde6c50-f8f9-11f1-90ce-966ceca254f1%7Ctr%3Dsa%7Chk%3Dcc023a17df26e23e42f694b742bfe4c89d7e1d95%7Cnacn%3DEht6BMxbBjJB
 
 
 parenting_knowledge_db.json -> 자주 하는 질문
@@ -43,29 +63,77 @@ ai.prompt.json -> ai 상담
 관리자 페이지 : 
 구글 에널리틱스 사용하여 만드는 것이 좋음 (관리자 페이지에 분석이 들어간다고 보면 됨)
 
-================================================================
-views.py 내 item.get("keywords", [])의 작동 원리
-(1)  왜 코드에 item = {}가 없는데도 item이 딕셔너리인가?
+금지어나 욕설 조치 
+import re
+from django.shortcuts import render, redirect
+from django.contrib import messages
+# from .models import Post
 
-파이썬은 변수를 미리 선언(item = {})하지 않고, 실행 시점에 변수에 들어가는 데이터의 형태에 따라 자료형이 자동으로 결정되는 동적 타이핑 언어이기 때문입니다.
-1. knowledge = json.load(source): parenting_knowledge_db.json 파일의 바깥쪽 중괄호({}) 데이터를 파이썬의 딕셔너리(dict)로 읽어옵니다.
-2. for topic, item in knowledge.items():: knowledge 딕셔너리에서 키(topic)와 값(item)을 하나씩 꺼내 변수에 대입합니다.
-3. 결과: JSON 파일 내부에 저장된 값의 형태 자체가 중괄호({})이므로, 그 값을 대입받은 item 변수는 실행되는 순간 자동으로 딕셔너리(dict)가 됩니다.
+# 1. 대형 커뮤니티 기준 카테고리별 금지어 사전
+POLICY_BANNED_WORDS = {
+    '욕설/비하': ['시발', '씨발', '병신', '개새끼', '미친놈', '존나', '느금마'],
+    '혐오/차별': ['한남', '김치녀', '틀딱', '급식충', '맘충', '홍어', '통구이'],
+    '불법/스팸': ['바카라', '토토', '카지노', '성인사이트', '야동', '원금보장', '텔레그램문의'],
+    '폭력/자해': ['자살해라', '죽여버린다', '칼부림', '살인예고'],
+}
 
-(2) item.get("keywords", [])는 무엇이며 왜 쓰는가?
+# 2. 개인정보 유출 방지용 정규식 패턴 (전화번호, 주민번호 등)
+PRIVACY_PATTERNS = {
+    '전화번호': r'01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}',
+    '주민등록번호': r'\d{6}[-\s.]?[1-4]\d{6}',
+}
 
-• 문법 의미: 딕셔너리.get(찾을_키, 없을_때_반환할_기본값)
-	• item 딕셔너리에서 "keywords" 키를 찾아 그 값(키워드 리스트)을 반환합니다.
-	• 만약 "keywords" 키가 존재하지 않으면 에러를 발생시키지 않고, 두 번째 인자인 빈 리스트([])를 대신 반환합니다.
-• 사용 이유 (방어적 프로그래밍):
-	1. 서버 다운 방지 (KeyError): 기존 item["keywords"] 코드는 JSON 항목 중 하나라도 "keywords" 키가 누락되어 있으면 즉시 KeyError를 일으키며 서버가 중단됩니다.
-	2. 반복문 타입 유지 (TypeError): 바로 앞에 for keyword in ... 반복문이 있으므로, 키가 없을 때 None 대신 같은 리스트 타입인 빈 리스트([])를 반환해야 반복문이 에러 없이 0회 실행 후 안전하게 다음 항목으로 넘어갑니다.
+def check_community_policy(text):
+    """
+    텍스트가 커뮤니티 정책을 위반했는지 검사하는 함수
+    반환값: (통과여부 Boolean, 위반사유 String)
+    """
+    # 우회 방지: 한글, 영문, 숫자만 남기고 특수문자/공백 제거 (예: '씨.발' -> '씨발')
+    cleaned_text = re.sub(r'[^가-힣a-zA-Z0-9]', '', text).lower()
 
-"json.load()가 JSON 파일의 중괄호 구조를 파이썬 딕셔너리로 자동 변환하므로, knowledge.items()로 꺼낸 item 역시 딕셔너리 객체가 됩니다. 여기서 item['keywords'] 대신 item.get('keywords', [])를 사용한 이유는, 데이터에 keywords 키가 누락되어 있더라도 KeyError로 서버가 죽지 않고 빈 리스트([])를 반환해 반복문을 안전하게 통과시키기 위한 예외 처리입니다."
+    # [검사 1] 카테고리별 금지어 확인
+    for category, words in POLICY_BANNED_WORDS.items():
+        for word in words:
+            if word in cleaned_text:
+                return False, f"커뮤니티 정책 위반 ({category} 관련 표현이 포함되어 있습니다.)"
 
-====================================================================
+    # [검사 2] 개인정보 노출 확인 (원본 텍스트 기준)
+    for info_type, pattern in PRIVACY_PATTERNS.items():
+        if re.search(pattern, text):
+            return False, f"개인정보 보호 정책 위반 ({info_type} 노출은 금지되어 있습니다.)"
 
-응급 키워드 선검사: 서버에서 먼저 걸러 고정 문구를 보여주면 해당 요청은 API 비용이 들지 않습니다.
+    return True, "정상"
+
+
+def create_post(request):
+    if request.method == 'POST':
+        title = request.POST.get('title', '')
+        content = request.POST.get('content', '')
+
+        # 제목과 내용을 합쳐서 정책 검사 실행
+        is_valid, error_message = check_community_policy(title + " " + content)
+
+        if not is_valid:
+            # 정책 위반 시 사유를 안내하고 작성 페이지 유지
+            messages.error(request, error_message)
+            return render(request, 'post_form.html', {'title': title, 'content': content})
+
+        # 통과 시 DB 저장
+        # Post.objects.create(title=title, content=content)
+        return redirect('post_list')
+
+    return render(request, 'post_form.html')
+코드를 사용할 때는 주의가 필요합니다.
+
+3. 실제 운영 시 꼭 필요한 추가 기능 (TIP)
+
+• DB 테이블로 관리하기: 위처럼 코드(views.py)에 직접 단어를 적어두면 금지어를 추가할 때마다 서버를 재시작해야 합니다. 실제 서비스에서는 BannedWord라는 DB 모델을 만들어 관리자(Admin) 페이지에서 실시간으로 단어를 추가/삭제하는 방식을 씁니다.
+• 외부 AI 필터링 API 연동: 구글은 Perspective API(악성 댓글 탐지 AI)를 무료로 제공하고 있으며, 네이버 클라우드 역시 CLOVA GreenEye(유해 이미지/텍스트 탐지) API를 제공합니다. 문맥까지 파악해야 하는 큰 커뮤니티라면 이런 API를 연동하는 것이 표준입니다.
+이 코드를 더 발전시켜 드릴 수 있습니다. 다음 중 필요한 기능이 있다면 말씀해 주세요:
+관리자 페이지 연동 (코드를 수정하지 않고 웹에서 금지어를 추가/삭제하는 DB 모델 구조)금지어 자동 치환 (글 작성을 막지 않고 금지어만 ***로 바꿔서 등록되게 하는 코드)Flask용 코드 변환 (Django가 아닌 Flask를 사용 중인 경우)
+
+
+
 
 1. 정확한 상담 실행을 위한 '자료(DB)' 설계 구조
 

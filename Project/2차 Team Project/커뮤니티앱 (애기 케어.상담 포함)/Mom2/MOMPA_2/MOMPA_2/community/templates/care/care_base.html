@@ -1,0 +1,24 @@
+{% extends "home/home_base.html" %}
+{% load static %}
+{% block title %}아기케어·상담 | MOMPA{% endblock %}
+{% block app_css %}
+<link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-12">
+<link rel="stylesheet" href="{% static 'care/style.css' %}?v=care-frame-11">
+<style>
+        .hr-community .layout { grid-template-columns:150px minmax(0,1fr); }
+    .hr-community .board, .hr-community .side-panel { background:#fff; border-color:#e0e4db; border-radius:13px; }
+    /* [추가] 게시판 표 모양 (가이드 색상 변수만 사용) */
+    .community-board-table { width:100%; border-collapse:collapse; }
+    .community-board-table th, .community-board-table td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; }
+    .community-board-table th { color:var(--muted); font-size:13px; }
+    .community-board-table th:first-child, .community-board-table td:first-child { width:56px; }
+    @media (max-width:780px) { .hr-community .layout { grid-template-columns:minmax(0,1fr); } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="care-page-content">
+    {% block care_content %}{% endblock %}
+</div>
+{% endblock %}
+
+

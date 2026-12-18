@@ -1,7 +1,7 @@
 
 
         /* ==============================
-                1. 기본 설정
+            1. 기본 설정
         ============================== */
 
         * {
@@ -68,20 +68,20 @@
             3. 왼쪽 배너
         ============================== */
 
-            .left-sidebar {
-                width: 100%;
-                height: auto;
-                position: sticky;
-                top: 16px;
-            }
+        .left-sidebar {
+            height: calc(100dvh - 32px);
+            position: sticky;
+            top: 16px;
+        }
 
-            .left-sidebar img {
-                width: 100%;
-                height: auto;
-                display: block;
-                object-fit: contain;
-                border-radius: 24px;
-            }
+        .left-sidebar img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            border-radius: 24px;
+        }
+
         /* ==============================
             4. 중앙 메인 컨테이너
         ============================== */
@@ -570,8 +570,7 @@
             margin: 18px 0 26px;
         }
 
-        /* 오른쪽 사이드바 버튼에만 가로 100%를 적용하기 위해서*/
-        .right-sidebar .account button {
+        .account button {
             width: 100%;
             display: block;
             margin-top: 12px;
@@ -831,71 +830,123 @@
         }
 
 
-/* 메인 하단 메뉴 사이에 독립된 클릭 영역과 여백 확보 */
-.footer nav {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    column-gap: clamp(10px, 2.5vw, 24px);
-}
-.footer nav > .nav-item { min-width: 0; }
+        /* 메인 하단 메뉴 사이에 독립된 클릭 영역과 여백 확보 */
+        .footer nav {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            column-gap: clamp(10px, 2.5vw, 24px);
+        }
+        .footer nav > .nav-item { min-width: 0; }
 
-/* 공통 SVG 아이콘 크기 및 디자인 */
-/* 아이콘의 비정상적인 확대를 방지 */
-body > header svg,
-.dashboard > .right svg {
-    width: 24px;
-    height: 24px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    vertical-align: middle;
-    flex: none;
-}
+        /* ==============================
+            상단 알림 버튼
+        ============================== */
 
-/* 상단 알림 버튼 */
-body > header .account button[data-act="bell"] {
-    width: 36px;
-    height: 36px;
-    padding: 6px;
-    margin: 0;
-    background: none;
-    border: none;
-    color: #315522;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
+        body > header .account button[data-act="bell"] {
+            width: 36px;
+            height: 36px;
+            margin: 0;
+            padding: 6px;
+            background: none;
+            border: none;
+            color: #315522;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-/* 공통 헤더 */
-/* 로고, 메뉴, 알림 버튼, 사용자 정보를 가로로 정렬 */
-body > header {
-    background: #fff;
-    border-bottom: 1px solid #e0e4db;
-}
+        /* 알림 및 오른쪽 패널 아이콘 크기 */
+        body > header svg,
+        .dashboard > .right svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex: none;
+        }
 
-/* 헤더 내부 정렬 */
-body > header .head {
-    max-width: 1160px;
-    min-height: 74px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
+        /* ==============================
+            게시판 및 오른쪽 아이 프로필
+        ============================== */
 
-/* 상단 메뉴 */
-body > header .nav {
-    display: flex;
-    align-items: center;
-    gap: 48px;
-}
+        main.wrap.dashboard {
+            width: 100%;
+            max-width: 1160px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: 22px;
+            padding-top: 26px;
+            align-items: start;
+        }
 
-/* 계정 영역 */
-body > header .account {
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    color: #315522;
-    font-weight: 600;
-}
+        /* 게시판과 오른쪽 카드 내부 정렬 */
+        .dashboard > .left,
+        .dashboard > .right {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* ==============================
+            아이 프로필 및 육아 요약
+        ============================== */
+
+        /* 공통 카드 디자인 */
+        .dashboard > .right .panel {
+            background: #FFFFFF;
+            border: 1px solid #E0E4DB;
+            border-radius: 13px;
+        }
+
+        /* 홈페이지 프로필의 격자 배치 적용 해제 */
+        .dashboard > .right .panel.profile {
+            display: block;
+            padding: 21px;
+        }
+
+        /* 육아 요약 카드 내부 여백 */
+        .dashboard > .right .panel.summary {
+            padding: 22px;
+        }
+
+        /* 홈페이지 아기 사진 크기 설정이 적용되는 문제 방지 */
+        .dashboard > .right .bubble.baby {
+            width: 72px;
+            height: 72px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #EDF5E6;
+            color: #315522;
+        }
+
+        /* 아이 프로필 아이콘 크기 */
+        .dashboard > .right .bubble.baby svg {
+            width: 37px;
+            height: 37px;
+        }
+
+        /* ==============================
+            게시판 및 오른쪽 영역 크기 조정
+        ============================== */
+
+        @media (max-width: 1190px) {
+            main.wrap.dashboard {
+                width: calc(100% - 44px);
+                grid-template-columns: minmax(0, 1fr) 290px;
+            }
+        }
+
+        /* 게시판 아래에 아이 프로필 표시 */
+        @media (max-width: 780px) {
+            main.wrap.dashboard {
+                width: calc(100% - 28px);
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+
