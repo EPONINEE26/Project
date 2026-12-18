@@ -22,8 +22,8 @@ Windows: Django가 설치되어 있다면 START_SERVER.bat로 migrate와 runserv
 이동하고, 성공 후 선택한 분류로 복귀합니다.
 메인 화면의 다른 팀 담당 기능은 기존 시안 상태입니다. 커뮤니티 및 로그인 연결을 포함했습니다.
 
-
-[추가 2026-12-17]
-회원가입: http://127.0.0.1:8000/accounts/signup/
-로그인: http://127.0.0.1:8000/accounts/login/
-DB 파일은 개인정보 보호를 위해 제외했습니다. python manage.py migrate 를 먼저 실행하세요.
+[수정 2026-12-18]
+- 빈 DB(테이블 생성 완료)를 포함합니다. 계정과 글은 없습니다.
+- 가장 쉬운 실행: START_SERVER.bat 더블클릭
+- 회원가입: http://127.0.0.1:8000/accounts/signup/
+- 4번 createsuperuser는 관리자 화면을 쓸 때만 필요합니다.

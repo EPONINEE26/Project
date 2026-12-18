@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}하루안아{% endblock %}</title>
+    <title>{% block title %}MOMPA{% endblock %}</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
     {# 앱 전용 CSS는 공통 CSS보다 먼저 읽어서 공통 규격이 우선하도록 함 #}
     {% block app_css %}{% endblock %}
@@ -73,7 +73,7 @@
 <body>
     <header class="hr-header">
         <div class="hr-header-in">
-            <a class="hr-logo" href="{% url 'index' %}">하루안아</a>
+            <a class="hr-logo" href="{% url 'index' %}">MOMPA</a>
             {# 기록·앨범·스토어는 담당 앱 연결 전 임시 링크 #}
             <nav class="hr-menu" aria-label="주 메뉴">
                 <a href="#">기록</a>

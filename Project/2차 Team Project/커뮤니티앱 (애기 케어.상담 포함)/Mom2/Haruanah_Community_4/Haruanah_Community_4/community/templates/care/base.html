@@ -1,0 +1,22 @@
+{# [수정] community/templates/care/base.html : 공통 화면(home/base.html) 상속 #}
+{% extends "home/base.html" %}
+{% load static %}
+{% block title %}아기케어·상담 | MOMPA{% endblock %}
+{% block app_css %}
+<link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-12">
+<link rel="stylesheet" href="{% static 'care/style.css' %}?v=care-frame-11">
+<style>
+    .hr-care-menu { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+    .hr-care-menu a { background:#fff; border:1px solid #e0e4db; border-radius:8px; padding:8px 13px; font-weight:600; color:#315522; }
+    .hr-community .layout { grid-template-columns:150px minmax(0,1fr); }
+    .hr-community .board, .hr-community .side-panel { background:#fff; border-color:#e0e4db; border-radius:13px; }
+    @media (max-width:780px) { .hr-community .layout { grid-template-columns:minmax(0,1fr); } }
+</style>
+{% endblock %}
+{% block content %}
+{% include "community/care_menu.html" %}
+<div class="care-page-content">
+    {% block care_content %}{% endblock %}
+</div>
+{% endblock %}
+

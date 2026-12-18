@@ -1,0 +1,12 @@
+{% extends "home/home_base.html" %}
+{% load static %}
+{% block title %}커뮤니티 | MOMPA{% endblock %}
+{% block app_css %}
+<link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-12">
+<style>
+        .hr-community .layout { grid-template-columns:150px minmax(0,1fr); }
+    .hr-community .board, .hr-community .side-panel { background:#fff; border-color:#e0e4db; border-radius:13px; }
+    @media (max-width:780px) { .hr-community .layout { grid-template-columns:minmax(0,1fr); } }
+</style>
+{% endblock %}
+

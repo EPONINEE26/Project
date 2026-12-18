@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="{% static 'css/index.css' %}">
+<title>{% block title %}MOMPA{% endblock %}</title>
+{% block app_css %}{% endblock %}
+</head>
+<body>
+<header><div class="head">
+<a class="brand" href="{% url 'index' %}">MOMPA</a>
+<nav class="nav"><span>기록</span><span>앨범</span><span>스토어</span><a href="{% url 'community:community' %}">커뮤니티</a></nav>
+<div class="account">
+{% if user.is_authenticated %}
+<button data-act="bell" title="알림 설정" aria-label="알림 설정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM9.5 20a2.6 2.6 0 0 0 5 0"/></svg></button>
+<details><summary>{{ user.username }}님 ▾</summary>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn" type="submit">로그아웃</button></form></details>
+{% else %}
+<a class="btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">로그인</a>
+{% endif %}
+</div></div></header>
+{% block layout %}
+<main class="wrap dashboard">
+<section class="left">{% block content %}{% endblock %}</section>
+{% include "home/right_panel.html" %}
+</main>
+{% endblock %}
+</body>
+</html>
