@@ -326,6 +326,7 @@ def care_status_delete(request, note_id):
         return redirect('/accounts/login/?next=/community/status/')
 
     # 메모 번호와 작성자가 모두 일치할 때만 한 건을 삭제
+    # model.py에서 지정 (author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     note = get_object_or_404(BabyObservation, pk=note_id, author=request.user)
     note.delete()
     return redirect('community:care_status')
