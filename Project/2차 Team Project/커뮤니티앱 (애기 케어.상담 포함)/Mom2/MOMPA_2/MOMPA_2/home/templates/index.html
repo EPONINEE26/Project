@@ -1,214 +1,315 @@
-{% extends "base.html" %}
-{% load static %}
+{% extends "base.html" %} <!-- base.html의 전체 틀을 상속받음 -->
 
-{% block script-block %}
-{% endblock script-block %}
-{% block container-block %}
+<!-- base.html의 전체 본문 배치를 사용하거나 변경하는 영역 -->
+{% block layout %}
 
-                <!-- 아이 프로필 -->
-                <section class="card profile">
-                    <img
-                        class="baby"
-                        src="{% static 'image/baby_profile.png' %}"
-                        alt="아이 프로필">
+    <!-- 로그인 여부 확인 -->
+    {% if user.is_authenticated %}
 
-                    <div class="identity">
-                        <h2>아이 프로필</h2>
-                        <strong>
-                            김하루
-                            <span class="pink">♀</span>
-                        </strong>
-                        <p>생후 6개월 (D+186)</p>
-                    </div>
+        <!-- block.super: 부모 HTML(base.html)의 기존 layout 내용을 그대로 출력 -->
+        {{ block.super }}
 
-                    <div class="metrics">
-                        <div class="metric">
-                            <span class="metric-icon">🌱</span>
-                            <small>키</small>
-                            <strong>
-                                67.4 <small>cm</small>
-                            </strong>
-                        </div>
+    {% else %}
 
-                        <div class="metric">
-                            <span class="metric-icon">▣</span>
-                            <small>몸무게</small>
-                            <strong>
-                                7.9 <small>kg</small>
-                            </strong>
-                        </div>
+        <!-- 로그인하지 않은 경우 서비스 소개 화면(landing.html) 불러오기 -->
+        {% include "landing.html" %}
 
-                        <div class="metric">
-                            <span class="metric-icon">♧</span>
-                            <small>머리둘레</small>
-                            <strong>
-                                43.2 <small>cm</small>
-                            </strong>
-                        </div>
-                    </div>
+    {% endif %}
 
-                    <button
-                        class="pill"
-                        type="button"
-                        onclick="showMessage('아이 정보')">
-                        아이 정보 보기 ›
-                    </button>
-                </section>
+{% endblock %}
 
-                <!-- 다가오는 일정 -->
-                <button
-                    class="card schedule"
-                    type="button"
-                    onclick="showMessage('다가오는 일정')">
-                    <span class="schedule-icon">
-                        ▦
-                    </span>
-                    <strong>
-                        다가오는 일정
-                    </strong>
 
-                    <span class="schedule-description">
-                        예방접종 · 정기검진
-                    </span>
+<!-- 로그인 회원에게 표시할 메인페이지 본문 -->
+{% block content %}
 
-                    <span class="arrow">
-                        ›
-                    </span>
-                </button>
+<!-- 오늘의 제목과 현재 날짜 표시 -->
+<div class="greeting">
 
-                <!-- AI 육아 예측 -->
-                <section class="card prediction">
-                    <div class="section-heading">
-                        <h2>
-                            <span class="ai-icon">AI</span>
-                            AI 육아 예측 알림
-                        </h2>
-                        <p>
-                            지금까지의 기록을 바탕으로 예측했어요.
-                        </p>
-                    </div>
+    <!-- 시연용 아이 이름 제목 -->
+    <h1><span id="today-name">우리 아이</span>의 오늘</h1>
 
-                    <div class="prediction-grid">
-                        <!-- 수면 예측 -->
-                        <button
-                            class="prediction-item sleep"
-                            type="button"
-                            onclick="showMessage('수면 예측')">
+    <!-- now: Django에서 현재 날짜를 출력하는 템플릿 태그 (n: 월, j: 일, l: 요일) -->
+    <p>{% now "n월 j일 l" %}</p>
 
-                            <span class="symbol">☾</span>
-                            <div class="prediction-text">
-                                <small>
-                                    다음 수면 예상 시간
-                                </small>
-                                <strong>
-                                    13:30 ~ 14:00
-                                </strong>
-                                <p>(약 30분 후)</p>
-                            </div>
+</div>
 
-                            <span class="prediction-arrow">
-                                ›
-                            </span>
-                        </button>
 
-                        <!-- 수유 예측 -->
-                        <button
-                            class="prediction-item feeding"
-                            type="button"
-                            onclick="showMessage('수유 예측')">
-                            <span class="symbol">🍼</span>
-                            <div class="prediction-text">
-                                <small>
-                                    다음 수유 예상 시간
-                                </small>
-                                <strong>
-                                    15:20 ~ 15:40
-                                </strong>
-                                <p>(약 2시간 후)</p>
-                            </div>
+<!-- AI 육아 예측 알림 카드 -->
+<section class="panel predict">
 
-                            <span class="prediction-arrow">
-                                ›
-                            </span>
-                        </button>
+    <!-- AI 뱃지와 섹션 제목 -->
+    <h2><span class="ai">AI</span>육아 예측 알림</h2>
 
-                        <!-- 배변 예측 -->
-                        <button
-                            class="prediction-item diaper"
-                            type="button"
-                            onclick="showMessage('배변 예측')">
-                            <span class="symbol">♧</span>
+    <p class="intro">
+        우리 아이의 다음 수면·수유·배변 시간을 미리 확인해 보세요.
+    </p>
 
-                            <div class="prediction-text">
-                                <small>
-                                    다음 배변 예상 시간
-                                </small>
-                                <strong>
-                                    16:00 전후
-                                </strong>
-                                <p>(약 2시간 30분 후)</p>
-                            </div>
 
-                            <span class="prediction-arrow">
-                                ›
-                            </span>
-                        </button>
-                    </div>
-                </section>
+    <!-- 수면 예측 영역 -->
+    <div class="predrow sleep">
 
-                <!-- 육아 메뉴 -->
-                <section class="menu-grid">
-                    <button
-                        class="menu-item"
-                        type="button"
-                        onclick="showMessage('수면')">
-                        <span class="menu-icon">🌙</span>
-                        수면
-                    </button>
+        <!-- bubble: 아이콘을 둥근 원형 배경 안에 감싸는 박스 -->
+        <div class="bubble sleep">
 
-                    <button
-                        class="menu-item"
-                        type="button"
-                        onclick="showMessage('수유')">
-                        <span class="menu-icon">🍼</span>
-                        수유
-                    </button>
+            <!-- svg: 벡터 아이콘 그림틀 / viewBox="0 0 24 24": 가로·세로 24칸 도화지 / aria-hidden="true": 음성 낭독기 제외 -->
+            <svg class="activity-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <!-- path: 선 그리기 태그 / d: 그리기 경로 / M(이동), A(둥근 곡선) 2개로 초승달을 그린 뒤 Z(시작점과 닫기) -->
+                <path d="M20.9 14.4A9 9 0 0 1 9.6 3.1 9.2 9.2 0 1 0 20.9 14.4Z"/>
+            </svg>
 
-                    <button
-                        class="menu-item"
-                        type="button"
-                        onclick="showMessage('기저귀')">
-                        <span class="menu-icon">♧</span>
-                        기저귀
-                    </button>
+        </div>
 
-                    <button
-                        class="menu-item"
-                        type="button"
-                        onclick="showMessage('이유식')">
-                        <span class="menu-icon">🥣</span>
-                        이유식
-                    </button>
+        <!-- 다음 수면 예상 시간 -->
+        <div>
+            <div class="pred-label">다음 수면 예상 시간</div>
+            <div class="time">13:30 ~ 14:00</div>
+            <div class="remaining">약 30분 후</div>
+        </div>
 
-                    <button
-                        class="menu-item"
-                        type="button"
-                        onclick="showMessage('앨범')">
-                        <span class="menu-icon">▧</span>
-                        앨범
-                    </button>
+        <!-- 최근 수면 기록 -->
+        <div class="recent">
+            마지막 수면 기록
+            <b>09:50 ~ 11:20</b>
+            <small>1시간 30분 수면</small>
+        </div>
 
-                    <button
-                        class="menu-item"
-                        type="button"
-                        onclick="showMessage('일정표')">
-                        <span class="menu-icon">▦</span>
-                        일정표
-                    </button>
-                </section>
+    </div>
 
-                {% comment %} <p class="demo-note">
-                    화면 구성용 예시 데이터입니다.
-                </p> {% endcomment %}
-            </main>
-{% endblock container-block %}
+
+    <!-- 수유 예측 영역 -->
+    <div class="predrow feed">
+
+        <div class="bubble feed">
+
+            <!-- svg: 24x24 도화지(viewBox)의 장식용(aria-hidden) 수유 아이콘 -->
+            <svg class="activity-icon" aria-hidden="true" viewBox="0 0 24 24">
+
+                <!-- g: 여러 도형을 하나로 묶는 그룹 / transform="rotate(40 12 12)": 중심(12,12) 기준으로 40도 회전 -->
+                <g transform="rotate(40 12 12)">
+
+                    <!-- rect: 사각형 그리기 (x,y: 시작위치, width/height: 너비·높이, rx: 모서리 둥글기) -> 젖병 몸통과 뚜껑 -->
+                    <rect x="8" y="9" width="8" height="13" rx="2.6"/>
+                    <rect x="7.4" y="6.9" width="9.2" height="2.4" rx=".8"/>
+
+                    <!-- path d(그리기경로): M(이동), V(세로선), Q(부드러운 곡선), a(둥근 젖꼭지 호), h(가로 눈금선) -->
+                    <path d="M9.4 6.9V5.1Q9.4 4.3 10.6 3.8V2.7a1.4 1.4 0 0 1 2.8 0v1.1q1.2.5 1.2 1.3v1.8M8.2 13h3.4m-3.4 3.5h3.4"/>
+
+                </g>
+            </svg>
+
+        </div>
+
+        <!-- 다음 수유 예상 시간 -->
+        <div>
+            <div class="pred-label">다음 수유 예상 시간</div>
+            <div class="time">15:20 ~ 15:40</div>
+            <div class="remaining">약 2시간 20분 후</div>
+        </div>
+
+        <!-- 최근 수유 기록 -->
+        <div class="recent">
+            마지막 수유 기록
+            <b>12:10</b>
+            <small>140 ml</small>
+        </div>
+
+    </div>
+
+
+    <!-- 배변 예측 영역 -->
+    <div class="predrow diaper">
+
+        <div class="bubble diaper">
+
+            <!-- svg: 24x24 도화지(viewBox)의 장식용(aria-hidden) 기저귀 아이콘 -->
+            <svg class="activity-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <!-- path d(그리기경로): M(이동)·h(가로)·a(모서리곡선)·v(세로)·A(하단곡선)·Z(닫기)로 기저귀 외곽과 c(곡선)로 접힌 선을 그림 -->
+                <path d="M4 5h16a1 1 0 0 1 1 1v5.5a9 9 0 1 1-18 0V6a1 1 0 0 1 1-1Zm0 4h4m8 0h4M4 13c3.3 0 6 3 6 7.3M20 13c-3.3 0-6 3-6 7.3"/>
+            </svg>
+
+        </div>
+
+        <!-- 다음 배변 예상 시간 -->
+        <div>
+            <div class="pred-label">다음 배변 예상 시간</div>
+            <div class="time">16:00 <small>전후</small></div>
+            <div class="remaining">약 3시간 후</div>
+        </div>
+
+        <!-- 최근 배변 기록 -->
+        <div class="recent">
+            마지막 배변 기록
+            <b>11:30</b>
+            <small>소변</small>
+        </div>
+
+    </div>
+
+    <!-- 실제 AI 예측 결과가 아닌 시연용 데이터임을 안내 -->
+    <p class="pred-note" id="prediction-notice">
+        시연용 예시 데이터 · 예상 시간은 실제 생활 패턴에 따라 달라질 수 있어요.
+    </p>
+
+</section>
+
+
+<!-- 주요 육아 기능 6개를 나란히 표시하는 바로가기 영역 -->
+<section class="panel shortcuts">
+
+    <!-- 수면 메뉴 -->
+    <div class="shortcut">
+        <div class="bubble sleep">
+            <!-- svg: 24x24 도화지(viewBox)의 장식용(aria-hidden) 수면 아이콘 -->
+            <svg class="activity-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <!-- path d(그리기경로): M(이동), A(둥근 곡선), Z(닫기)로 초승달 모양을 그림 -->
+                <path d="M20.9 14.4A9 9 0 0 1 9.6 3.1 9.2 9.2 0 1 0 20.9 14.4Z"/>
+            </svg>
+        </div>
+        <b>수면</b>
+    </div>
+
+    <!-- 수유 메뉴 -->
+    <div class="shortcut">
+        <div class="bubble feed">
+            <!-- svg: 24x24 도화지(viewBox)의 장식용(aria-hidden) 수유 아이콘 -->
+            <svg class="activity-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <!-- g transform="rotate(40 12 12)": 내부 도형들을 중심(12,12) 기준 40도 회전 -->
+                <g transform="rotate(40 12 12)">
+                    <!-- rect: 둥근 사각형(rx)으로 젖병 몸통과 뚜껑을 그림 -->
+                    <rect x="8" y="9" width="8" height="13" rx="2.6"/>
+                    <rect x="7.4" y="6.9" width="9.2" height="2.4" rx=".8"/>
+                    <!-- path d(그리기경로): M(이동), V(세로선), Q(곡선), a(호), h(가로선)로 젖꼭지와 눈금을 그림 -->
+                    <path d="M9.4 6.9V5.1Q9.4 4.3 10.6 3.8V2.7a1.4 1.4 0 0 1 2.8 0v1.1q1.2.5 1.2 1.3v1.8M8.2 13h3.4m-3.4 3.5h3.4"/>
+                </g>
+            </svg>
+        </div>
+        <b>수유</b>
+    </div>
+
+    <!-- 기저귀 메뉴 -->
+    <div class="shortcut">
+        <div class="bubble diaper">
+            <!-- svg: 24x24 도화지(viewBox)의 장식용(aria-hidden) 기저귀 아이콘 -->
+            <svg class="activity-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <!-- path d(그리기경로): M(이동), h(가로), a·A·c(곡선), v(세로), Z(닫기)로 기저귀 모양을 그림 -->
+                <path d="M4 5h16a1 1 0 0 1 1 1v5.5a9 9 0 1 1-18 0V6a1 1 0 0 1 1-1Zm0 4h4m8 0h4M4 13c3.3 0 6 3 6 7.3M20 13c-3.3 0-6 3-6 7.3"/>
+            </svg>
+        </div>
+        <b>기저귀</b>
+    </div>
+
+    <!-- 이유식 메뉴 -->
+    <div class="shortcut">
+        <div class="bubble food">
+            <!-- svg: 24x24 도화지(viewBox)의 장식용(aria-hidden) 이유식 아이콘 -->
+            <svg class="activity-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <!-- path d(그리기경로): M(이동)·h(가로)·l(직선)·A(곡선)·Z(닫기) 좌표로 그릇과 숟가락을 그림 -->
+                <path d="M3 11h18l-1.4 4.2A7.5 7.5 0 0 1 12.5 20h-1A7.5 7.5 0 0 1 4.4 15.2L3 11ZM8 21h8M13 11l5-6a2 2 0 0 1 3 2.3L17.5 11"/>
+                <!-- path d(그리기경로): M(이동) 후 h(가로 직선)로 그릇 위 음식 선을 그림 -->
+                <path d="M5.5 8.5h6"/>
+            </svg>
+        </div>
+        <b>이유식</b>
+    </div>
+
+    <!-- 앨범 메뉴 -->
+    <div class="shortcut">
+        <div class="bubble album">
+            <!-- svg: 24x24 도화지(viewBox)의 장식용(aria-hidden) 앨범 아이콘 -->
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <!-- rect: 둥근 모서리(rx="2") 사각형으로 사진 액자 테두리를 그림 -->
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <!-- circle: 중심(cx, cy)과 반지름(r)으로 사진 속 해(원)를 그림 -->
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <!-- path d(그리기경로): m(이동) 후 l(대각선)·L(직선)으로 산 모양을 그림 -->
+                <path d="m21 15-5-5L5 21"/>
+            </svg>
+        </div>
+        <b>앨범</b>
+    </div>
+
+    <!-- 알러지 메뉴 -->
+    <div class="shortcut">
+        <div class="bubble allergy">
+            <!-- svg: 24x24 도화지(viewBox)의 장식용(aria-hidden) 알러지(방패) 아이콘 -->
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <!-- path d(그리기경로): M(이동)·l(직선)·v(세로)·c(곡선)·z(닫기)로 방패와 안쪽 느낌표를 그림 -->
+                <path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v5M12 16h.01"/>
+            </svg>
+        </div>
+        <b>알러지</b>
+    </div>
+
+</section>
+
+
+<!-- 다가오는 일정 표시 영역 -->
+<section class="panel schedule">
+
+    <!-- 카드 제목 및 일정표 보기 -->
+    <div class="phead">
+        <h2>다가오는 일정</h2>
+        <span class="more">일정표 보기　›</span>
+    </div>
+
+    <div class="sched-row">
+
+        <!-- svg: 24x24 도화지(viewBox)의 장식용(aria-hidden) 달력 아이콘 -->
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <!-- rect: 둥근 사각형(rx="2")으로 달력 몸통 테두리를 그림 -->
+            <rect x="3" y="5" width="18" height="16" rx="2"/>
+            <!-- path d(그리기경로): M(이동)·v(세로선)·h(가로선)·m(이동)으로 상단 고리, 구분선, 날짜 칸을 그림 -->
+            <path d="M16 3v4M8 3v4M3 10h18m-13 5h2m4 0h2"/>
+        </svg>
+
+        <!-- 시연용 일정 제목과 날짜 -->
+        <div>
+            <b>영유아 정기검진</b>
+            <small>12월 24일 목요일</small>
+        </div>
+
+        <!-- 시연용 남은 날짜 -->
+        <span class="dday">D-7</span>
+
+    </div>
+
+</section>
+
+
+<!-- 최근 커뮤니티 게시글 표시 영역 -->
+<section class="panel community">
+
+    <div class="phead">
+        <h2>최근 커뮤니티 글</h2>
+
+        <!-- url: Django URL 이름을 이용해 커뮤니티 게시판 주소로 자동 연결 -->
+        <a class="more" href="{% url 'community:community' %}">
+            더보기　›
+        </a>
+    </div>
+
+    <!-- for: views.py에서 전달받은 posts 목록을 한 건씩 반복 출력 -->
+    {% for post in posts %}
+
+        <div class="post">
+
+            <!-- post.pk: 게시글 고유 번호를 상세보기 URL에 전달 / post.title: 게시글 제목 출력 -->
+            <a href="{% url 'community:community_post' post.pk %}">
+                {{ post.title }}
+            </a>
+
+            <!-- post.category: 게시글의 카테고리(분류) 출력 -->
+            <small>{{ post.category }}</small>
+
+        </div>
+
+    {% empty %}
+
+        <!-- empty: posts 목록이 비어 있을 때 대신 표시하는 안내 문구 -->
+        <p class="muted">아직 글이 없어요.</p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

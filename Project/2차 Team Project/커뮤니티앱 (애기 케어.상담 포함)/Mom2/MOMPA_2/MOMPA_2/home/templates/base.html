@@ -2,186 +2,119 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel='stylesheet' href='/static/css/index.css'>
-    <title>MOMPA</title>
+    <!-- UTF-8: 한글이 깨지지 않도록 문자 인코딩 설정 -->
+    <meta charset="utf-8">
 
-{% block script-block %}
-{% endblock script-block %}
+    <!-- 모바일 화면의 너비에 맞게 웹페이지 크기 조절 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- 기존 프로젝트에서 사용하는 SUIT 글꼴 불러오기 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+
+    <!-- 브라우저 탭에 MOMPA라는 제목 표시 -->
+    <!-- block title: 하위 HTML에서 페이지 제목을 변경할 수 있는 영역 -->
+    <title>{% block title %}MOMPA{% endblock %}</title>
+
+    <!-- 각 앱에서 사용하는 전용 CSS가 들어오는 영역 -->
+    {% block app_css %}{% endblock %}
+
+    <!-- static/css/index.css에 작성된 공통 디자인 불러오기 -->
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
 </head>
 
 <body>
 
-    <div class="layout">
+<!-- 모든 페이지에서 공통으로 사용하는 상단 영역 -->
+<header>
+    <div class="head">
+        <!-- MOMPA 로고 클릭 시 메인페이지로 이동 -->
+        <a class="brand" href="{% url 'index' %}">
+            <img src="{% static 'image/mompa_logo.png' %}" alt="MOMPA">
+        </a>
 
-        <!-- ==========================
-            왼쪽 사이드바
-        =========================== -->
+        <!-- nav: 웹사이트의 주요 메뉴를 묶는 영역 -->
+        <nav class="nav">
+            <span>기록</span>
+            <span>앨범</span>
+            <span>스토어</span>
 
-        <aside class="left-sidebar">
+            <!-- community 앱의 community URL로 이동 -->
+            <a href="{% url 'community:community' %}">커뮤니티</a>
+        </nav>
 
-            <img
-                src="{% static 'image/rabbit_banner.png' %}"
-                alt="아이의 하루를 함께 안아요">
+        <!-- 로그인 및 회원 정보 표시 영역 -->
+        <div class="account">
 
-        </aside>
+            <!-- 현재 접속한 사용자가 로그인 상태인지 확인 -->
+            {% if user.is_authenticated %}
 
+                <!-- 알림 버튼 -->
+                <!-- title: 마우스를 올렸을 때 표시할 설명 -->
+                <!-- aria-label: 화면 낭독기에 전달하는 버튼 이름 -->
+                <button data-act="bell" title="알림 설정" aria-label="알림 설정">
 
-        <!-- ==========================
-                중앙 메인 화면
-        =========================== -->
+                    <!-- viewBox: 24×24 좌표 영역에서 아이콘 그리기 -->
+                    <!-- aria-hidden: 장식용 아이콘을 화면 낭독 대상에서 제외 -->
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
 
-        <div class="main-container">
+                        <!-- path의 d 속성: 종 모양과 아래쪽 종의 추를 그리는 좌표 -->
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM9.5 20a2.6 2.6 0 0 0 5 0"/>
 
+                    </svg>
+                </button>
 
-            <!-- 헤더 -->
+                <!-- details: 클릭하면 내부 내용을 펼치거나 접는 영역 -->
+                <details>
 
-            <header class="header">
+                    <!-- 로그인한 회원의 사용자 이름 출력 -->
+                    <summary>{{ user.username }}님 ▾</summary>
 
-                <a href="/" class="logo">
-                    MOMPA
+                    <!-- POST 방식으로 로그아웃 요청 전달 -->
+                    <form method="post" action="{% url 'logout' %}">
+
+                        <!-- Django POST 요청의 위조 방지 토큰 -->
+                        {% csrf_token %}
+
+                        <!-- 로그아웃 요청을 전송하는 버튼 -->
+                        <button class="btn" type="submit">로그아웃</button>
+                    </form>
+
+                </details>
+
+            {% else %}
+
+                <!-- 로그인하지 않은 경우 로그인 버튼 표시 -->
+                <!-- next: 로그인 성공 후 돌아올 현재 페이지의 주소 -->
+                <!-- urlencode: 주소를 URL에 전달할 수 있는 형태로 변환 -->
+                <a class="btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">
+                    로그인
                 </a>
 
-                <div class="header-actions">
+            {% endif %}
 
-                    <button
-                        class="notification"
-                        type="button"
-                        aria-label="알림"
-                        onclick="showMessage('알림')">
-
-                        ♧
-
-                    </button>
-
-                    <button
-                        class="primary"
-                        type="button"
-                        onclick="location.href='{% url 'login' %}?next={% url 'community:community' %}'">
-
-                        로그인
-
-                    </button>
-
-                </div>
-
-            </header>
-
-
-            <!-- 메인 콘텐츠 -->
-
-            <main class="content">
-                {% block container-block %}
-                {% endblock container-block %}
-            </main>
-
-
-            <!-- 풋터 -->
-            <footer class="footer">
-                <nav>
-                    <a href="/" class="nav-item active">
-                        <span class="nav-icon">⌂</span>
-                        홈
-                    </a>
-
-                    <button
-                        class="nav-item"
-                        type="button"
-                        onclick="showMessage('기록')">
-                        <span class="nav-icon">▤</span>
-                        기록
-                    </button>
-
-                    <button
-                        class="nav-item"
-                        type="button"
-                        onclick="showMessage('스토어')">
-                        <span class="nav-icon">♧</span>
-                        스토어
-                    </button>
-
-                    <button
-                        class="nav-item"
-                        type="button"
-                        onclick="location.href='{% url 'community:community' %}'">
-                        <span class="nav-icon">◯</span>
-                        커뮤니티
-                    </button>
-
-                    <button
-                        class="nav-item"
-                        type="button"
-                        onclick="showMessage('내 정보')">
-                        <span class="nav-icon">♙</span>
-                        내 정보
-                    </button>
-                </nav>
-            </footer>
         </div>
-
-        <!-- ==========================
-            오른쪽 사이드바
-        =========================== -->
-        <aside class="right-sidebar">
-            <!-- 내 계정 -->
-            <section class="side-card account">
-                <h2>♙ 내 계정</h2>
-                <p>
-                    로그인하고 아이 기록을 관리해요.
-                </p>
-
-                <button
-                    class="primary"
-                    type="button"
-                    onclick="location.href='{% url 'login' %}?next={% url 'community:community' %}'">
-                    로그인
-                </button>
-
-                <button
-                    class="outline"
-                    type="button"
-                    onclick="showMessage('회원가입')">
-                    회원가입
-                </button>
-            </section>
-
-            <!-- 우리 아이 성장 요약 -->
-            <section class="side-card growth">
-                <h2> 우리아이 성장 요약</h2>
-                <div class="growth-list">
-                    <div class="growth-row">
-                        <span>🌱 키</span>
-                        <strong>
-                            67.4 <small>cm</small>
-                        </strong>
-                    </div>
-
-                    <div class="growth-row">
-                        <span>▣ 몸무게</span>
-                        <strong>
-                            7.9 <small>kg</small>
-                        </strong>
-                    </div>
-
-                    <div class="growth-row">
-                        <span>♧ 머리둘레</span>
-                        <strong>
-                            43.2 <small>cm</small>
-                        </strong>
-                    </div>
-                </div>
-            </section>
-        </aside>
     </div>
+</header>
 
-    <!-- AI 챗봇 버튼 -->
-    <button
-        class="chatbot"
-        type="button"
-        aria-label="AI 육아 상담"
-        onclick="showMessage('AI 육아 상담')">
-        AI
-    </button>
+<!-- layout: 하위 페이지가 전체 본문 배치를 변경할 수 있는 영역 -->
+{% block layout %}
+
+<main class="wrap dashboard">
+
+    <!-- 화면 왼쪽에 각 페이지의 실제 내용 표시 -->
+    <section class="left">
+
+        <!-- content: 하위 HTML의 content 블록을 출력하는 위치 -->
+        {% block content %}{% endblock %}
+
+    </section>
+
+    <!-- include: 오른쪽 패널 HTML의 내용을 현재 위치에 포함 -->
+    {% include "right_panel.html" %}
+
+</main>
+
+{% endblock %}
+
 </body>
 </html>
