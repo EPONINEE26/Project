@@ -1,21 +1,34 @@
 {% extends "care/care_base.html" %}
-{# [수정] 블록 이름 변경. 원본: block content #}
 {% block care_content %}
-<section class="card detail">
+<section class="care-editorial care-support-page"><!-- 화면 전체 시작: 상담 기관과 같은 디자인 -->
+<header class="care-editorial-header"><!--제목 영역 시작 -->
     <h1>발달 체크</h1>
     <p>아기의 월령대와 검진 때 확인하고 싶은 항목을 선택하세요. 선택한 답변은 DB에 저장되지 않습니다.</p>
+    <p class="care-tip"><!-- 안내 상자 시작 -->
+        <!-- 전구 몸통의 시작 좌표(12, 3)에서 원호(a, A), 곡선(c), 수평선(h)을 그린 뒤 시작점과 끝점(z)을 연결하여 전구 모양을 완성 -->
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
+        <span>평소 모습을 <strong>미리 메모</strong>해 두면 검진 때 도움이 돼요.</span>
+    </p><!-- 안내 상자 끝 -->
+</header><!-- 제목 영역 끝 -->
     <form method="post">
         {% csrf_token %}
-        <!-- 월령과 관찰 영역을 POST로 보낼 때 폼에 포함. 입력값을 검사하는 함수는 care_development() -->
-        <label for="age">1. 월령대</label>
-        <select id="age" name="age" required>
-            <option value="">선택</option><option>0~5개월</option><option>6~11개월</option><option>12~23개월</option><option>24개월 이상</option>
-        </select>
-        <label for="area">2. 관찰 영역</label>
-        <select id="area" name="area" required>
-            <option value="">선택</option><option>움직임</option><option>소통</option><option>놀이</option>
-        </select>
-        <button class="button" type="submit">3. 확인</button>
+        <ol class="care-editorial-list care-original-copy"><!-- 카드 목록 시작 -->
+        <li class="care-card-item care-row-card"><!--카드 시작 -->
+            <span class="care-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><!-- [추가] 사람 아이콘 -->
+            <div class="care-row"><!-- 가로 한 줄 영역 시작 -->
+                <!-- 월령과 관찰 영역을 POST로 보낼 때 폼에 포함. 입력값을 검사하는 함수는 care_development() -->
+                <label for="age">1. 월령대</label>
+                <select id="age" name="age" required>
+                    <option value="">선택</option><option>0~5개월</option><option>6~11개월</option><option>12~23개월</option><option>24개월 이상</option>
+                </select>
+                <label for="area">2. 관찰 영역</label>
+                <select id="area" name="area" required>
+                    <option value="">선택</option><option>움직임</option><option>소통</option><option>놀이</option>
+                </select>
+                <button class="button" type="submit">3. 확인</button>
+            </div><!-- 가로 한 줄 영역 끝 -->
+        </li><!-- 카드 끝 -->
+        </ol><!-- 카드 목록 끝 -->
     </form>
     {% if error %}
         <p>월령대와 관찰 영역을 선택해 주세요.</p>
@@ -28,4 +41,5 @@
     <p><a class="button" href="https://www.nhis.or.kr/">국민건강보험공단 영유아 건강검진 안내</a></p>
 </section>
 {% endblock %}
+
 
