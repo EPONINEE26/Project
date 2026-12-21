@@ -253,8 +253,8 @@ html { scrollbar-gutter: stable both-edges; }
 @media (min-width: 821px) {
     /* 바깥 틀: 높이를 1000px에서 773px로 변경하고, 내용이 길어도 행이 늘어나지 않게 함 */
     .community-pc.community-sized-frame {
-        height: 773px;      /* [수정] 1000px에서 773px로 변경 */
-        min-height: 773px;  /* [추가] 위쪽 원본의 min-height 1000px를 대신함 */
+        height: 773px;      /* 1000px에서 773px로 변경 */
+        min-height: 773px;  /*  위쪽 원본의 min-height 1000px를 대신함 */
         grid-template-rows: minmax(0, 1fr);
     }
     /* 가운데 칸: 넘치는 내용은 칸 안에서 세로 스크롤 */
@@ -274,7 +274,7 @@ html { scrollbar-gutter: stable both-edges; }
         overflow-y: auto;
         scrollbar-gutter: stable;
     }
-    /* [추가] 오른쪽 메뉴: 모든 화면에서 위에서 384px 위치('주제별 보기' 높이)에 고정 */
+    /* 오른쪽 메뉴: 모든 화면에서 위에서 384px 위치('주제별 보기' 높이)에 고정 */
     .community-sized-frame > .community-right-panel {
         position: relative;
     }
@@ -351,7 +351,7 @@ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pager a { padding: 6px 12px; border: 1px solid #c9d8c3; border-radius: 8px; background: #ffffff; }
 .pager a:hover { background: #edf5e6; text-decoration: none; }
 
-/* ========== [추가] 육아 일기 카드형 디자인 + 감정 태그 버튼 ========== */
+/* ========== 육아 일기 카드형 디자인 + 감정 태그 버튼 ========== */
 .observation-history ul { list-style: none; padding: 0; margin: 12px 0 0; }
 .observation-history li {
     background: #ffffff;
@@ -393,4 +393,42 @@ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 .mood-btn:hover { background: #dfeee2; transform: scale(1.12); }
 
+/* 카드 목록을 한 줄씩 세로로 배치 */
+.care-editorial-list.care-original-copy {
+    display: flex;
+    flex-direction: column;   /* 위에서 아래로 */
+    gap: 12px;
+    list-style: none;
+    padding: 0;
+}
+.care-card-item { width: 100%; }
+
+/* 선택 상자는 카드 폭에 맞춤 */
+.care-card-body label { display: block; margin-bottom: 6px; }
+.care-card-body select { width: 100%; box-sizing: border-box; }
+
+/* 확인 버튼은 아래 한 줄 */
+.care-support-page form > .button {
+    margin-top: 12px;
+}
+
+/* 발달 체크 페이지에만 적용 */
+.care-development-page .care-card-body label {
+    display: block;
+    margin: 14px 0 6px;
+}
+.care-development-page .care-card-body label:first-child {
+    margin-top: 0;
+}
+.care-development-page .care-card-body select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+}
+.care-development-page .care-card-body .button {
+    display: inline-block;
+    width: auto;
+    margin-top: 16px;
+}
 
