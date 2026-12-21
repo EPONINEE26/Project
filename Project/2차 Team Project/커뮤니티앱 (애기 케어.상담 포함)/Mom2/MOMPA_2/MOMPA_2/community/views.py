@@ -19,6 +19,8 @@ import urllib.request
 from django.core.paginator import Paginator  
 from .ai_counselor import get_ai_counsel_reply
 
+from django.shortcuts import render
+from .infant_observation_dummy import get_development_result  # 함수만 불러옴
 
 import re  # 글자에서 특수문자, 숫자 제거 및 개인정보 패턴 검사용 도구 불러오기
 from django.http import HttpResponse  # 브라우저에 경고창(alert)을 띄워주는 도구 불러오기
@@ -444,3 +446,27 @@ def community_post_delete(request, pk):
         }, status=409)
 
     return redirect('community:community')
+
+
+def care_development(request):
+    result = None
+    selected_age = ""
+    selected_category = ""
+    
+    if request.method == "POST":
+        selected_age = request.POST.get("age_group")      
+        selected_category = request.POST.get("category")  
+        
+        # community 폴더 안의 infant_development_db.json 불러오기
+        json_path = os.path.join(settings.BASE_DIR, "community", "infant_development_db.json")
+        
+        with open(json_path, "r", encoding="utf-8") as f:
+            development_data = json.load(f)
+            
+        result = development_data.get(selected_age, {}).get(category)
+        
+    return render(request, "community/care_development.html", {
+        "result": result,
+        "selected_age": selected_age,
+        "selected_category": selected_category,
+    })
