@@ -1,39 +1,7 @@
+C:\python313\python.exe manage.py runserver
+
 key_gMthyX7bB5X8vAi5 
 MOMPA 
-
-
-
-TemplateDoesNotExist at /community/ai-counsel/
-care/ai_counsel.html
-Request Method:	GET
-Request URL:	http://127.0.0.1:8000/community/ai-counsel/
-Django Version:	5.2.18
-Exception Type:	TemplateDoesNotExist
-Exception Value:	
-care/ai_counsel.html
-Exception Location:	C:\python313\Lib\site-packages\django\template\loader.py, line 19, in get_template
-Raised during:	community.views.ai_counsel
-Python Executable:	C:\python313\python.exe
-Python Version:	3.13.15
-Python Path:	
-['C:\\workspace\\Project\\Project\\2차 Team Project\\커뮤니티앱 (애기 케어.상담 '
- '포함)\\Mom2\\MOMPA_2\\MOMPA_2',
- 'C:\\python313\\python313.zip',
- 'C:\\python313\\DLLs',
- 'C:\\python313\\Lib',
- 'C:\\python313',
- 'C:\\Users\\mbc\\AppData\\Roaming\\Python\\Python313\\site-packages',
- 'C:\\python313\\Lib\\site-packages']
-Server time:	Fri, 18 Dec 2026 17:59:22 +0900
-
-
-
-
-
-
-
-
-
 
 SMART 목표 설정 기법
 
@@ -72,14 +40,6 @@ OpenAI를 쓰면 버젼이 뭔지를 작성하면 좋음
 PT 자료에는 추진계획이라는 페이지로 만드는 것이 좋음 (제출 계획서에는 WBS 로 작성해야함)
 기술을 비즈니스 언어 ("효과")로 풀어내기
 핵심내용만 명확하게 담기
-페르소나 작성 (멤버십 앱 사용자에의 주요사용 app 등의 정보 및 그 사용자에 대한 정확한 정보를 입력해서 왜 이 프로젝트의 주제를 설명할 수 있음
-목표범위설정, 초기 아이디어 도출, 아이디어 그룹화, 우선순위화, 아이디어 업그레이드, 아이디어 상새화 작성하면 좋음 
-화면 Prototype, To-Be Scenario
-사업가치, 사용자가치, 기술가치 생각하면서 진행하면 좋음
- 
-한화손해보험사 사이트를 참고해서 상담기관, 소아 진료 페이지 진행
-https://www.hwgi.kr/woman_baby?campaign=keyword&media=naver&utm_medium=keyword&utm_source=naver_pc&utm_campaign=main&utm_content=260429_naversa&utm_term=%EB%B3%B4%ED%97%98&NaPm=ct%3Dmxpiqm84%7Cci%3DER6bde6c50-f8f9-11f1-90ce-966ceca254f1%7Ctr%3Dsa%7Chk%3Dcc023a17df26e23e42f694b742bfe4c89d7e1d95%7Cnacn%3DEht6BMxbBjJB
-
 
 parenting_knowledge_db.json -> 자주 하는 질문
 ai.prompt.json -> ai 상담 

@@ -1,0 +1,137 @@
+{% extends "care/care_base.html" %}
+{% block content %}
+<section class="card detail">
+    <h1>육아 일기</h1>
+    <p>오늘 아기를 돌보면서 직접 관찰한 점이나 평소와 다르게 느낀 점을 한두 줄 적어 보세요.</p>
+
+    <!--저장 버튼을 누르면 관찰 메모를 care_status 함수에 전달-->
+    <form class="observation-form" method="post" action="{% url 'community:care_status' %}">
+        {% csrf_token %}
+        <label for="observation">오늘의 관찰 메모</label>
+        <textarea id="observation" name="observation" rows="4" maxlength="300"
+                placeholder="예: 오늘은 평소보다 자주 보챘어요." required>{{ observation }}</textarea>
+
+        <!-- 글을 입력하면 나타나는 이모티콘 (한 줄에 10개씩) -->
+        <!-- 처음 페이지가 열릴 때 다른 CSS 설정을 무시하고 무조건 이모티콘 숨김(none !important) 처리 -->
+        <div id="mood-picker-wrap" style="display: none !important; margin: 10px 0;">
+            <p style="font-size: 13px; color: #555; margin: 0 0 6px;">저장 전, 오늘의 감정이나 활동을 선택해 보세요:</p>
+            <div class="mood-picker" id="mood-picker" style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px;">
+                <button type="button" class="mood-btn" data-emoji="😊" title="기분 좋음" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">😊</button>
+                <button type="button" class="mood-btn" data-emoji="😍" title="너무 사랑스러워" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">😍</button>
+                <button type="button" class="mood-btn" data-emoji="😌" title="편안함" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">😌</button>
+                <button type="button" class="mood-btn" data-emoji="🥰" title="설렘" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🥰</button>
+                <button type="button" class="mood-btn" data-emoji="😆" title="신나요" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">😆</button>
+                <button type="button" class="mood-btn" data-emoji="🥺" title="애원" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🥺</button>
+                <button type="button" class="mood-btn" data-emoji="😢" title="울음" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">😢</button>
+                <button type="button" class="mood-btn" data-emoji="😭" title="대박 울음" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">😭</button>
+                <button type="button" class="mood-btn" data-emoji="😤" title="불만" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">😤</button>
+                <button type="button" class="mood-btn" data-emoji="😨" title="놀람·걱정" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">😨</button>
+                <button type="button" class="mood-btn" data-emoji="🤒" title="아파요" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🤒</button>
+                <button type="button" class="mood-btn" data-emoji="😴" title="잠" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">😴</button>
+                <button type="button" class="mood-btn" data-emoji="🤱" title="수유" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🤱</button>
+                <button type="button" class="mood-btn" data-emoji="🍼" title="이유식·젖병" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🍼</button>
+                <button type="button" class="mood-btn" data-emoji="🍚" title="밥먹기" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🍚</button>
+                <button type="button" class="mood-btn" data-emoji="🛁" title="목욕" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🛁</button>
+                <button type="button" class="mood-btn" data-emoji="🧻" title="기저귀" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🧻</button>
+                <button type="button" class="mood-btn" data-emoji="🚼" title="아기" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🚼</button>
+                <button type="button" class="mood-btn" data-emoji="🧸" title="장난감·놀이" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🧸</button>
+                <button type="button" class="mood-btn" data-emoji="🌳" title="공원·외출" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🌳</button>
+                <button type="button" class="mood-btn" data-emoji="🚶" title="산책" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🚶</button>
+                <button type="button" class="mood-btn" data-emoji="💉" title="예방접종" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">💉</button>
+                <button type="button" class="mood-btn" data-emoji="🏥" title="병원" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🏥</button>
+                <button type="button" class="mood-btn" data-emoji="💊" title="투약" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">💊</button>
+                <button type="button" class="mood-btn" data-emoji="🦷" title="이빨·이앓이" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🦷</button>
+                <button type="button" class="mood-btn" data-emoji="👶" title="첫 걸음마 준비" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">👶</button>
+                <button type="button" class="mood-btn" data-emoji="🏊" title="수영" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🏊</button>
+                <button type="button" class="mood-btn" data-emoji="❤️" title="사랑" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">❤️</button>
+                <button type="button" class="mood-btn" data-emoji="🌙" title="야간 수면" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🌙</button>
+                <button type="button" class="mood-btn" data-emoji="⭐" title="칭찬할 일" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">⭐</button>
+                <button type="button" class="mood-btn" data-emoji="📸" title="사진 찍음" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">📸</button>
+                <button type="button" class="mood-btn" data-emoji="🎉" title="기념일·발달 이벤트" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">🎉</button>
+                <button type="button" class="mood-btn" data-emoji="☀️" title="날씨 좋음" style="width: 100%; padding: 6px 0; font-size: 18px; background: #edf5e6; border: 1px solid #d7dfd2; border-radius: 8px; cursor: pointer;">☀️</button>
+            </div>
+        </div>
+
+        {% if error %}
+            <p class="observation-error" role="alert">{{ error }}</p>
+        {% endif %}
+        <button type="submit">저장</button>
+    </form>
+
+    {% if note %}
+    <!--목록에서 클릭한 육아 일기 1건의 상세 내용 표시 -->
+    <!-- note가 전달되었을 때만 이 상세 영역이 나타남 -->
+    <section class="card observation-detail">
+        <h2>상세 보기</h2>
+        <p>{{ note.body }}</p>
+        <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y.m.d H:i" }}</time>
+    </section>
+    {% endif %}
+
+    <section class="observation-history" aria-labelledby="observation-history-title">
+        <h2 id="observation-history-title">저장한 관찰 메모</h2>
+        {# 로그인한 회원이 작성한 메모를 저장 시각과 함께 보여 줌. #}
+        <ul>
+        {% for note in notes %}
+            <li>
+                <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y.m.d H:i" }}</time>
+                <!-- 육아 일기 클릭 시 상세화면으로 이동 -->
+                <p>
+                    <a href="{% url 'community:care_status_detail' note.pk %}">
+                        {{ note.body|truncatechars:60 }}
+                    </a>
+                </p>
+                <!--저장 폼과 별도로 이 메모의 번호를 삭제 주소에 전달-->
+                <form class="observation-delete" method="post"
+                    action="{% url 'community:care_status_delete' note.pk %}"
+                    onsubmit="return confirm('이 관찰 메모를 삭제할까요?');">
+                    {% csrf_token %}
+                    <button type="submit">삭제</button>
+                </form>
+            </li>
+        {% empty %}
+            <li>아직 저장한 관찰 메모가 없어요.</li>
+        {% endfor %}
+        </ul>
+    </section>       
+</section>  
+
+    <script>
+        // 1. HTML에서 텍스트 입력창(#observation)과 이모지 영역(#mood-picker-wrap)을 찾아 변수에 담음
+        var obsBox = document.getElementById('observation');
+        var moodWrap = document.getElementById('mood-picker-wrap');
+
+        // 2. 페이지가 처음 열렸을 때 입력창에 이미 글자가 들어있다면(예: 저장 실패 후 돌아왔을 때) 이모지 창을 강제로 보여줌
+        if (obsBox.value.trim().length > 0) {
+            moodWrap.style.setProperty('display', 'block', 'important');
+        }
+
+        // 3. 입력창에 글자를 쓰거나 지울 때마다 실행되는 이벤트
+        obsBox.addEventListener('input', function () {
+            // 앞뒤 공백을 뺀 실제 글자가 1글자라도 입력되었다면
+            if (obsBox.value.trim().length > 0) {
+                // 숨겨져 있던 이모지 창을 강제(important)로 화면에 표시함
+                moodWrap.style.setProperty('display', 'block', 'important');
+            } else {
+                // 입력했던 글자를 전부 지워서 빈 칸이 되면 다시 강제로 숨김
+                moodWrap.style.setProperty('display', 'none', 'important');
+            }
+        });
+
+        // 4. 모든 이모지 버튼(.mood-btn)을 찾아 각각 클릭 이벤트를 연결함
+        document.querySelectorAll('.mood-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                // 현재 입력된 글자 수 + 선택한 이모지 길이가 300자 이하일 때만 실행 (최대 글자 수 제한)
+                if (obsBox.value.length + btn.dataset.emoji.length <= 300) {
+                    // 기존에 적힌 글자 뒤에 클릭한 버튼의 이모지(data-emoji 값)를 이어 붙임
+                    obsBox.value += btn.dataset.emoji;
+                }
+                // 버튼을 누른 뒤에도 바로 키보드로 이어서 타이핑할 수 있도록 입력창에 다시 커서를 깜빡이게 함
+                obsBox.focus();
+            });
+        });        
+    </script>
+<!-- position: relative와 top: -16px를 사용하여 주변 레이아웃(오른쪽 항목)은 전혀 밀어내지 않고, 이 링크 글자만 위로 16px 끌어올려 넓은 공백을 줄임 -->
+<a href="{% url 'community:community' %}" style="position: relative; top: -18px;">🏠 커뮤니티로 돌아가기</a>
+{% endblock %}
+

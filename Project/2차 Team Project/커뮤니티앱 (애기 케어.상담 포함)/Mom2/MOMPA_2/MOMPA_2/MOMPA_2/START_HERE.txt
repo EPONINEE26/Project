@@ -1,0 +1,29 @@
+﻿하루안아 커뮤니티 전체 실행 프로젝트
+
+이 ZIP은 manage.py, babyproject 설정, home 메인 화면, community 앱,
+Django 로그인 연결, 템플릿, CSS, 이미지, 초기 마이그레이션을 함께 포함합니다.
+압축을 새 폴더에 풀어 실행하세요. 기존 팀 프로젝트에 덮어쓸 필요가 없습니다.
+
+1. 압축을 풀고 manage.py가 있는 폴더에서 터미널을 엽니다.
+2. Django가 설치되어 있지 않은 경우에만:
+   python -m pip install -r requirements.txt
+3. 처음 실행할 때 새 SQLite DB에 테이블을 만듭니다:
+   python manage.py migrate
+4. 글쓰기와 주제별 로그인을 테스트할 계정을 만듭니다:
+   python manage.py createsuperuser
+5. 서버를 실행합니다:
+   python manage.py runserver
+6. 브라우저에서 http://127.0.0.1:8000/ 을 열고 하단 커뮤니티를 누릅니다.
+   커뮤니티 직접 주소: http://127.0.0.1:8000/community/
+
+Windows: Django가 설치되어 있다면 START_SERVER.bat로 migrate와 runserver를 할 수도 있습니다.
+기존 DB는 포함하지 않았습니다. 신규 DB에서 게시글이 비어 있는 것은 정상입니다.
+전체 게시판은 로그인 없이 조회합니다. 네 주제를 클릭하면 비로그인 회원은 로그인으로
+이동하고, 성공 후 선택한 분류로 복귀합니다.
+메인 화면의 다른 팀 담당 기능은 기존 시안 상태입니다. 커뮤니티 및 로그인 연결을 포함했습니다.
+
+[수정 2026-12-18]
+- 빈 DB(테이블 생성 완료)를 포함합니다. 계정과 글은 없습니다.
+- 가장 쉬운 실행: START_SERVER.bat 더블클릭
+- 회원가입: http://127.0.0.1:8000/accounts/signup/
+- 4번 createsuperuser는 관리자 화면을 쓸 때만 필요합니다.

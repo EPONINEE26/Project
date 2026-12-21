@@ -1,0 +1,45 @@
+{# [추가] home/templates/home/index.html : 홈 본문 (예시 데이터 없이 빈 상태 표시) #}
+{% extends "home/base.html" %}
+{% block app_css %}
+<style>
+    .hr-home { display:grid; gap:18px; }
+    .hr-home h1 { font-size:24px; margin:0; }
+    .hr-predict { padding:15px 18px; margin-top:9px; border-radius:10px; background:var(--bg); color:var(--ac); }
+    .hr-shortcuts { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; text-align:center; font-size:14px; font-weight:700; }
+    .hr-shortcuts .hr-icon { width:52px; height:52px; margin:0 auto 8px; display:flex; }
+    .hr-shortcuts svg { width:26px; height:26px; }
+    @media (max-width:780px) { .hr-shortcuts { grid-template-columns:repeat(3,1fr); gap:20px; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="hr-home">
+    <div class="hr-head"><h1>하루의 오늘</h1><span>{% now "n월 j일 l" %}</span></div>
+    <section class="hr-card">
+        <h2>AI 육아 예측 알림</h2>
+        <div class="hr-predict sleep">수면 · 아직 기록이 없어요</div>
+        <div class="hr-predict feed">수유 · 아직 기록이 없어요</div>
+        <div class="hr-predict diaper">배변 · 아직 기록이 없어요</div>
+    </section>
+    {# 바로가기는 담당 앱 연결 전 임시 링크 #}
+    <section class="hr-card hr-shortcuts">
+        <a href="#"><span class="hr-icon sleep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/></svg></span>수면</a>
+        <a href="#"><span class="hr-icon feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h6v11H9zM10 9V6h4v3M12 6V3M9 13h3M9 16h3"/></svg></span>수유</a>
+        <a href="#"><span class="hr-icon diaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3c0 5-4 9-9 9s-9-4-9-9zM3 11c4 0 6 3 6 7M21 11c-4 0-6 3-6 7"/></svg></span>기저귀</a>
+        <a href="#"><span class="hr-icon food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a8 8 0 0 1-16 0ZM13 9l6-6"/></svg></span>이유식</a>
+        <a href="#"><span class="hr-icon album"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01"/></svg></span>앨범</a>
+        <a href="#"><span class="hr-icon allergy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v5M12 16h.01"/></svg></span>알러지</a>
+    </section>
+    <section class="hr-card">
+        <div class="hr-head"><h2>다가오는 일정</h2><a href="#">일정표 보기 ›</a></div>
+        <p class="hr-empty">등록된 일정이 없어요.</p>
+    </section>
+    <section class="hr-card">
+        <div class="hr-head"><h2>최근 커뮤니티 글</h2><a href="{% url 'community:community' %}">더보기 ›</a></div>
+        {% for post in posts %}
+            <div class="hr-row"><a href="{% url 'community:community_post' post.pk %}">{{ post.title }}</a><b>{{ post.category }}</b></div>
+        {% empty %}
+            <p class="hr-empty">아직 글이 없어요.</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

@@ -1,6 +1,5 @@
 from urllib.parse import urlencode
 
-# [추가] 임시 로그인에 필요한 설정, 로그인 함수, 회원 모델
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
 
@@ -50,7 +49,7 @@ PRIVACY_PATTERNS = {
 # 금지어 및 개인정보 노출 검사 함수
 def check_community_policy(request):
     # 사용자가 입력한 모든 텍스트(제목, 본문, 댓글 등)를 하나로 합침
-    # [수정] CSRF 토큰 같은 숨은 값은 빼고 제목과 본문(댓글)만 검사
+    # CSRF 토큰 같은 숨은 값은 빼고 제목과 본문(댓글)만 검사
     # all_text = ' '.join(request.POST.values())
     all_text = request.POST.get('title', '') + ' ' + request.POST.get('body', '')
     
@@ -88,16 +87,14 @@ def test_login(request):
         login(request, user)   
 
 def community(request):
-    return community_home(request)
+    # 커뮤니티 메인 화면(게시글 목록/검색/페이징)은 아래 community_home 뷰가 실제 처리
+       return community_home(request)
 
 def care_support(request):
     return render(request, 'care/support.html')
 
 def care_clinics(request):
     return render(request, 'care/clinics.html')
-
-def care_faq(request):
-    return render(request, "care/faq.html", {"section": "chat"})
 
 @require_POST
 def ai_counsel_chat(request):
@@ -279,9 +276,13 @@ def care_status_detail(request, note_id):
         author=request.user
     )
 
-    # 가져온 육아 일기를 상세보기 HTML에 전달
-    context = {'note': note}
-    return render(request, 'care/status_detail.html', context)
+    # 가져온 육아 일기(상세)와 목록을 함께 전달
+    # 목록(notes)을 안 넘기면 상세 화면에서 목록이 사라지므로 함께 전달
+    context = {
+        'note': note,
+        'notes': BabyObservation.objects.filter(author=request.user).order_by('-created_at', '-id'),
+    }
+    return render(request, 'care/status.html', context)
 
 @require_POST # 확인'이나 '전송' 버튼을 눌러서 데이터를 보낼 때만 문을 열어주겠다"는 뜻
 def care_status_delete(request, note_id):

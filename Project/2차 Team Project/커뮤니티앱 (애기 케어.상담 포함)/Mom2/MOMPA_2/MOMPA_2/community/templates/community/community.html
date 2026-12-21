@@ -1,6 +1,5 @@
 {% extends "community/community_base.html" %}
 {% load static %}
-
 {% block content %}
 <div class="hr-community">
 	{% include "community/board_header.html" %}
@@ -45,12 +44,11 @@
 					<a href="{% url 'community:care_development' %}">발달 체크</a>
 					<a href="{% url 'community:care_support' %}">상담 기관</a>
 					<a href="{% url 'community:care_clinics' %}">소아 진료</a>
-					<a href="{% url 'community:care_faq' %}">AI 상담</a>
+					<a href="{% url 'community:ai_counsel' %}">AI 상담</a>
 				</nav>
 			</aside>
         </div>
-        <!-- 왼쪽 sidebar 종료 -->	
-			</aside>
+		
 		<section class="board" id="feed" aria-labelledby="feed-title">
 			<div class="section-head">
 				<h2 id="feed-title">{% if mine %}내 글{% else %}최근 이야기{% endif %}</h2>
@@ -84,9 +82,12 @@
 
 						<!-- 게시글 한 개를 한 줄에 출력 -->
 						<tr>
+						<!-- 게시글 한 개를 한 줄에 출력 -->
+						<!-- 행 전체를 클릭하면 상세 화면으로 이동 (제목만 아니라 번호·분류·작성자·작성일 어디를 눌러도 이동) -->
+						<tr onclick="location.href='{% url 'community:community_post' post.pk %}';" style="cursor:pointer;">
+							
 							<!-- 게시글 고유 번호 -->
 							<td>{{ post.pk }}</td>
-
 							<!-- 게시글 분류 -->
 							<td>{{ post.category }}</td>
 

@@ -1,0 +1,9 @@
+{# [추가] community/templates/community/care_menu.html : 아기케어·상담 메뉴를 본문 안에 배치 #}
+<nav class="hr-care-menu" aria-label="아기케어·상담 메뉴">
+    <a href="{% url 'community:community' %}">게시판</a>
+    <a href="{% url 'community:care_status' %}">육아 일기</a>
+    <a href="{% url 'community:care_development' %}">발달 체크</a>
+    <a href="{% url 'community:care_support' %}">상담 기관</a>
+    <a href="{% url 'community:care_clinics' %}">소아 진료</a>
+    <a href="{% url 'community:care_faq' %}">AI 상담</a>
+</nav>
