@@ -18,13 +18,25 @@
 <div class="care-card-body"><!-- [추가] 월령대 내용 시작: 번호 배지 자동 표시 -->
         <!-- 월령과 관찰 영역을 POST로 보낼 때 폼에 포함. 입력값을 검사하는 함수는 care_development() -->
         <label for="age">1. 월령대</label>
+        <!-- POST 전송 후 새로고침 시 드롭다운이 '선택'으로 초기화되는 것을 막기 위해 selected 속성 추가 -->
+        <!-- JSON DB 키 형식('0-5개월', '11-23개월' 등)과 일치시켜 데이터 조회 누락 방지 -->
         <select id="age" name="age" required>
-            <option value="">선택</option><option>0~5개월</option><option>6~11개월</option><option>12~23개월</option><option>24개월 이상</option>
+            <option value="">선택</option>
+            <option value="0-5개월" {% if age == '0-5개월' or age == '0~5개월' %}selected{% endif %}>0-5개월</option>
+            <option value="6-11개월" {% if age == '6-11개월' or age == '6~11개월' %}selected{% endif %}>6-11개월</option>
+            <option value="12-23개월" {% if age == '12-23개월' or age == '12~23개월' %}selected{% endif %}>12-23개월</option>
+            <option value="24개월 이상" {% if age == '24개월 이상' %}selected{% endif %}>24개월 이상</option>
         </select>
+
         <label for="area">2. 관찰 영역</label>
+        <!-- 사용자가 방금 조회한 관찰 영역(움직임/소통/놀이)이 화면에 그대로 유지되도록 selected 처리 -->
         <select id="area" name="area" required>
-            <option value="">선택</option><option>움직임</option><option>소통</option><option>놀이</option>
+            <option value="">선택</option>
+            <option value="움직임" {% if area == '움직임' %}selected{% endif %}>움직임</option>
+            <option value="소통" {% if area == '소통' %}selected{% endif %}>소통</option>
+            <option value="놀이" {% if area == '놀이' %}selected{% endif %}>놀이</option>
         </select>
+
         <button class="button" type="submit">3. 확인</button>
 </div><!-- 가로 한 줄 영역 끝 -->
 </li><!-- 카드 끝 -->
@@ -33,14 +45,32 @@
     {% if error %}
         <p>월령대와 관찰 영역을 선택해 주세요.</p>
     {% elif age %}
-<div class="care-result"><!-- [추가] 결과 상자 시작: 연녹색 배경 -->
+
+<div class="care-result"><!-- 결과 상자 시작 -->
         <h2>{{ age }} · {{ area }}</h2>
-        {% if area == '움직임' %}<p>아이가 평소 어떻게 몸을 움직이는지 구체적인 예를 적어 검진 때 보여주세요.</p>
-        {% elif area == '소통' %}<p>아이가 소리, 표정, 몸짓으로 반응한 상황을 검진 때 이야기해 보세요.</p>
-        {% else %}<p>아이가 관심을 보인 놀이나 장난감, 놀이 중 보인 반응을 검진 때 이야기해 보세요.</p>{% endif %}
+        <!-- 기존 HTML 고정(하드코딩) 문구를 제거하고, JSON 파일(infant_development_db.json)에서 조회한 result 데이터를 동적으로 출력하기 위함 -->
+        {% if result %}
+            <!-- JSON 파일에서 데이터를 성공적으로 찾았을 때 제목, 설명, 체크리스트, 육아 팁을 구조화하여 화면에 출력 -->
+            <h3>{{ result.title }}</h3>
+            <p>{{ result.description }}</p>
+            <ul>
+                {% for item in result.checklist %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+            <p><strong>💡 육아 팁:</strong> {{ result.tip }}</p>
+        {% else %}
+            <!-- JSON에 해당 월령/영역 데이터가 없을 때 화면 깨짐 대신 안내 문구를 보여주는 예외 처리 -->
+            <p>해당 월령대와 관찰 영역에 대한 안내 데이터를 준비 중입니다.</p>
+        {% endif %}
 </div><!-- 결과 상자 끝 -->
+
     {% endif %}
-    <p><a class="button" href="https://www.nhis.or.kr/">국민건강보험공단 영유아 건강검진 안내</a></p>
+        <p>
+            <a class="button" href="https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do" target="_blank" rel="noopener noreferrer">
+                국민건강보험공단 영유아 건강검진 안내 
+            </a>
+        </p>
 </section><!-- 화면 전체 끝 -->
 {% endblock %}
 

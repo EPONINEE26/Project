@@ -10,17 +10,14 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 from .models import BabyObservation, CommunityComment, CommunityPost
 
+import os
 import json
-import re
 from pathlib import Path
 
 from django.http import JsonResponse
 import urllib.request
 from django.core.paginator import Paginator  
 from .ai_counselor import get_ai_counsel_reply
-
-from django.shortcuts import render
-from .infant_observation_dummy import get_development_result  # 함수만 불러옴
 
 import re  # 글자에서 특수문자, 숫자 제거 및 개인정보 패턴 검사용 도구 불러오기
 from django.http import HttpResponse  # 브라우저에 경고창(alert)을 띄워주는 도구 불러오기
@@ -90,7 +87,7 @@ def test_login(request):
 
 def community(request):
     # 커뮤니티 메인 화면(게시글 목록/검색/페이징)은 아래 community_home 뷰가 실제 처리
-       return community_home(request)
+    return community_home(request)
 
 def care_support(request):
     return render(request, 'care/support.html')
@@ -223,18 +220,54 @@ def ai_counsel(request):
     request.session["saved_topic"] = None
     return render(request, "care/ai_counsel.html")
 
+# def care_development(request):
+#     if request.method == 'POST':
+#         # 제출한 월령대와 관찰 영역만 화면에 표시
+#         age = request.POST.get('age')
+#         area = request.POST.get('area')
+#         if age not in ['0~5개월', '6~11개월', '12~23개월', '24개월 이상']:
+#             return render(request, 'care/development.html', {'error': True})
+#         if area not in ['움직임', '소통', '놀이']:
+#             return render(request, 'care/development.html', {'error': True})
+#         context = {'age': age, 'area': area}
+#         return render(request, 'care/development.html', context)
+#     return render(request, 'care/development.html')
+
 def care_development(request):
+    # 사용자가 '확인' 버튼을 눌러 데이터를 전송(POST)했을 때 처리
     if request.method == 'POST':
-        # 제출한 월령대와 관찰 영역만 화면에 표시
-        age = request.POST.get('age')
-        area = request.POST.get('area')
-        if age not in ['0~5개월', '6~11개월', '12~23개월', '24개월 이상']:
+        # HTML <select>에서 선택한 월령대(age)와 관찰 영역(area) 값을 공백 제거 후 추출
+        age = request.POST.get('age', '').strip()
+        area = request.POST.get('area', '').strip()
+
+        # 허용된 월령대 및 관찰 영역인지 검증 (하이픈 '-'과 물결표 '~' 표기 모두 허용하여 입력 오류 방어)
+        # 서비스에서 정상적으로 인정해 주는 월령 목록
+        valid_ages = ['0-5개월', '6-11개월', '12-23개월', '24개월 이상', '0~5개월', '6~11개월', '12~23개월']
+        
+        # 만약 사용자가 보낸 age가 위 목록에 없으면(not in) 에러 화면으로 보냄
+        if age not in valid_ages or area not in ['움직임', '소통', '놀이']:
             return render(request, 'care/development.html', {'error': True})
-        if area not in ['움직임', '소통', '놀이']:
-            return render(request, 'care/development.html', {'error': True})
-        context = {'age': age, 'area': area}
-        return render(request, 'care/development.html', context)
+
+        # 외부 JSON 데이터베이스(infant_development_db.json)를 열어 월령별·영역별 발달 정보 로드
+        with Path(__file__).with_name("infant_development_db.json").open(encoding="utf-8") as source:
+            development_data = json.load(source)
+
+        # HTML에서 물결표('0~5개월')로 넘어오더라도 JSON 키 형식인 하이픈('0-5개월')으로 통일해 정확히 매칭
+        lookup_age = age.replace("~", "-")
+
+        # 선택한 월령대와 관찰 영역에 해당하는 상세 발달 데이터(title, description, checklist, tip) 추출
+        result = development_data.get(lookup_age, {}).get(area)
+
+        # 선택 상태 유지를 위한 age, area와 조회된 발달 결과 result를 HTML 템플릿으로 전달
+        return render(request, 'care/development.html', {
+            'age': age,
+            'area': area,
+            'result': result,
+        })
+
+    # 처음 페이지에 접속(GET)했을 때는 빈 발달 체크 선택 화면 렌더링
     return render(request, 'care/development.html')
+
 
 def care_status(request):
     # 로그인한 회원에게만 관찰 메모를 저장하고 보여줌
@@ -369,7 +402,6 @@ def community_write(request):
         context = {'categories': CATEGORIES, 'error': '분류, 제목, 내용을 확인해 주세요.',
                 'submitted_category': category, 'submitted_title': title, 'submitted_body': body}
         return render(request, 'community/write.html', context)
-
     return render(request, 'community/write.html', {'categories': CATEGORIES})
 
 def community_post(request, pk):
@@ -428,7 +460,6 @@ def community_comment_delete(request, pk, comment_id):
 
 @require_POST
 def community_post_delete(request, pk):
-    # [삭제] 임시 로그인 호출 (실제 로그인 사용)
     # test_login(request)  # 임시 로그인
     # 글 작성자 본인에게만 글 전체 삭제 권한 부여
     if not request.user.is_authenticated:
@@ -444,29 +475,5 @@ def community_post_delete(request, pk):
             'comments': CommunityComment.objects.filter(post=post).order_by('id'),
             'post_delete_error': '댓글이 남아 있어 게시글을 삭제할 수 없습니다.',
         }, status=409)
-
     return redirect('community:community')
 
-
-def care_development(request):
-    result = None
-    selected_age = ""
-    selected_category = ""
-    
-    if request.method == "POST":
-        selected_age = request.POST.get("age_group")      
-        selected_category = request.POST.get("category")  
-        
-        # community 폴더 안의 infant_development_db.json 불러오기
-        json_path = os.path.join(settings.BASE_DIR, "community", "infant_development_db.json")
-        
-        with open(json_path, "r", encoding="utf-8") as f:
-            development_data = json.load(f)
-            
-        result = development_data.get(selected_age, {}).get(category)
-        
-    return render(request, "community/care_development.html", {
-        "result": result,
-        "selected_age": selected_age,
-        "selected_category": selected_category,
-    })
