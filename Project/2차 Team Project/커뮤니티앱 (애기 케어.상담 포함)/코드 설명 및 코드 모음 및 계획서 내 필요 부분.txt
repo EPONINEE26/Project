@@ -57,6 +57,225 @@ ai.prompt.json -> ai 상담
 관리자 페이지 : 
 구글 에널리틱스 사용하여 만드는 것이 좋음 (관리자 페이지에 분석이 들어간다고 보면 됨)
 
+
+안녕하세요! ✋ 육아의 고민을 함께 해결해 드리는 퍼스널 어드바이저예요!
+대화가 막혔거나, 어떻게 반응해야 할지 모르겠는 순간이 있나요?
+제가 있어요! 질문을 보내주세요(스크린샷이나 설명으로), 함께 해결해봐요!
+
+
+
+================================================================================
+[육아 AI 상담 챗봇 아키텍처 & 토큰 최적화 구현 가이드]
+================================================================================
+
+1. 핵심 아키텍처 (하이브리드 4단계 흐름)
+- [0단계] 응급 안전 필터 (토큰 0원): 고열, 경련 등 키워드 감지 시 AI 호출 없이 즉시 119/소아과 안내
+- [1단계] 육아 DB 우선 조회 (토큰 0원): 이유식, 예방접종 등 표준 육아 지식을 DB에서 즉시 답변
+- [2단계] AI 전환 확인 (토큰 0원): DB에 없는 질문일 경우 "AI 상세 상담을 진행할까요?" 질문으로 불필요한 호출 차단
+- [3단계] AI 상세 상담 (초저가 경량 모델): 아기 프로필(개월 수) 고정 + 오래된 대화는 2줄 요약으로 압축하여 짧은 턴 상담
+- [4단계] 최종 육아 처방전 (고성능 모델 1회): 상담 마무리 시 부모가 바로 실천할 수 있는 솔루션 카드(JSON) 생성
+
+2. 토큰 폭탄 방지 핵심 전략
+- 슬라이딩 윈도우 & 자동 요약: 최근 1턴(질문+답변)만 원문 유지, 이전 대화는 백그라운드에서 2줄 요약
+- 아기 프로필 고정 슬롯: 아기 정보(개월수/성별/수유형태)만 추출해 프롬프트 상단에 고정
+- 모델 티어링: 일반 대화/요약은 gpt-4o-mini, 최종 처방전 생성만 gpt-4o 사용
+- 영어 시스템 프롬프트 & 출력 길이 제한: 지시문은 영어로 작성해 입력 토큰 35% 절감 + max_tokens 제한
+
+3. 실행 전 준비사항
+- 터미널에서 필수 패키지 설치: pip install openai pydantic
+- 메모장 저장 시 인코딩을 반드시 'UTF-8'로 설정 (한글 깨짐 방지)
+- 코드 내 'YOUR_OPENAI_API_KEY' 부분에 본인의 API 키 입력 또는 환경변수 설정
+
+
+================================================================================
+[Python 전체 통합 코드 - 아래부터 복사하여 .py 파일로 실행 가능]
+================================================================================
+
+import os
+from openai import OpenAI
+from pydantic import BaseModel, Field
+
+# 1. OpenAI 클라이언트 초기화 (환경변수 또는 직접 키 입력)
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY", "YOUR_OPENAI_API_KEY"))
+
+# ------------------------------------------------------------------------------
+# [데이터 모델] 최종 육아 솔루션 카드(Structured Output) 구조 정의
+# ------------------------------------------------------------------------------
+class ParentingActionPlan(BaseModel):
+    empathy_note: str = Field(description="부모의 마음을 다독이는 따뜻한 공감 한 줄")
+    root_cause: str = Field(description="아기의 월령과 발달 단계를 고려한 행동 원인 분석")
+    action_steps: list[str] = Field(description="오늘 당장 집에서 시도해 볼 구체적인 솔루션 3가지")
+    red_flag: str = Field(description="이런 증상이 동반되면 소아과 진료가 필요하다는 경고 기준")
+
+# ------------------------------------------------------------------------------
+# [0~1단계] 응급 키워드 필터 & 육아 DB 조회 (토큰 소모 0원 구간)
+# ------------------------------------------------------------------------------
+EMERGENCY_KEYWORDS = ["경련", "의식", "숨을", "고열", "피가", "삼켰", "추락", "화상"]
+
+PARENTING_FAQ_DB = {
+    "이유식": "초기 이유식은 보통 생후 4~6개월 사이, 아기가 목을 가누고 음식에 관심을 보일 때 시작합니다. 쌀미음부터 3~4일 간격으로 한 가지 재료씩 시도해 보세요.",
+    "예방접종": "국가예방접종(BCG, B형간염, DTaP 등)은 질병관리청 예방접종도우미 앱에서 아기 출생일을 등록하시면 표준 일정을 무료로 확인하고 예약할 수 있습니다.",
+    "신생아 수면": "생후 3개월 이전 신생아는 밤낮 구분이 없어 2~3시간 간격으로 깨는 것이 정상입니다. 낮에는 환하게, 밤에는 어둡고 조용하게 수면 의식을 만들어 주세요."
+}
+
+def check_emergency(text: str) -> bool:
+    return any(kw in text for kw in EMERGENCY_KEYWORDS)
+
+def search_parenting_db(text: str) -> str | None:
+    # 추후 임베딩(벡터) 검색으로 고도화하면 DB 적중률이 더욱 높아집니다.
+    for key, answer in PARENTING_FAQ_DB.items():
+        if key in text:
+            return answer
+    return None
+
+# ------------------------------------------------------------------------------
+# [3~4단계] 토큰 절약형 메모리 압축기 & AI 상담/처방전 생성기
+# ------------------------------------------------------------------------------
+def update_memory_and_profile(session: dict):
+    """대화가 3턴(6메시지)을 초과하면 아기 프로필만 추출하고 옛날 대화는 2줄로 압축"""
+    if len(session["messages"]) <= 6:
+        return
+    
+    old_msgs = session["messages"][:-2]
+    session["messages"] = session["messages"][-2:]  # 최근 1턴(질문+답변)만 유지
+    
+    compress_prompt = f"""
+    다음 육아 대화에서 (1) 아기 정보(개월수/성별/수유형태 등)와 (2) 핵심 고민 요약을 추출하세요.
+    기존 아기정보: {session['baby_profile']}
+    기존 요약: {session['summary']}
+    새 대화: {old_msgs}
+    출력형식:
+    프로필: (한 줄 요약)
+    요약: (두 줄 이내 요약)
+    """
+    res = client.chat.completions.create(
+        model="gpt-4o-mini",  # 백그라운드 요약은 초저가 경량 모델 사용
+        messages=[{"role": "user", "content": compress_prompt}],
+        max_tokens=150,
+        temperature=0.2
+    )
+    for line in res.choices[0].message.content.split("\n"):
+        if line.startswith("프로필:"):
+            session["baby_profile"] = line.replace("프로필:", "").strip()
+        elif line.startswith("요약:"):
+            session["summary"] = line.replace("요약:", "").strip()
+
+def run_parenting_ai(session: dict, user_text: str) -> dict:
+    """토큰을 최소화한 육아 전문 AI 티키타카 상담 (경량 모델)"""
+    update_memory_and_profile(session)
+    
+    # 영어 프롬프트로 입력 토큰 35% 절감 + 한국어 답변 강제
+    system_prompt = f"""
+    You are a warm, practical Korean parenting counselor.
+    Baby Profile: {session['baby_profile']}
+    Past Summary: {session['summary']}
+    Rules:
+    1. If baby's age (months) is unknown, ask it naturally first.
+    2. Keep responses concise: 1 empathetic sentence + 2 practical tips or clarifying questions (under 180 Korean characters).
+    3. Always answer in warm, polite Korean.
+    """
+    
+    session["messages"].append({"role": "user", "content": user_text})
+    
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "system", "content": system_prompt}] + session["messages"],
+        max_tokens=250,  # 출력 토큰 상한 제한
+        temperature=0.7
+    )
+    
+    ai_reply = response.choices[0].message.content
+    session["messages"].append({"role": "assistant", "content": ai_reply})
+    
+    return {"type": "ai_text", "reply": ai_reply}
+
+def generate_parenting_card(session: dict) -> ParentingActionPlan:
+    """상담 종료/정리 요청 시 최종 육아 솔루션 카드를 생성할 때만 고성능 모델 1회 호출"""
+    prompt = f"""
+    당신은 소아 발달 및 육아 심리 전문가입니다.
+    [아기 정보]: {session['baby_profile']}
+    [상담 요약]: {session['summary']}
+    부모가 바로 실천할 수 있도록 따뜻하고 명확한 육아 처방전(솔루션 카드)을 작성하세요.
+    """
+    response = client.beta.chat.completions.parse(
+        model="gpt-4o",  # 핵심 분석 시에만 고성능 모델 사용
+        messages=[{"role": "system", "content": prompt}] + session["messages"],
+        response_format=ParentingActionPlan,
+        max_tokens=600
+    )
+    return response.choices[0].message.parsed
+
+# ------------------------------------------------------------------------------
+# [메인 라우터] 전체 대화 흐름 제어 (기존 코드와 연결되는 진입점)
+# ------------------------------------------------------------------------------
+user_sessions = {}  # 실무 서비스에서는 Redis나 DB 세션 테이블에 저장 권장
+
+def handle_parenting_chat(user_id: str, user_text: str) -> dict:
+    # 1. 신규 사용자 세션 초기화
+    if user_id not in user_sessions:
+        user_sessions[user_id] = {
+            "mode": "DB_MODE",       # DB_MODE | ASK_CONFIRM | AI_COUNSELING
+            "pending_question": "",  # AI 전환 전 물어봤던 원래 질문 임시 저장
+            "baby_profile": "미확인",
+            "summary": "없음",
+            "messages": []
+        }
+    session = user_sessions[user_id]
+
+    # 2. [최우선] 응급 상황 키워드 필터 (토큰 0원)
+    if check_emergency(user_text):
+        return {
+            "type": "emergency_alert",
+            "reply": "⚠️ 아이의 응급 증상이 의심됩니다. AI 상담에 의존하지 마시고 즉시 가까운 소아청소년과 응급실을 방문하거나 119에 연락해 전문 의료진의 지도를 받으세요."
+        }
+
+    # 3. [2단계] "더 상세한 상담을 원하세요?" 질문에 대한 응답 처리
+    if session["mode"] == "ASK_CONFIRM":
+        if any(yes in user_text for yes in ["네", "예", "응", "원해", "좋아", "부탁"]):
+            session["mode"] = "AI_COUNSELING"
+            first_q = session["pending_question"]
+            session["pending_question"] = ""
+            return run_parenting_ai(session, first_q)
+        else:
+            session["mode"] = "DB_MODE"
+            session["pending_question"] = ""
+            return {"type": "text", "reply": "네, 알겠습니다! 다른 육아 정보가 궁금하시면 언제든 질문해 주세요 😊"}
+
+    # 4. [3~4단계] AI 육아 상세 상담 진행 중
+    if session["mode"] == "AI_COUNSELING":
+        # 사용자가 최종 솔루션 정리를 원할 때 -> 4단계 처방전 카드 생성
+        if any(kw in user_text for kw in ["정리해줘", "솔루션", "처방전", "결론"]):
+            card = generate_parenting_card(session)
+            session["mode"] = "DB_MODE"  # 상담 완료 후 기본 모드로 복귀
+            return {"type": "solution_card", "data": card.model_dump()}
+            
+        return run_parenting_ai(session, user_text)
+
+    # 5. [1단계] 기본 모드: 육아 DB 우선 조회 (토큰 0원)
+    db_result = search_parenting_db(user_text)
+    if db_result:
+        return {"type": "db_text", "reply": db_result}
+    else:
+        # DB에 없으면 바로 AI를 부르지 않고 확인 질문으로 전환
+        session["mode"] = "ASK_CONFIRM"
+        session["pending_question"] = user_text
+        return {
+            "type": "confirm_prompt",
+            "reply": "기본 육아 가이드에 없는 개별 상황이네요! 아이의 개월 수와 상황에 맞춘 **AI 육아 상세 상담**으로 전환할까요? (네 / 아니오)"
+        }
+
+# ------------------------------------------------------------------------------
+# [실행 테스트 시나리오]
+# ------------------------------------------------------------------------------
+if __name__ == "__main__":
+    uid = "parent_001"
+    print("1. DB 질문:", handle_parenting_chat(uid, "이유식 언제 시작하나요?"))
+    print("2. DB 없는 질문:", handle_parenting_chat(uid, "13개월 아기가 밤마다 자지러지게 울면서 깨요"))
+    print("3. 상담 동의:", handle_parenting_chat(uid, "네"))
+    print("4. 추가 대화:", handle_parenting_chat(uid, "낮잠은 2번 자고, 자기 전에 분유 200ml 먹어요."))
+    print("5. 최종 정리:", handle_parenting_chat(uid, "어떻게 해야 할지 솔루션 정리해줘"))
+
+
 금지어나 욕설 조치 
 import re
 from django.shortcuts import render, redirect
