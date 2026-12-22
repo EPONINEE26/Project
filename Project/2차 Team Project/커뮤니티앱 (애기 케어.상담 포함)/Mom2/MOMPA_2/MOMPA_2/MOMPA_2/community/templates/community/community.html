@@ -1,0 +1,135 @@
+{% extends "community/community_base.html" %}
+{% load static %}
+{% block content %}
+<div class="hr-community">
+	{% include "community/board_header.html" %}
+	<section class="welcome">
+		<div>
+			<h1>육아 커뮤니티</h1>
+			<p>육아 질문과 경험을 게시판에서 찾아보세요.</p>
+		</div>
+		<!--검색 범위와 검색어를 보내며 현재 분류와 내 글 조건도 유지-->
+		<form class="welcome-search" method="get" action="{% url 'community:community' %}#feed">
+			<input type="hidden" name="category" value="{{ category }}">
+			{% if mine %}<input type="hidden" name="mine" value="1">{% endif %}
+			<label for="search-field" class="visually-hidden">검색 범위</label>
+			<select id="search-field" name="search_field">
+				{% for value, label in search_fields.items %}
+				<option value="{{ value }}"{% if search_field == value %} selected{% endif %}>{{ label }}</option>
+				{% endfor %}
+			</select>
+			<label for="query" class="visually-hidden">검색어</label>
+			<input id="query" type="search" name="q" value="{{ query }}" placeholder="검색어 입력">
+			<button type="submit">검색</button>
+		</form>
+	</section>
+	<div class="layout">
+		<div class="sidebar">
+			<aside class="side-panel board-nav">
+				<h2>주제별 보기</h2>
+				{% if not user.is_authenticated %}
+				<p class="community-category-hint">주제를 선택하면 로그인 후 <br>해당 목록으로 이동합니다.</p>
+				{% endif %}
+				<nav class="tabs" aria-label="게시글 카테고리">
+					<a href="{% url 'community:community' %}{% if mine %}?mine=1{% endif %}#feed"{% if not category %} aria-current="page"{% endif %}>전체</a>
+					{% for item in categories %}
+					<a href="{% url 'community:community' %}?category={{ item|urlencode }}{% if mine %}&amp;mine=1{% endif %}#feed"{% if category == item %} aria-current="page"{% endif %}>{{ item }}</a>
+					{% endfor %}
+				</nav>
+			</aside>
+			<aside class="side-panel board-nav" id="care-tools">
+				<h2>아기케어·상담 메뉴</h2>
+				<nav class="tabs">
+					<a href="{% url 'community:care_status' %}">육아 일기</a>
+					<a href="{% url 'community:care_development' %}">발달 체크</a>
+					<a href="{% url 'community:care_support' %}">상담 기관</a>
+					<a href="{% url 'community:care_clinics' %}">소아 진료</a>
+					<a href="{% url 'community:ai_counsel' %}">AI 상담</a>
+				</nav>
+			</aside>
+        </div>
+		
+		<section class="board" id="feed" aria-labelledby="feed-title">
+			<div class="section-head">
+				<h2 id="feed-title">{% if mine %}내 글{% else %}최근 이야기{% endif %}</h2>
+				<a class="button" href="{% url 'community:community_write' %}">글쓰기</a>
+			</div>
+			<p class="community-current-category">현재 분류 · {{ category|default:"전체" }}</p>
+			{% if query %}
+			<p class="filter-summary">{{ search_label }}에서 {{ query }} 검색 결과 <a href="{% url 'community:community' %}?category={{ category|urlencode }}&amp;search_field={{ search_field }}{% if mine %}&amp;mine=1{% endif %}#feed">검색 지우기</a></p>
+			{% endif %}
+			<!-- 글 제목을 누르면 글 번호에 해당하는 상세화면을 엽니다. -->
+			<!-- [수정] 기존 카드형 게시글 목록을 표 형태로 변경 -->
+			<div class="posts">
+				<!-- 게시글 목록 전체 표 -->
+				<table class="community-board-table">
+					<!-- 게시판 상단 항목 -->
+					<thead>
+						<tr>
+							<th>번호</th>
+							<th>분류</th>
+							<th>제목</th>
+							<th>작성자</th>
+							<th>작성일</th>
+						</tr>
+					</thead>
+
+					<!-- DB에 저장된 게시글 출력 영역 -->
+					<tbody>
+
+						{# 저장된 게시글을 하나씩 가져오기 #}
+						{% for post in posts %}
+
+						<!-- 게시글 한 개를 한 줄에 출력 -->
+						<tr>
+						<!-- 게시글 한 개를 한 줄에 출력 -->
+						<!-- 행 전체를 클릭하면 상세 화면으로 이동 (제목만 아니라 번호·분류·작성자·작성일 어디를 눌러도 이동) -->
+						<tr onclick="location.href='{% url 'community:community_post' post.pk %}';" style="cursor:pointer;">
+							
+							<!-- 게시글 고유 번호 -->
+							<td>{{ post.pk }}</td>
+							<!-- 게시글 분류 -->
+							<td>{{ post.category }}</td>
+
+							<!-- 제목 클릭 시 해당 게시글 상세화면으로 이동 -->
+							<td>
+								<a href="{% url 'community:community_post' post.pk %}">
+									{{ post.title }}
+								</a>
+							</td>
+
+							<!-- 게시글 작성자 -->
+							<td>{{ post.author.username }}</td>
+
+							<!-- 게시글 작성일 -->
+							<td>{{ post.created_at|date:"m.d" }}</td>
+						</tr>
+
+						{# 출력할 게시글이 없을 경우 #}
+						{% empty %}
+						<tr>
+							<!-- 다섯 개의 칸을 하나로 합쳐 안내문 출력 -->
+							<td colspan="5">조건에 맞는 글이 없어요.</td>
+						</tr>
+
+						{# 게시글 반복 출력 종료 #}
+						{% endfor %}
+
+					</tbody>
+				</table>
+			</div>
+			{% if posts.has_other_pages %}
+			<nav class="pager" aria-label="페이지 이동">
+				{% if posts.has_previous %}
+				<a href="?page={{ posts.previous_page_number }}{% if category %}&amp;category={{ category|urlencode }}{% endif %}{% if query %}&amp;q={{ query|urlencode }}&amp;search_field={{ search_field }}{% endif %}{% if mine %}&amp;mine=1{% endif %}#feed">이전</a>
+				{% endif %}
+				<span>{{ posts.number }} / {{ posts.paginator.num_pages }}</span>
+				{% if posts.has_next %}
+				<a href="?page={{ posts.next_page_number }}{% if category %}&amp;category={{ category|urlencode }}{% endif %}{% if query %}&amp;q={{ query|urlencode }}&amp;search_field={{ search_field }}{% endif %}{% if mine %}&amp;mine=1{% endif %}#feed">다음</a>
+				{% endif %}
+			</nav>
+			{% endif %}
+		</section>
+	</div>
+</div>
+{% endblock content %}

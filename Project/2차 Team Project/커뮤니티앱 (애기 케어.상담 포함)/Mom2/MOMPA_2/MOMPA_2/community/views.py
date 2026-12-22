@@ -461,20 +461,15 @@ def community_comment_delete(request, pk, comment_id):
 
 @require_POST
 def community_post_delete(request, pk):
-    # test_login(request)  # 임시 로그인
-    # 글 작성자 본인에게만 글 전체 삭제 권한 부여
+    # 비로그인 시 로그인 페이지로 이동
     if not request.user.is_authenticated:
         return redirect(f'/accounts/login/?next=/community/post/{pk}/')
 
+    # 글 작성자 본인 확인 후 게시글 가져오기
     post = get_object_or_404(CommunityPost, pk=pk, author=request.user)
-    try:
-        # 댓글이 남아 있으면 models.PROTECT가 글 전체 삭제를 막습니다.
-        post.delete()
-    except ProtectedError:
-        return render(request, 'community/post.html', {
-            'post': post,
-            'comments': CommunityComment.objects.filter(post=post).order_by('id'),
-            'post_delete_error': '댓글이 남아 있어 게시글을 삭제할 수 없습니다.',
-        }, status=409)
+    
+    # 게시글에 달린 댓글들을 먼저 삭제한 뒤 게시글 본문을 삭제 (에러 방지)
+    CommunityComment.objects.filter(post=post).delete()
+    post.delete()
+    
     return redirect('community:community')
-

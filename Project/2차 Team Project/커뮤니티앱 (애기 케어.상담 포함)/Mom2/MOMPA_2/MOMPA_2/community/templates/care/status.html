@@ -75,77 +75,115 @@
     </form>
 
     {% if note %}
-    <!--목록에서 클릭한 육아 일기 1건의 상세 내용 표시 -->
-    <!-- note가 전달되었을 때만 이 상세 영역이 나타남 -->
-    <section class="card observation-detail">
-        <h2>상세 보기</h2>
-        <p>{{ note.body }}</p>
-        <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y.m.d H:i" }}</time>
+    <section class="observation-detail">
+        <h2>육아 일기 상세보기</h2>
+        <p>{{ note.created_at|date:"Y.m.d H:i" }}</p>
+        <div style="white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; background: #f7faf5;">{{ note.body }}</div>
+        <p><a href="{% url 'community:care_status' %}">목록으로 돌아가기</a></p>
     </section>
     {% endif %}
-
+    
     <section class="observation-history" aria-labelledby="observation-history-title">
         <h2 id="observation-history-title">저장한 관찰 메모</h2>
         {# 로그인한 회원이 작성한 메모를 저장 시각과 함께 보여 줌. #}
         <ul>
-        {% for note in notes %}
-            <li>
-                <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y.m.d H:i" }}</time>
-                <!-- 육아 일기 클릭 시 상세화면으로 이동 -->
-                <p>
-                    <a href="{% url 'community:care_status_detail' note.pk %}">
-                        {{ note.body|truncatechars:60 }}
-                    </a>
-                </p>
-                <!--저장 폼과 별도로 이 메모의 번호를 삭제 주소에 전달-->
-                <form class="observation-delete" method="post"
-                    action="{% url 'community:care_status_delete' note.pk %}"
-                    onsubmit="return confirm('이 관찰 메모를 삭제할까요?');">
-                    {% csrf_token %}
-                    <button type="submit">삭제</button>
-                </form>
-            </li>
-        {% empty %}
-            <li>아직 저장한 관찰 메모가 없어요.</li>
-        {% endfor %}
+            {% for note in notes %}
+                <li>
+                    <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y.m.d H:i" }}</time>
+                    
+                    <!-- 글을 클릭하면 상세 화면으로 이동 -->
+                    <p class="note-title">
+                        <a href="{% url 'community:care_status_detail' note.pk %}"
+                           style="display: block; font-weight: bold; color: #2b593f;">
+                            {{ note.body|truncatechars:60 }}
+                        </a>
+                    </p>
+                    <!--저장 폼과 별도로 이 메모의 번호를 삭제 주소에 전달-->
+                    <form class="observation-delete" method="post"
+                          action="{% url 'community:care_status_delete' note.pk %}"
+                          onsubmit="return confirm('이 관찰 메모를 삭제할까요?');">
+                        {% csrf_token %}
+                        <button type="submit">삭제</button>
+                    </form>
+                </li>
+            {% empty %}
+                <li>아직 저장한 관찰 메모가 없어요.</li>
+            {% endfor %}
         </ul>
-    </section>       
-</section>  
+    </section>
+</section>
 
-    <script>
-        // 1. HTML에서 텍스트 입력창(#observation)과 이모지 영역(#mood-picker-wrap)을 찾아 변수에 담음
-        var obsBox = document.getElementById('observation');
-        var moodWrap = document.getElementById('mood-picker-wrap');
+<script>
+    // 1. HTML에서 텍스트 입력창(#observation)과 이모지 영역(#mood-picker-wrap)을 찾아 변수에 담음
+    var obsBox = document.getElementById('observation');
+    var moodWrap = document.getElementById('mood-picker-wrap');
 
-        // 2. 페이지가 처음 열렸을 때 입력창에 이미 글자가 들어있다면(예: 저장 실패 후 돌아왔을 때) 이모지 창을 강제로 보여줌
+    // 2. 페이지가 처음 열렸을 때 입력창에 이미 글자가 들어있다면(예: 저장 실패 후 돌아왔을 때) 이모지 창을 강제로 보여줌
+    if (obsBox.value.trim().length > 0) {
+        moodWrap.style.setProperty('display', 'block', 'important');
+    }
+
+    // 3. 입력창에 글자를 쓰거나 지울 때마다 실행되는 이벤트
+    obsBox.addEventListener('input', function () {
+        // 앞뒤 공백을 뺀 실제 글자가 1글자라도 입력되었다면
         if (obsBox.value.trim().length > 0) {
+            // 숨겨져 있던 이모지 창을 강제(important)로 화면에 표시함
             moodWrap.style.setProperty('display', 'block', 'important');
+        } else {
+            // 입력했던 글자를 전부 지워서 빈 칸이 되면 다시 강제로 숨김
+            moodWrap.style.setProperty('display', 'none', 'important');
         }
+    });
 
-        // 3. 입력창에 글자를 쓰거나 지울 때마다 실행되는 이벤트
-        obsBox.addEventListener('input', function () {
-            // 앞뒤 공백을 뺀 실제 글자가 1글자라도 입력되었다면
-            if (obsBox.value.trim().length > 0) {
-                // 숨겨져 있던 이모지 창을 강제(important)로 화면에 표시함
-                moodWrap.style.setProperty('display', 'block', 'important');
-            } else {
-                // 입력했던 글자를 전부 지워서 빈 칸이 되면 다시 강제로 숨김
-                moodWrap.style.setProperty('display', 'none', 'important');
+    // 4. 모든 이모지 버튼(.mood-btn)을 찾아 각각 클릭 이벤트를 연결함
+    document.querySelectorAll('.mood-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            // 현재 입력된 글자 수 + 선택한 이모지 길이가 300자 이하일 때만 실행 (최대 글자 수 제한)
+            if (obsBox.value.length + btn.dataset.emoji.length <= 300) {
+                // 기존에 적힌 글자 뒤에 클릭한 버튼의 이모지(data-emoji 값)를 이어 붙임
+                obsBox.value += btn.dataset.emoji;
             }
+            // 버튼을 누른 뒤에도 바로 키보드로 이어서 타이핑할 수 있도록 입력창에 다시 커서를 깜빡이게 함
+            obsBox.focus();
         });
+    });
 
-        // 4. 모든 이모지 버튼(.mood-btn)을 찾아 각각 클릭 이벤트를 연결함
-        document.querySelectorAll('.mood-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                // 현재 입력된 글자 수 + 선택한 이모지 길이가 300자 이하일 때만 실행 (최대 글자 수 제한)
-                if (obsBox.value.length + btn.dataset.emoji.length <= 300) {
-                    // 기존에 적힌 글자 뒤에 클릭한 버튼의 이모지(data-emoji 값)를 이어 붙임
-                    obsBox.value += btn.dataset.emoji;
-                }
-                // 버튼을 누른 뒤에도 바로 키보드로 이어서 타이핑할 수 있도록 입력창에 다시 커서를 깜빡이게 함
-                obsBox.focus();
-            });
-        });        
-    </script>
+</script>
+
+<script>
+    // 1. HTML에서 텍스트 입력창(#observation)과 이모지 영역(#mood-picker-wrap)을 찾아 변수에 담음
+    var obsBox = document.getElementById('observation');
+    var moodWrap = document.getElementById('mood-picker-wrap');
+
+    // 2. 페이지가 처음 열렸을 때 입력창에 이미 글자가 들어있다면(예: 저장 실패 후 돌아왔을 때) 이모지 창을 강제로 보여줌
+    if (obsBox.value.trim().length > 0) {
+        moodWrap.style.setProperty('display', 'block', 'important');
+    }
+
+    // 3. 입력창에 글자를 쓰거나 지울 때마다 실행되는 이벤트
+    obsBox.addEventListener('input', function () {
+        // 앞뒤 공백을 뺀 실제 글자가 1글자라도 입력되었다면
+        if (obsBox.value.trim().length > 0) {
+            // 숨겨져 있던 이모지 창을 강제(important)로 화면에 표시함
+            moodWrap.style.setProperty('display', 'block', 'important');
+        } else {
+            // 입력했던 글자를 전부 지워서 빈 칸이 되면 다시 강제로 숨김
+            moodWrap.style.setProperty('display', 'none', 'important');
+        }
+    });
+
+    // 4. 모든 이모지 버튼(.mood-btn)을 찾아 각각 클릭 이벤트를 연결함
+    document.querySelectorAll('.mood-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            // 현재 입력된 글자 수 + 선택한 이모지 길이가 300자 이하일 때만 실행 (최대 글자 수 제한)
+            if (obsBox.value.length + btn.dataset.emoji.length <= 300) {
+                // 기존에 적힌 글자 뒤에 클릭한 버튼의 이모지(data-emoji 값)를 이어 붙임
+                obsBox.value += btn.dataset.emoji;
+            }
+            // 버튼을 누른 뒤에도 바로 키보드로 이어서 타이핑할 수 있도록 입력창에 다시 커서를 깜빡이게 함
+            obsBox.focus();
+        });
+    });
+</script>
 {% endblock %}
-
+굴
