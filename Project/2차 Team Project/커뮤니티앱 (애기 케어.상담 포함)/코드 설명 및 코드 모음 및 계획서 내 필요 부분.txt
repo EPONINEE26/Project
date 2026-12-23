@@ -16,7 +16,41 @@ id =damin
 pw=1111
 
 # openai key
-openAI key = 
+openAI key = key_gMthyX7bB5X8vAi5 
+
+
+claude
+1. "get_member" is not defined 
+2. 위치 번호 다  틀림
+pip install -r requirements.txt
+python manage.py migrate community zero -> 이 부분이 왜 필요한지에 대한 설명이 없음
+PS C:\workspace\Project\mompa_2026_12_21_03\mompa> python manage.py makemigrations community
+No installed app with label 'community'.
+PS C:\workspace\Project\mompa_2026_12_21_03\mompa> 
+
+아에 연결 자체가 안 됨!!! 
+
+OperationalError at /community/
+no such table: community_post
+Request Method:	GET
+Request URL:	http://127.0.0.1:8000/community/
+Django Version:	5.2.18
+Exception Type:	OperationalError
+Exception Value:	
+no such table: community_post
+Exception Location:	C:\python313\Lib\site-packages\django\db\backends\sqlite3\base.py, line 360, in execute
+Raised during:	community.views.community
+Python Executable:	C:\python313\python.exe
+Python Version:	3.13.15
+Python Path:	
+['C:\\workspace\\Project\\Project\\2차 Team Project\\mompa_2026_12_21_03\\mompa',
+ 'C:\\python313\\python313.zip',
+ 'C:\\python313\\DLLs',
+ 'C:\\python313\\Lib',
+ 'C:\\python313',
+ 'C:\\Users\\mbc\\AppData\\Roaming\\Python\\Python313\\site-packages',
+ 'C:\\python313\\Lib\\site-packages']
+Server time:	Wed, 23 Dec 2026 16:59:14 +0900
 
 
 데이터 수집, 분석, 계산, Django 설계 (폐점 커뮤니티, 점주커뮤니티 내 매장 유지 팀 기능 앱)  

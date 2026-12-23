@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'home',
     'child.apps.ChildConfig',
     'member',
+    'community',
 ]
 
 MIDDLEWARE = [
@@ -142,6 +143,8 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY') 
 
 MAILERS = {
     'default': {

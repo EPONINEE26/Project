@@ -5,3 +5,4 @@ Django==5.2.18
 Pillow==12.3.0
 python-dotenv
 tzdata>=2025.2
+openai # 설치되지 않으면 import 오류로 서버가 시작되지 않음
