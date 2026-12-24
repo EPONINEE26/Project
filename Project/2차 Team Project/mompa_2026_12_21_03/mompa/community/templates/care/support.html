@@ -1,6 +1,5 @@
 {% extends "care/care_base.html" %}
-{# [수정] 블록 이름 변경. 원본: block content #}
-{% block care_content %}
+{% block care_content %}  
 <!--상담 기관만 여백을 줄이려고 care-support-page 추가. 원본: <section class="care-editorial"> -->
 <section class="care-editorial care-support-page">
 <header class="care-editorial-header"><h1>상담 기관</h1>
@@ -9,12 +8,12 @@
     <!-- 전구 몸통의 시작 좌표(12, 3)에서 원호(a, A), 곡선(c), 수평선(h)을 그린 뒤 시작점과 끝점(z)을 연결하여 전구 모양을 완성 -->
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
     <span>상담 전에 <strong>고민되는 점을 미리 메모</strong>해 두면 훨씬 알찬 상담을 받을 수 있어요.</span>
-</p>
+</p>  
 </header>
 <ol class="care-editorial-list care-original-copy">
-<!--카드형 항목 4개 -->
+<!--카드형 항목 4개 -->  
 <li class="care-card-item">
-   <!--돋보기 아이콘 -->
+    <!--돋보기 아이콘 -->
     <span class="care-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
     <div class="care-card-body">
         <h2>상담 내용과 신청 방법 확인</h2>{# 카드 제목 #}

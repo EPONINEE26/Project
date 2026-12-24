@@ -8,4 +8,4 @@ admin.site.register(CommunityPost)
 admin.site.register(CommunityComment)
 
 # 관리자 화면에 아기 상태 관찰 메모 등록
-admin.site.register(BabyObservation)
+admin.site.register(BabyObservation)  

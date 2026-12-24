@@ -1,5 +1,5 @@
 {% extends "care/care_base.html" %}
-{% block care_content %}
+{% block care_content %}    
 <section class="care-editorial care-support-page care-development-page">
 <header class="care-editorial-header"><!--제목 영역 시작 -->
     <h1>발달 체크</h1>
@@ -13,9 +13,9 @@
     <form method="post">
         {% csrf_token %}
         <!-- 월령과 관찰 영역을 POST로 보낼 때 폼에 포함. 입력값을 검사하는 함수는 care_development() -->
-<ol class="care-editorial-list care-original-copy"><!-- [추가] 카드 목록 시작 -->
-<li class="care-card-item"><!-- [추가] 월령대 카드 시작 -->
-<div class="care-card-body"><!-- [추가] 월령대 내용 시작: 번호 배지 자동 표시 -->
+<ol class="care-editorial-list care-original-copy"><!-- 카드 목록 시작 -->
+<li class="care-card-item"><!-- 월령대 카드 시작 -->
+<div class="care-card-body"><!-- 월령대 내용 시작: 번호 배지 자동 표시 -->
         <!-- 월령과 관찰 영역을 POST로 보낼 때 폼에 포함. 입력값을 검사하는 함수는 care_development() -->
         <label for="age">1. 월령대</label>
         <!-- POST 전송 후 새로고침 시 드롭다운이 '선택'으로 초기화되는 것을 막기 위해 selected 속성 추가 -->

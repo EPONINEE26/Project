@@ -170,7 +170,7 @@ def ai_counsel_chat(request):
         ai_reply = get_ai_counsel_reply(prompt_q, matched_topic=saved_topic)
 
         return JsonResponse({
-            "reply": f"네, 지금부터 AI 상세 상담을 시작합니다.\n\n{ai_reply}",
+            "reply": f"네, 지금부터 AI 상세 상담을 시작합니다.\n\n{ai_reply}",  # 안내 문구는 화면 상자에서 표시
             "topic": "ai_counsel",
             "title": "AI 상세 상담",
             "source": "OpenAI 기반 아기케어 AI 상담",
@@ -208,14 +208,14 @@ def ai_counsel_chat(request):
             length = max(
                 (len(term) for term in (key, *aliases.get(key, ())) if term and term in cleaned_q),
                 default=0,
-            )
+            )  
             if length:
                 matches.append(length)
         score = (max(matches, default=0), sum(matches))
-        if score > best_score:
+        if score > best_score:  
             best_topic, best_item, best_score = topic, item, score
 
-    # JSON 파일에서 요약본을 찾았을 때 -> 요약본 보여주고 메모장에 "'네' 대답 기다림(True)" 기록
+    # [경우 D] JSON 파일에서 요약본을 찾았을 때 -> 요약본 보여주고 메모장에 "'네' 대답 기다림(True)" 기록
     if best_item is not None:
         request.session["waiting_yes"] = True
         request.session["saved_topic"] = best_item
