@@ -1,8 +1,9 @@
-{% extends "base.html" %}
+{% extends "community/community_base.html" %}
 {% load static %}
 {% block title %}{{ post.title|default:"게시글" }} | MOMPA{% endblock %}
 
-{% block app_css %}
+{% block extra_css %}
+{{ block.super }}<!-- 상위 템플릿의 CSS 유지 -->
 <link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-12">
 <style>
     /* 기존 community.css 위에 최신 가이드(v2.0) 2단 레이아웃·카드 규격 적용 */
