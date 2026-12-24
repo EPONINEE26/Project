@@ -221,25 +221,28 @@ def ai_counsel_chat(request):
         request.session["saved_topic"] = best_item
 
         intro_msg = "먼저 검증된 공식 데이터 내에서 안내해 드리겠습니다.\n\n"
-        outro_msg = "\n\n더 상세한 상담이 필요하십니까? (원하시면 '네'를 입력해 주세요)"
+        # '네' 버튼과 함께 보일 질문
+        outro_msg = "\n\n더 상세한 상담을 원하세요?"  
 
         return JsonResponse({
             "topic": best_topic,
             "title": best_item["title"],
-            "reply": intro_msg + best_item["summary"] + outro_msg,
+            "reply": intro_msg + best_item["summary"],
+            # reply에는 첫 안내 문장과 DB 설명만 담아 화면으로 보냄
+            # strip()은 질문 앞의 줄바꿈(\n\n)을 제거. 별도 상자에 넣으므로 빈 줄이 필요 없음
+            "followup": outro_msg.strip(),
             "guide": best_item["guide"],
             "source": best_item["source"],
             "link_title": best_item["url_title"],
             "link_url": best_item["url"],
         })
-
-    # [경우 D] JSON 파일에 없는 질문일 때 -> 메모장에 "OpenAI 상담 켜짐(True)" 기록 후 바로 AI 답변
+    # JSON 파일에 없는 질문일 때 -> 메모장에 "OpenAI 상담 켜짐(True)" 기록 후 바로 AI 답변
     request.session["waiting_yes"] = False
-    request.session["is_openai_mode"] = True
+    request.session["is_openai_mode"] = False  # 다음 질문도 DB를 먼저 검색
     ai_reply = get_ai_counsel_reply(raw_question)
 
     return JsonResponse({
-        "reply": ai_reply,
+        "reply": "등록된 자료에 없어 AI 상담으로 자료를 찾아드립니다.\n\n" + ai_reply,  # 안내 문장 뒤에 AI 답변
         "topic": "ai_counsel",
         "title": "AI 상세 상담",
         "source": "OpenAI 기반 아기케어 AI 상담",
@@ -252,26 +255,13 @@ def ai_counsel(request):
     # 비로그인 회원의 AI 상담 화면 접근 차단
     if not member:
         return redirect('member:login')
+    
+    # AI 상담 화면을 열 때는 AI를 부르지 않고 상담 상태만 초기화
+    request.session["is_openai_mode"] = False  # AI 상담 모드 끔
+    request.session["waiting_yes"] = False     # '네' 대답을 기다리지 않음
+    request.session["saved_topic"] = None      # 이전 상담 주제 지움
+    return render(request, "care/ai_counsel.html")  # 상담 화면 표시
         
-    # AI 상담 화면에 처음 들어올 때 메모장 초기화 (처음엔 항상 JSON 검색부터 시작하도록 설정)
-    request.session["is_openai_mode"] = False
-    request.session["waiting_yes"] = False
-    request.session["saved_topic"] = None
-    return render(request, "care/ai_counsel.html")
-
-# def care_development(request):
-#     if request.method == 'POST':
-#         # 제출한 월령대와 관찰 영역만 화면에 표시
-#         age = request.POST.get('age')
-#         area = request.POST.get('area')
-#         if age not in ['0~5개월', '6~11개월', '12~23개월', '24개월 이상']:
-#             return render(request, 'care/development.html', {'error': True})
-#         if area not in ['움직임', '소통', '놀이']:
-#             return render(request, 'care/development.html', {'error': True})
-#         context = {'age': age, 'area': area}
-#         return render(request, 'care/development.html', context)
-#     return render(request, 'care/development.html')
-
 def care_development(request):
     # 로그인 세션을 이용한 실제 회원 정보 조회
     member = get_member(request)
@@ -345,8 +335,8 @@ def care_status(request):
                 return redirect('community:care_status')
             # 등록된 아이가 없는 경우 오류 문구를 화면에 전달
             error = '아이를 먼저 등록해 주세요.'
-            # 저장 뒤에는 조회 화면으로 이동해 새로고침해도 다시 저장되지 않음
-            return redirect('community:care_status')
+            # 바로 이동하면 위의 오류 문구가 사라지므로 주석 처리
+            # return redirect('community:care_status')
 
     # 로그인한 회원이 작성한 메모만 최신순으로 조회
     notes = BabyObservation.objects.filter(child__member=member).order_by('-created_at', '-id')
@@ -437,7 +427,8 @@ def community_home(request):
     if mine:
         posts = posts.filter(author=member)
 
-        context['member'] = member
+        # context를 만들기 전에 사용해 오류가 나므로 주석 처리
+        # context['member'] = member
 
     # 조건에 맞는 글을 다 걸러낸 뒤 10개씩 페이지를 나눔
     paginator = Paginator(posts, 10)

@@ -2,22 +2,18 @@ from django.db import models
 from django.conf import settings
 
 # 글은 회원에, 상태 기록은 아이에 연결
-from member.models import Member   # 팀 회원
-from child.models import Child     # 아이
+from member.models import Member  
+from child.models import Child    
 
 class CommunityPost(models.Model):
     # 게시글 작성자, 분류, 제목과 본문
-    # 원본: author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     # 팀 회원은 Member이고, 설계도 컬럼은 post_id, member_id
     id = models.BigAutoField(primary_key=True, db_column='post_id')
     author = models.ForeignKey(Member, on_delete=models.CASCADE, db_column='member_id')
-    # author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     category = models.CharField(max_length=20)
     # 설계도는 제목 VARCHAR(200), 본문 컬럼 content 
     title = models.CharField(max_length=200)
     body = models.TextField(db_column='content')
-    # title = models.CharField(max_length=100)
-    # body = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -31,11 +27,10 @@ class CommunityComment(models.Model):
     # 특정 게시글에 연결되는 댓글과 작성자
     # 설계도의 컬럼 이름과 TEXT 형식에 맞춤
     id = models.BigAutoField(primary_key=True, db_column='comment_id')
+    # 댓글 작성자를 실제 로그인 회원 모델과 연결
     author = models.ForeignKey(Member, on_delete=models.CASCADE, db_column='member_id')
     body = models.TextField(db_column='content')
     post = models.ForeignKey(CommunityPost, on_delete=models.PROTECT)
-    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    body = models.CharField(max_length=300)
     created_at = models.DateTimeField(auto_now_add=True)
 
     # 지정하지 않으면 Django가 앱 이름과 모델 이름을 조합하여 테이블 이름을 자동으로 생성

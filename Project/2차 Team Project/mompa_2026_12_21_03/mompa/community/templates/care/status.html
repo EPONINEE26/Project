@@ -13,15 +13,27 @@
     </p><!-- 안내 상자 끝 -->
 </header><!-- 제목 영역 끝 -->
 
-    <!--저장 버튼을 누르면 관찰 메모를 care_status 함수에 전달-->
-    <form class="observation-form" method="post" action="{% url 'community:care_status' %}">
-        {% csrf_token %}
-        <ol class="care-editorial-list care-original-copy"><!-- 카드 목록 시작 -->
-        <li class="care-card-item"><!-- 카드 시작 -->
-        <span class="care-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><!-- [추가] 연필 아이콘 -->
-        <div class="care-card-body"><!-- 관찰 메모 내용 시작 -->
+        <!-- 저장 버튼을 누르면 관찰 메모를 care_status 함수에 전달 -->
+        <!-- 저장 폼의 가로 폭 제한을 해제하여 전체 영역 사용 -->
+        <form class="observation-form" method="post" action="{% url 'community:care_status' %}" style="width:100%; max-width:none;">
+            {% csrf_token %}
+        <!-- 입력 카드 목록의 가로 폭 제한 해제 -->
+        <ol class="care-editorial-list care-original-copy"
+            style="display:block; width:100%; max-width:none;"><!-- 카드 목록 시작 -->
+        <!-- 입력 카드가 전체 가로 폭을 사용하도록 설정 -->
+        <li class="care-card-item"
+            style="width:100%; max-width:none; box-sizing:border-box;"><!-- 카드 시작 -->
+
+        <!-- [추가] 관찰 메모 입력 영역 왼쪽에 연필 아이콘 표시 -->
+        <span class="care-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+
+        <!-- 관찰 메모 내용 영역이 카드 내부의 남은 가로 공간을 사용 -->
+        <div class="care-card-body" style="flex:1; min-width:0;"><!-- 관찰 메모 내용 시작 -->
         <label for="observation">오늘의 관찰 메모</label>
+
+        <!-- 입력창의 가로 폭을 확대하고 기존 200자 제한 유지 -->
         <textarea id="observation" name="observation" rows="4" maxlength="200"
+                style="width:100%; max-width:none; box-sizing:border-box;"
                 placeholder="예: 오늘은 평소보다 자주 보챘어요." required>{{ observation }}</textarea>
 
         <!-- 글을 입력하면 나타나는 이모티콘 (한 줄에 10개씩) -->
@@ -70,91 +82,125 @@
         {% endif %}
         </div><!-- 관찰 메모 내용 끝 -->
         </li><!-- 카드 끝 -->
-        </ol><!-- 카드 목록 끝 -->
-        <button type="submit">저장</button>
-    </form>
+        </ol><!-- 카드 목록 끝: 누락된 종료 태그 추가 -->
 
-    {% if note %}
-    <section class="observation-detail">
-        <h2>육아 일기 상세보기</h2>
-        <p>{{ note.created_at|date:"Y.m.d H:i" }}</p>
-        <div style="white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; background: #f7faf5;">{{ note.body }}</div>
-        <p><a href="{% url 'community:care_status' %}">목록으로 돌아가기</a></p>
-    </section>
-    {% endif %}
-    
-    <section class="observation-history" aria-labelledby="observation-history-title">
-        <h2 id="observation-history-title">저장한 관찰 메모</h2>
-        {# 로그인한 회원이 작성한 메모를 저장 시각과 함께 보여 줌. #}
-        <ul>
-            {% for note in notes %}
-                <li>
-                    <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y.m.d H:i" }}</time>
-                    
-                    <!-- 글을 클릭하면 상세 화면으로 이동 -->
-                    <p class="note-title">
-                        <a href="{% url 'community:care_status_detail' note.pk %}"
-                            style="display: block; font-weight: bold; color: #2b593f;">
-                            {{ note.body|truncatechars:60 }}
-                        </a>
+        <!-- 저장 버튼을 카드 목록 밖의 오른쪽에 배치 -->
+        <div style="display:flex; justify-content:flex-end; width:100%;">
+            <button type="submit">저장</button>
+        </div>
+        </form><!-- 관찰 메모 저장 폼 끝 -->
+
+<!-- 저장한 관찰 메모 영역: 전체 가로 폭 사용 -->
+<section class="observation-history" aria-labelledby="observation-history-title"
+    style="width:100%; max-width:none; margin-top:20px; padding-top:16px; border-top:1px solid #d7dfd2;">
+
+    <h2 id="observation-history-title">저장한 관찰 메모</h2>
+    {# 로그인한 회원이 작성한 메모를 저장 시각과 함께 보여 줌. #}
+
+    <!-- 목록을 세로로 배치하고 카드 사이에 10px 간격 지정 -->
+    <ul style="display:block; width:100%; max-width:none; padding:0;">
+
+        {% for note in notes %}
+
+            <!-- 관찰 메모 카드 시작: 가로 폭을 전체 영역에 맞춤 -->
+            <li style="width:100%; max-width:none; box-sizing:border-box; margin-bottom:10px;">
+
+                <!-- 관찰 메모 작성 날짜 표시 -->
+                <time datetime="{{ note.created_at|date:'c' }}">
+                    {{ note.created_at|date:"Y.m.d H:i" }}
+                </time>
+
+                {% if note.body|length > 60 %}
+
+                    <!-- 긴 문장은 처음에 60자 기준으로 줄여서 표시 -->
+                    <p class="note-title" id="note-short-{{ note.pk }}"
+                        style="margin:8px 0; color:#222; overflow-wrap:anywhere;">
+                        {{ note.body|truncatechars:60 }}
                     </p>
-                    <!--저장 폼과 별도로 이 메모의 번호를 삭제 주소에 전달-->
+
+                    <!-- 전체 문장은 처음에 숨기고 클릭하면 카드 내부에 표시 -->
+                    <p class="note-title" id="note-full-{{ note.pk }}"
+                        style="display:none; margin:8px 0; color:#222; white-space:pre-wrap; overflow-wrap:anywhere;">{{ note.body }}</p>
+
+                {% else %}
+
+                    <!-- 짧은 문장은 전체 내용을 바로 표시 -->
+                    <p class="note-title"
+                        style="margin:8px 0; color:#222; white-space:pre-wrap; overflow-wrap:anywhere;">{{ note.body }}</p>
+
+                {% endif %}
+
+                <!-- 전체 내용 보기와 삭제 버튼을 같은 줄에 배치 -->
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+
+                    <div>
+                        {% if note.body|length > 60 %}
+
+                            <!-- 긴 문장에만 전체 내용 보기 버튼 표시 -->
+                            <!-- note.pk로 클릭한 관찰 메모를 구분 -->
+                            <button type="button"
+                                onclick="toggleNote('{{ note.pk }}', this)"
+                                style="background:transparent; border:0; color:#315522; padding:0; cursor:pointer; font-size:14px; font-weight:normal;">
+                                전체 내용 보기
+                            </button>
+                        {% endif %}
+                    </div>
+
+                    <!-- 기존 관찰 메모 삭제 기능 유지 -->
                     <form class="observation-delete" method="post"
-                            action="{% url 'community:care_status_delete' note.pk %}"
-                            onsubmit="return confirm('이 관찰 메모를 삭제할까요?');">
+                        action="{% url 'community:care_status_delete' note.pk %}"
+                        onsubmit="return confirm('이 관찰 메모를 삭제할까요?');"
+                        style="margin:0;">
+
                         {% csrf_token %}
                         <button type="submit">삭제</button>
+
                     </form>
-                </li>
-            {% empty %}
-                <li>아직 저장한 관찰 메모가 없어요.</li>
-            {% endfor %}
-        </ul>
-    </section>
-</section>
+                </div>
+
+            </li><!-- 관찰 메모 카드 끝 -->
+
+        {% empty %}
+            <li>아직 저장한 관찰 메모가 없어요.</li>
+        {% endfor %}
+
+    </ul>
+</section><!-- 저장한 관찰 메모 영역 끝 -->
 
 <script>
     // 1. HTML에서 텍스트 입력창(#observation)과 이모지 영역(#mood-picker-wrap)을 찾아 변수에 담음
     var obsBox = document.getElementById('observation');
     var moodWrap = document.getElementById('mood-picker-wrap');
 
-    // 2. 페이지가 처음 열렸을 때 입력창에 이미 글자가 들어있다면(예: 저장 실패 후 돌아왔을 때) 이모지 창을 강제로 보여줌
-    if (obsBox.value.trim().length > 0) {
-        moodWrap.style.setProperty('display', 'block', 'important');
-    }
+    // 육아 일기의 전체 내용 보기 및 접기 기능
+    // noteId: 클릭한 관찰 메모의 고유 번호
+    // button: 클릭한 전체 내용 보기 버튼
+    function toggleNote(noteId, button) {
 
-    // 3. 입력창에 글자를 쓰거나 지울 때마다 실행되는 이벤트
-    obsBox.addEventListener('input', function () {
-        // 앞뒤 공백을 뺀 실제 글자가 1글자라도 입력되었다면
-        if (obsBox.value.trim().length > 0) {
-            // 숨겨져 있던 이모지 창을 강제(important)로 화면에 표시함
-            moodWrap.style.setProperty('display', 'block', 'important');
+        // 해당 메모의 짧은 문장과 전체 문장을 각각 가져옴
+        var shortNote = document.getElementById('note-short-' + noteId);
+        var fullNote = document.getElementById('note-full-' + noteId);
+
+        // 전체 문장이 숨겨져 있는 경우
+        if (fullNote.style.display == 'none') {
+
+            // 짧은 문장을 숨기고 전체 문장을 표시
+            shortNote.style.display = 'none';
+            fullNote.style.display = 'block';
+
+            // 버튼 문구를 접기로 변경
+            button.textContent = '접기';
+
         } else {
-            // 입력했던 글자를 전부 지워서 빈 칸이 되면 다시 강제로 숨김
-            moodWrap.style.setProperty('display', 'none', 'important');
+
+            // 전체 문장을 숨기고 짧은 문장을 다시 표시
+            fullNote.style.display = 'none';
+            shortNote.style.display = 'block';
+
+            // 버튼 문구를 전체 내용 보기로 변경
+            button.textContent = '전체 내용 보기';
         }
-    });
-
-    // 4. 모든 이모지 버튼(.mood-btn)을 찾아 각각 클릭 이벤트를 연결함
-    document.querySelectorAll('.mood-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            // 현재 입력된 글자 수 + 선택한 이모지 길이가 300자 이하일 때만 실행 (최대 글자 수 제한)
-            {% comment %} if (obsBox.value.length + btn.dataset.emoji.length <= 300) { {% endcomment %}
-            if (obsBox.value.length + btn.dataset.emoji.length <= 200) {
-                // 기존에 적힌 글자 뒤에 클릭한 버튼의 이모지(data-emoji 값)를 이어 붙임
-                obsBox.value += btn.dataset.emoji;
-            }
-            // 버튼을 누른 뒤에도 바로 키보드로 이어서 타이핑할 수 있도록 입력창에 다시 커서를 깜빡이게 함
-            obsBox.focus();
-        });
-    });
-
-</script>
-
-<script>
-    // 1. HTML에서 텍스트 입력창(#observation)과 이모지 영역(#mood-picker-wrap)을 찾아 변수에 담음
-    var obsBox = document.getElementById('observation');
-    var moodWrap = document.getElementById('mood-picker-wrap');
+    }
 
     // 2. 페이지가 처음 열렸을 때 입력창에 이미 글자가 들어있다면(예: 저장 실패 후 돌아왔을 때) 이모지 창을 강제로 보여줌
     if (obsBox.value.trim().length > 0) {
@@ -187,5 +233,5 @@
         });
     });
 </script>
+</section><!-- [추가] 육아 일기 화면 전체 영역 종료 -->
 {% endblock %}
-굴

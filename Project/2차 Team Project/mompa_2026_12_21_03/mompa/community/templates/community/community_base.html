@@ -1,14 +1,22 @@
-{% extends "base.html" %}
+{% extends "home/base.html" %}
 {% load static %}
-{% block title %}{{ post.title|default:"게시글" }} | MOMPA{% endblock %}
+{% block title %}커뮤니티 | MOMPA{% endblock %}
 
-{# base.html의 app_css 블록에 커뮤니티 전용 CSS와 최신 가이드 덮어쓰기 스타일 연결 #}
-{% block app_css %}
+{% block extra_css %}
+<!-- 커뮤니티 공통 CSS 연결 -->
 <link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-12">
+
 <style>
-    /* 기존 community.css 위에 최신 가이드(v2.0) 레이아웃·카드 규격만 덮어씀 */
-    .hr-community .layout { grid-template-columns:190px minmax(0,1fr); }
+    /* 기존 커뮤니티 레이아웃 유지 */
+    .hr-community .layout {display:grid; grid-template-columns:190px minmax(0,1fr);}
     .hr-community .board, .hr-community .side-panel { background:#fff; border-color:#e0e4db; border-radius:13px; }
+
+    /* 게시판 표 디자인 */
+    .community-board-table { width:100%; border-collapse:collapse; }
+    .community-board-table th, .community-board-table td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; }
+    .community-board-table th { color:var(--muted); font-size:13px; }
+    .community-board-table th:first-child, .community-board-table td:first-child { width:56px; }
+
     @media (max-width:780px) { .hr-community .layout { grid-template-columns:minmax(0,1fr); } }
 </style>
 {% endblock %}
@@ -19,7 +27,7 @@
     {% if post %}
     <h1>{{ post.title }}</h1><!-- 제목을 먼저 크게 표시 -->
     <!-- 분류, 작성자(DB 설계도의 name 우선, 없으면 아이디), 내 글 표시, 작성 시각을 한 줄로 표시 -->
-    <p><small>[{{ post.category }}] 작성자: {{ post.author.nickname|default:post.author.nickname }}{% member.pk == post.author_id %} (내 글){% endif %} · {{ post.created_at|date:"Y.m.d H:i" }}</small></p>
+    <p><small>[{{ post.category }}] 작성자: {{ post.author.nickname|default:post.author.nickname }}{% if member.pk == post.author_id %} (내 글){% endif %} · {{ post.created_at|date:"Y.m.d H:i" }}</small></p>
     <!-- 게시글 본문 출력 (줄바꿈 유지) -->
     <div>{{ post.body|linebreaksbr }}</div>
 
