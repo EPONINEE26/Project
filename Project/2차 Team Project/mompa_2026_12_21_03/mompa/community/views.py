@@ -17,7 +17,7 @@ from pathlib import Path
 
 from django.http import JsonResponse
 import urllib.request
-from django.core.paginator import Paginator  
+from django.core.paginator import Paginator
 from .ai_counselor import get_ai_counsel_reply
 
 import re  # 글자에서 특수문자, 숫자 제거 및 개인정보 패턴 검사용 도구 불러오기
@@ -30,6 +30,7 @@ POLICY_BANNED_WORDS = {
     '불법/스팸': ['바카라', '토토', '카지노', '성인사이트', '야동', '원금보장', '텔레그램문의'],
     '폭력/자해': ['자살해라', '죽여버린다', '칼부림', '살인예고'],
 }
+
 
 # 2. 개인정보 유출 방지용 패턴 (게시판/댓글에 전화번호, 주민등록번호를 직접 적어 공개하는 사고 차단)
 # [차단 목적]
@@ -46,13 +47,14 @@ PRIVACY_PATTERNS = {
     '주민등록번호': r'\d{6}[-\s.]?[1-4]\d{6}',           # 앞 6자리 + 뒷자리 첫 숫자(1~4) + 나머지 6자리 패턴
 }
 
+
 # 금지어 및 개인정보 노출 검사 함수
 def check_community_policy(request):
     # 사용자가 입력한 모든 텍스트(제목, 본문, 댓글 등)를 하나로 합침
     # CSRF 토큰 같은 숨은 값은 빼고 제목과 본문(댓글)만 검사
     # all_text = ' '.join(request.POST.values())
     all_text = request.POST.get('title', '') + ' ' + request.POST.get('body', '')
-    
+
     # [^가-힣a-zA-Z] : 한글과 영어 알파벳을 제외한 나머지(띄어쓰기, 점, 숫자, 특수문자)를 전부 지움
     # 예: "씨.발" 또는 "씨1발" -> "씨발"로 변환하여 우회 차단
     cleaned_text = re.sub(r'[^가-힣a-zA-Z]', '', all_text).lower()
@@ -77,6 +79,7 @@ def check_community_policy(request):
     # 아무 위반 사항이 없으면 통과
     return None
 
+
 # 메인 프로젝트의 로그인 세션을 이용한 실제 회원 조회 함수
 def get_member(request):
     # 회원 로그인 시 세션에 저장된 회원 고유 번호 조회
@@ -95,9 +98,11 @@ def get_member(request):
     # 조회된 실제 회원 객체 반환
     return member
 
+
 def community(request):
     # 커뮤니티 메인 화면(게시글 목록/검색/페이징)은 아래 community_home 뷰가 실제 처리
     return community_home(request)
+
 
 def care_support(request):
     # 로그인 세션을 이용한 실제 회원 정보 조회
@@ -108,6 +113,7 @@ def care_support(request):
     # 상담 기관 안내 화면 출력
     return render(request, 'care/support.html')
 
+
 def care_clinics(request):
     # 로그인 세션을 이용한 실제 회원 정보 조회
     member = get_member(request)
@@ -116,6 +122,7 @@ def care_clinics(request):
         return redirect('member:login')
     # 소아 진료 안내 화면 출력
     return render(request, 'care/clinics.html')
+
 
 @require_POST
 def ai_counsel_chat(request):
@@ -127,8 +134,36 @@ def ai_counsel_chat(request):
         return JsonResponse(
             {"reply": "로그인 후 이용해 주세요."},
             status=401
-        )   
-        
+        )
+
+    # ==================================================
+    # AI 상담 종료 버튼 처리
+    # ==================================================
+
+    # ai_counsel.html에서 전달한 상담 종료 요청인지 확인
+    # 일반 질문이 아닌 종료 요청이므로 질문 글자 수 검사보다 먼저 처리
+    if request.POST.get("action") == "end_counsel":
+
+        # AI 상세 상담 진행 상태 종료
+        request.session["is_openai_mode"] = False
+
+        # '네'라는 답변을 기다리는 상태 종료
+        request.session["waiting_yes"] = False
+
+        # 이전 상담에서 저장한 주제 초기화
+        request.session["saved_topic"] = None
+
+        # 회원 로그인 세션은 유지하고 AI 상담 관련 상태만 초기화
+        # OpenAI API를 호출하지 않고 상담 종료 결과를 HTML로 전달
+        return JsonResponse({
+            "topic": "counsel_end",
+            "reply": "AI 상담이 종료되었습니다."
+        })
+
+    # ==================================================
+    # AI 상담 종료 버튼 처리 끝
+    # ==================================================
+
     # 1. 화면에서 부모님이 입력한 질문 글자 꺼내오기
     if request.content_type == "application/json":
         try:
@@ -208,11 +243,11 @@ def ai_counsel_chat(request):
             length = max(
                 (len(term) for term in (key, *aliases.get(key, ())) if term and term in cleaned_q),
                 default=0,
-            )  
+            )
             if length:
                 matches.append(length)
         score = (max(matches, default=0), sum(matches))
-        if score > best_score:  
+        if score > best_score:
             best_topic, best_item, best_score = topic, item, score
 
     # [경우 D] JSON 파일에서 요약본을 찾았을 때 -> 요약본 보여주고 메모장에 "'네' 대답 기다림(True)" 기록
@@ -222,7 +257,7 @@ def ai_counsel_chat(request):
 
         intro_msg = "먼저 검증된 공식 데이터 내에서 안내해 드리겠습니다.\n\n"
         # '네' 버튼과 함께 보일 질문
-        outro_msg = "\n\n더 상세한 상담을 원하세요?"  
+        outro_msg = "\n\nAI 상담을 원하시면 '네'라고 입력해 주세요"
 
         return JsonResponse({
             "topic": best_topic,
@@ -236,9 +271,18 @@ def ai_counsel_chat(request):
             "link_title": best_item["url_title"],
             "link_url": best_item["url"],
         })
+
     # JSON 파일에 없는 질문일 때 -> 메모장에 "OpenAI 상담 켜짐(True)" 기록 후 바로 AI 답변
     request.session["waiting_yes"] = False
-    request.session["is_openai_mode"] = False  # 다음 질문도 DB를 먼저 검색
+
+    # 기존에는 False로 설정하여 다음 질문도 DB를 먼저 검색했음
+    # 상담 종료 버튼을 누르기 전까지 AI 상담 상태를 유지하도록 True로 변경
+    # request.session["is_openai_mode"] = False  # 다음 질문도 DB를 먼저 검색
+    request.session["is_openai_mode"] = True
+
+    # 등록 자료에 없는 질문이므로 이전에 저장된 DB 상담 주제 초기화
+    request.session["saved_topic"] = None
+
     ai_reply = get_ai_counsel_reply(raw_question)
 
     return JsonResponse({
@@ -248,6 +292,7 @@ def ai_counsel_chat(request):
         "source": "OpenAI 기반 아기케어 AI 상담",
     })
 
+
 def ai_counsel(request):
     # 로그인 세션을 이용한 실제 회원 정보 조회
     member = get_member(request)
@@ -255,21 +300,22 @@ def ai_counsel(request):
     # 비로그인 회원의 AI 상담 화면 접근 차단
     if not member:
         return redirect('member:login')
-    
+
     # AI 상담 화면을 열 때는 AI를 부르지 않고 상담 상태만 초기화
     request.session["is_openai_mode"] = False  # AI 상담 모드 끔
     request.session["waiting_yes"] = False     # '네' 대답을 기다리지 않음
     request.session["saved_topic"] = None      # 이전 상담 주제 지움
     return render(request, "care/ai_counsel.html")  # 상담 화면 표시
-        
+
+
 def care_development(request):
     # 로그인 세션을 이용한 실제 회원 정보 조회
     member = get_member(request)
 
     # 비로그인 회원의 발달 체크 화면 접근 차단
     if not member:
-        return redirect('member:login')    
-    
+        return redirect('member:login')
+
     # 사용자가 '확인' 버튼을 눌러 데이터를 전송(POST)했을 때 처리
     if request.method == 'POST':
         # HTML <select>에서 선택한 월령대(age)와 관찰 영역(area) 값을 공백 제거 후 추출
@@ -279,7 +325,7 @@ def care_development(request):
         # 허용된 월령대 및 관찰 영역인지 검증 (하이픈 '-'과 물결표 '~' 표기 모두 허용하여 입력 오류 방어)
         # 서비스에서 정상적으로 인정해 주는 월령 목록
         valid_ages = ['0-5개월', '6-11개월', '12-23개월', '24개월 이상', '0~5개월', '6~11개월', '12~23개월']
-        
+
         # 만약 사용자가 보낸 age가 위 목록에 없으면(not in) 에러 화면으로 보냄
         if age not in valid_ages or area not in ['움직임', '소통', '놀이']:
             return render(request, 'care/development.html', {'error': True})
@@ -316,7 +362,7 @@ def care_status(request):
 
     observation = ''
     error = ''
-    
+
     if request.method == 'POST':
         # HTML 입력칸의 내용을 읽고 빈칸과 글자 수를 검사
         observation = request.POST.get('observation', '').strip()
@@ -346,6 +392,7 @@ def care_status(request):
         'notes': notes,
     })
 
+
 # 육아 일기 상세보기
 def care_status_detail(request, note_id):
     # 각 기능에서 로그인 여부와 작성자를 확인
@@ -366,10 +413,11 @@ def care_status_detail(request, note_id):
     # 가져온 육아 일기(상세)와 목록을 함께 전달
     # 목록(notes)을 안 넘기면 상세 화면에서 목록이 사라지므로 함께 전달
     context = {
-        'note': note,        
+        'note': note,
         'notes': BabyObservation.objects.filter(child__member=member).order_by('-created_at', '-id'),
     }
     return render(request, 'care/status.html', context)
+
 
 @require_POST # 확인'이나 '전송' 버튼을 눌러서 데이터를 보낼 때만 문을 열어주겠다"는 뜻
 def care_status_delete(request, note_id):
@@ -386,8 +434,10 @@ def care_status_delete(request, note_id):
     note.delete()
     return redirect('community:care_status')
 
+
 CATEGORIES = ['고민상담', '육아일상', '추천·후기', '동네소통']
 SEARCH_FIELDS = {'title': '제목', 'body': '내용', 'all': '제목 + 내용'}
+
 
 def community_home(request):
     # 각 기능에서 로그인 여부와 작성자를 확인
@@ -412,7 +462,7 @@ def community_home(request):
     # mine = request.GET.get('mine') == '1' and request.user.is_authenticated
     mine = request.GET.get('mine') == '1' and member is not None
 
-    # 최근에 등록한 글을 위에 놓고 조건이 있으면 목록을 좁힘
+    # 최근에 등록한 글을 위에 놓고 조건에 맞으면 목록을 좁힘
     posts = CommunityPost.objects.order_by('-id')
     if category in CATEGORIES:
         posts = posts.filter(category=category)
@@ -420,7 +470,7 @@ def community_home(request):
         if search_field == 'body':
             posts = posts.filter(body__icontains=query)
         elif search_field == 'all':
-            # 검색어가 제목과 본문 중 한 곳에라도 들어 있는 글을 찾음
+            # 제목과 본문 중 한 곳에라도 들어 있는 글을 찾음
             posts = posts.filter(Q(title__icontains=query) | Q(body__icontains=query))
         else:
             posts = posts.filter(title__icontains=query)
@@ -433,7 +483,7 @@ def community_home(request):
     # 조건에 맞는 글을 다 걸러낸 뒤 10개씩 페이지를 나눔
     paginator = Paginator(posts, 10)
     posts = paginator.get_page(request.GET.get("page"))
-    
+
     number = paginator.count - posts.start_index() + 1   # 이 페이지 첫 번호
     for post in posts:
         post.no = number
@@ -453,11 +503,12 @@ def community_home(request):
     }
     return render(request, 'community/community.html', context)
 
+
 def community_write(request):
     # 각 기능에서 로그인 여부와 작성자를 확인
     # 로그인 세션을 이용한 실제 작성자 정보 조회
     member = get_member(request)
-        
+
     # 로그인한 회원이 작성한 글만 저장
     # 비로그인 회원의 게시글 작성 차단 및 로그인 화면 이동
     if not member:
@@ -474,17 +525,18 @@ def community_write(request):
             blocked = check_community_policy(request)
             if blocked:
                 return blocked
-            
+
             post = CommunityPost.objects.create(
                 author=member, category=category, title=title, body=body
             )
             return redirect('community:community')
-        
+
         # 검증에 실패해도 수정할 수 있도록 입력한 내용을 다시 전달
         context = {'categories': CATEGORIES, 'error': '분류, 제목, 내용을 확인해 주세요.',
                 'submitted_category': category, 'submitted_title': title, 'submitted_body': body}
         return render(request, 'community/write.html', context)
     return render(request, 'community/write.html', {'categories': CATEGORIES})
+
 
 def community_post(request, pk):
     # 각 기능에서 로그인 여부와 작성자를 확인
@@ -506,12 +558,12 @@ def community_post(request, pk):
             return redirect('member:login')
 
         body = request.POST.get('body', '').strip()
-        
+
         if body and len(body) <= 300:
             blocked = check_community_policy(request)
             if blocked:
                 return blocked
-                            
+
             # 작성자 칸에는 Member만 저장
             # 게시글 번호와 로그인 회원을 연결하여 댓글 저장
             CommunityComment.objects.create(
@@ -520,7 +572,7 @@ def community_post(request, pk):
 
             # 댓글 저장 후 기존 게시글 상세 화면으로 이동
             return redirect('community:community_post', pk=pk)
-            
+
         error = '댓글을 1자 이상 300자 이내로 입력해 주세요.'
 
     context = {
@@ -530,8 +582,9 @@ def community_post(request, pk):
         'submitted_comment': body,
         # 상세 화면이 로그인 여부를 판단해야 함
         'member': member,
-        }
+    }
     return render(request, 'community/post.html', context)
+
 
 @require_POST
 def community_comment_delete(request, pk, comment_id):
@@ -571,9 +624,9 @@ def community_post_delete(request, pk):
     # post = get_object_or_404(CommunityPost, pk=pk, author=request.user)
     # 본인 글인지 팀 회원으로 비교
     post = get_object_or_404(CommunityPost, pk=pk, author=member)
-    
+
     # 게시글에 달린 댓글들을 먼저 삭제한 뒤 게시글 본문을 삭제 (에러 방지)
     CommunityComment.objects.filter(post=post).delete()
     post.delete()
-    
+
     return redirect('community:community')
