@@ -17,7 +17,6 @@ class CommunityPost(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
-    # 지정하지 않으면 Django가 앱 이름과 모델 이름을 조합하여 테이블 이름을 자동으로 생성
     # 게시글 모델의 추가 설정 정의
     class Meta:
         # Django의 기본 테이블명 대신 DB 설계도의 community_post 테이블명 지정
@@ -31,9 +30,9 @@ class CommunityComment(models.Model):
     author = models.ForeignKey(Member, on_delete=models.CASCADE, db_column='member_id')
     body = models.TextField(db_column='content')
     post = models.ForeignKey(CommunityPost, on_delete=models.PROTECT)
+
     created_at = models.DateTimeField(auto_now_add=True)
 
-    # 지정하지 않으면 Django가 앱 이름과 모델 이름을 조합하여 테이블 이름을 자동으로 생성
     # 댓글 모델의 추가 설정 정의
     class Meta:
         # Django의 기본 테이블명 대신 DB 설계도의 community_comment 테이블명 지정
@@ -50,7 +49,6 @@ class BabyObservation(models.Model):
     body = models.CharField(max_length=200, db_column='condition_note')
     created_at = models.DateTimeField(auto_now_add=True, db_column='recorded_at')
 
-    # 지정하지 않으면 Django가 앱 이름과 모델 이름을 조합하여 테이블 이름을 자동으로 생성
     # 아기 상태 기록 모델의 추가 설정 정의
     class Meta:
         # Django의 기본 테이블명 대신 DB 설계도의 baby_status 테이블명 지정

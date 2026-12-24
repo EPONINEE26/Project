@@ -12,9 +12,12 @@
     - (참고: 처음부터 JSON 파일에 없는 질문일 경우에는 `matched_topic`이 비어 있으므로 `[지식 데이터]` 자리에 자동으로 "없음"이 들어갑니다.)
     """
 
+import os  # .env에 등록된 환경변수 가져오기
 import json
 from openai import OpenAI
-from django.conf import settings
+from pathlib import Path
+# 환경변수 불러오기 및 .env 파일의 등록 항목 확인
+from dotenv import load_dotenv, dotenv_values
 
 # OpenAI(AI 상담사)에게 미리 알려주는 행동 수칙과 안전 규칙
 SYSTEM_PROMPT = """당신은 영유아 보호자를 돕는 한국어 육아·건강 정보 안내 도우미입니다. 의사가 아니며 진단, 처방, 약 이름·용량 안내는 하지 않습니다. 아래 [지식 데이터]가 제공되면 그 내용을 최우선 근거로 활용하고, [지식 데이터]가 비어 있거나 상세 상담 요청인 경우에도 공신력 있는 일반 영유아 육아·보건 상식 범위 안에서 안전하게 안내하세요.
@@ -51,22 +54,54 @@ SYSTEM_PROMPT = """당신은 영유아 보호자를 돕는 한국어 육아·건
 4) 참고한 [지식 데이터]의 출처가 있다면 한 줄로 씁니다.
 5) 마지막 줄에 다음 문장을 씁니다: "이 안내는 참고용이며 의료진의 진료를 대신할 수 없습니다. 아기 상태가 걱정되면 병원이나 119에 연락하세요."
 
-[지식 데이터]
+[지식 데이터]    
 {matched_topic_json}
 """
 # ↑ 위 [지식 데이터]와 {matched_topic_json} 설명:
 # - [지식 데이터]: OpenAI에게 "여기서부터는 우리가 검증한 공식 데이터야"라고 알려주는 제목표.
 # - {matched_topic_json}: community/parenting_knowledge_db.json에서 찾은 공식 데이터(제목, 요약, 가이드, 출처)가 아래 get_ai_counsel_reply() 함수 실행 시 자동으로 끼워 넣어지는 빈칸(자리표시자)
 #   (만약 JSON 파일에 없는 질문일 경우에는 자동으로 "없음"이라는 글자가 채워짐)
-
+    
 def get_ai_counsel_reply(question, history=None, matched_topic=None):
-    # 1. settings.py에 등록된 OpenAI API 키 가져오기
-    api_key = getattr(settings, "OPENAI_API_KEY", "")
+
+    # 프로젝트 기본 폴더 경로 지정
+    BASE_DIR = Path(__file__).resolve().parent.parent   
+
+    # 기존 환경변수보다 .env 파일에 등록된 값을 우선 적용
+    load_dotenv(BASE_DIR / '.env', override=True)
+    # .env 파일에 등록된 변수명만 확인 (API 키 값은 출력하지 않음)
+    print('등록된 변수명:', list(dotenv_values(BASE_DIR / '.env').keys()))
+
+    # 1. settings.py를 거치지 않고 .env에서 API 키 직접 가져오기
+    # API 키를 가져오고 앞뒤에 포함된 공백 제거
+    api_key = os.getenv('OPEN_API_KEY', '').strip()
+
+    # API 키 전체를 노출하지 않고 마지막 4자리만 확인
+    print('API 키 마지막 4자리:', api_key[-4:])
+        
+    # 현재 .env 파일을 찾고 있는 경로 확인
+    print('환경변수 파일 경로:', BASE_DIR / '.env')
+
+    # 해당 경로에 .env 파일이 실제로 존재하는지 확인
+    print('파일 존재 여부:', (BASE_DIR / '.env').exists())
+
+    # API 키의 실제 값을 노출하지 않고 등록 여부만 확인
+    # 실제 API 키 등록 여부 확인
+    print('OPEN_API_KEY 등록 여부:', bool(api_key))       
+    
+    # API 키를 가져오지 못한 경우 오류 메시지 출력
     if not api_key:
-        return "OpenAI API 키가 설정되지 않았습니다. settings.py에 OPENAI_API_KEY를 입력해 주세요."
+        return "OpenAI API 키가 설정되지 않았습니다. .env 파일을 확인해 주세요."
 
     # 2. 가져온 API 키로 OpenAI 연결 준비
     client = OpenAI(api_key=api_key)
+    
+    # OpenAI API 접속 주소 확인
+    print('API 접속 주소:', client.base_url)
+
+    # 별도의 조직 및 프로젝트 설정 존재 여부 확인
+    print('조직 설정 여부:', bool(os.getenv('OPENAI_ORG_ID')))
+    print('프로젝트 설정 여부:', bool(os.getenv('OPENAI_PROJECT_ID')))
 
     # 3. views.py에서 넘겨준 parenting_knowledge_db.json의 해당 주제 데이터를 프롬프트에 넣을 글자로 변환
     topic_text = json.dumps(matched_topic, ensure_ascii=False, indent=2) if matched_topic else "없음"
@@ -85,5 +120,14 @@ def get_ai_counsel_reply(question, history=None, matched_topic=None):
             max_completion_tokens=600,
         )
         return response.choices[0].message.content.strip()
-    except Exception:
+    
+    except Exception as e:
+    # 실제 오류 종류와 상태 코드 확인
+        print('AI 상담 오류 종류:', type(e).__name__)
+        print('AI 상담 오류 상태:', getattr(e, 'status_code', None))
+
+    # 인증 실패의 세부 오류 코드 확인
+        print('AI 상담 세부 오류:', getattr(e, 'code', None))
         return "죄송합니다. 현재 AI 상담 연결이 원활하지 않습니다. 잠시 후 다시 시도해 주세요."
+            
+    

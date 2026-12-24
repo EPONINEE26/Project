@@ -1,29 +1,27 @@
 {% extends "care/care_base.html" %}
 {% block care_content %}
-<section class="care-editorial care-support-page"><!-- 화면 전체 시작 -->
-<header class="care-editorial-header"><!-- 제목 영역 시작 -->
+<section class="care-editorial care-support-page">
+<header class="care-editorial-header">
     <h1>AI 상담</h1>
-        <nav class="care-tabs" aria-label="상담 메뉴"></nav> <!--<img>가 아닌 태그(<nav>, <button> 등)일 때: aria-label="설명" 사용-->
+        <nav class="care-tabs" aria-label="상담 메뉴"></nav> 
     <p class="care-intro">등록된 <strong>육아 안내 자료</strong>에서 관련 항목을 찾습니다. 현재는 키워드로 안내 자료를 조회하는 방식입니다.</p>
-</header>        
+</header>
         <form id="care-question-form" action="{% url 'community:ai_counsel_chat' %}" method="post" class="care-search care-question-form">
             {% csrf_token %}
-            <ol class="care-editorial-list care-original-copy"><!--카드 목록 시작. 카드(Card)는 연관된 정보를 하나로 묶어 담은 둥근 테두리 네모 상자-->
+            <ol class="care-editorial-list care-original-copy">
             <li class="care-card-item"><!-- 카드 시작 -->
-                <span class="care-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><!-- [추가] 연필 아이콘 -->
+                <span class="care-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><!-- 연필 아이콘 -->
                 <div class="care-card-body"><!-- 질문 내용 시작 -->
                     <label for="care-question"><strong>육아 질문</strong></label>
                     <div class="care-search-row">
                         <textarea id="care-question" name="question" rows="3" required maxlength="200" placeholder="예: 야간에 진료하는 병원을 어디에서 찾나요?"></textarea>
                         <button class="button" type="submit">자료 찾기</button>
                     </div>
-                </div><!-- 질문 내용 끝 -->
-            </li><!-- 카드 끝 -->
-            </ol><!-- 카드 목록 끝 -->
+                </div>
+            </li>
+            </ol>
         </form>
 
-        <!-- AI 상담 입력창 아래에 응급 증상 및 119 안내 상자 배치 -->
-        <!-- background: 연한 녹색 배경 / padding: 내부 여백 / border-radius: 모서리 둥글게 -->
         <!-- display:flex: 경고 아이콘과 안내 내용을 가로로 배치 -->
         <div class="care-tip" style="margin-top:16px; background:#F0F4EB; padding:18px; border-radius:8px; display:flex; align-items:flex-start; gap:12px;">
 
@@ -62,6 +60,7 @@
                     응급 상황인지 판단하기 어렵다면 119에 연락하여 안내받으세요.
                     위급한 상황에서는 상담 답변을 기다리지 마세요.
                 </p>
+
                 <!-- 긴급전화 119 번호 안내 박스 유지 -->
                 <!-- 전화 연결 링크를 제거하여 앱 선택 창이 나타나지 않도록 함 -->
                 <span class="button" style="display:inline-block; cursor:default;">긴급전화 119</span>
@@ -70,27 +69,71 @@
 
         <section id="care-result" class="care-result" aria-live="polite" hidden>
             <h3 id="care-result-title">안내 자료</h3>
+
             <!-- pre-line: 글자 속 줄바꿈(\n)을 화면에도 표시해 안내 문장과 DB 설명을 나눔 -->
-            <p id="care-answer" style="white-space: pre-line;"></p>
+            <p id="care-answer" style="white-space:pre-line; line-height:1.5; margin-bottom:8px;"></p>
+
+            <!-- 의료진 진료 관련 참고 안내 문구를 본문과 분리하여 14px로 표시 -->
+            <p id="care-disclaimer" style="font-size:14px; line-height:1.5; margin:12px 0;" hidden></p>
+
+            <!-- 참고 안내 문구와 답변 생성 및 출처 영역을 구분하는 가로선 -->
+            <hr id="care-source-line" style="border:0; border-top:1px solid #D5DED0; margin:16px 0;" hidden>
+
             <details id="care-guide-details" hidden>
                 <summary>자세한 안내</summary>
                 <p id="care-guide-text"></p>
             </details>
-            <p id="care-source" hidden></p>
-            <!-- 안내 자료의 출처 링크 출력: 동일한 id의 중복 사용 방지 -->
+
+            <p id="care-source" style="font-size:14px; line-height:1.5; margin:4px 0;" hidden></p>
+
             <a id="care-answer-link" class="care-text-link" hidden></a>
-        </section>
+
+            <!-- AI 상세 상담에서만 공식 의료정보 확인 영역 표시 -->
+            <div id="ai-source-info" hidden>
+
+                <p style="font-size:14px; line-height:1.5; margin:4px 0;">공식 출처: 확인되지 않음</p>
+
+                <!-- 공식 의료정보 확인 안내 상자 -->
+                <div style="background:#F0F4EB; padding:12px; border-radius:8px; margin-top:8px; line-height:1.5;">
+
+                    <strong>공식 의료정보 확인</strong>
+
+                    <!-- 질병관리청 공식 홈페이지 연결 -->
+                    <p style="margin:4px 0;">
+                        <a href="https://health.kdca.go.kr/healthinfo/" target="_blank" rel="noopener noreferrer">
+                            질병관리청 국가건강정보포털
+                        </a>
+                    </p>
+
+                    <!-- 응급의료포털 공식 홈페이지 연결 -->            
+                    <p style="margin:4px 0;">
+                        <a href="https://www.e-gen.or.kr/egen/main.do" target="_blank" rel="noopener noreferrer">
+                            응급의료포털 E-Gen
+                        </a>
+                    </p>
+
+                    <!-- AI 답변과 공식 의료정보 링크의 차이 안내 -->
+                    <p style="font-size:14px; margin:4px 0 0;">
+                        위 링크는 추가 확인용이며 AI 답변의 직접적인 출처는 아닙니다.
+                    </p>
+
+                </div>
+            </div>  
+        </section>  
+
         <style>
             #care-followup { display: inline-block; vertical-align: middle; }
             #care-followup[hidden], #care-yes-button[hidden] { display: none; }
         </style>
+
         <!-- 상담 질문이 표시되는 상자 -->
-        <p id="care-followup" style="margin-top:16px; padding:14px; border:1px solid #8a9a7a; border-radius:8px; font-weight:bold;" hidden></p>
+        <p id="care-followup" style="margin-top:16px; padding:14px; background-color:#F0F4EB; border:2px solid #5f7a55; color:#2f4a2a; border-radius:8px; font-weight:bold;" hidden></p>
+
         <!-- 클릭하면 AI 상담을 시작하는 버튼
             position:relative + top:8px → 어떤 레이아웃이든 버튼을 8px 아래로 내려 옆 텍스트와 세로 높이를 맞춤. 숫자를 6~12px 사이에서 조절 가능 -->
         <button id="care-yes-button" type="button" class="button"
                 style="position:relative; top:8px; margin-top:0;" hidden>네</button>
-        
+
         <script>
             const form = document.getElementById("care-question-form");
             const result = document.getElementById("care-result");
@@ -101,10 +144,13 @@
             const guideDetails = document.getElementById("care-guide-details");
             const guideText = document.getElementById("care-guide-text");
             const source = document.getElementById("care-source");
+
+            // AI 상세 상담의 공식 의료정보 안내 영역 가져오기
+            const aiSourceInfo = document.getElementById("ai-source-info");
             const followup = document.getElementById("care-followup");
 
 
-            //  yesButton: '네' 버튼 클릭 시 입력창에 '네'를 넣고 전송한 뒤 비움
+            // yesButton: '네' 버튼 클릭 시 입력창에 '네'를 넣고 전송한 뒤 비움
             // hidden = true: 새 검색 때 이전 질문과 '네' 버튼을 숨김
             // if (data.followup): 상담 질문을 받으면 질문과 '네' 버튼을 표시
             const yesButton = document.getElementById("care-yes-button");
@@ -122,45 +168,88 @@
                 guideDetails.hidden = true;
                 guideDetails.open = false;
                 source.hidden = true;
-               // 새로 검색할 때 이전 상담 질문을 숨김 
+                // 새 질문을 보낼 때 가로선을 숨김
+                document.getElementById("care-source-line").hidden = true;
+
+                // 새로운 질문을 입력하면 이전 AI 의료정보 안내 영역 숨기기
+                aiSourceInfo.hidden = true;
+
+                // 새로 검색할 때 이전 상담 질문을 숨김
                 followup.hidden = true;
                 yesButton.hidden = true;
                 answer.textContent = "등록 자료를 찾고 있습니다.";
                 button.disabled = true;
+
                 try {
                     const response = await fetch(form.action, {
                         method: "POST",
                         body: new FormData(form)
                     });
+
                     if (!response.ok && response.status !== 400) {
                         throw new Error("request failed");
                     }
+
                     const data = await response.json();
-                    // 응답은 HTML로 해석하지 않고 텍스트로 표시
+
+                // 응답은 HTML로 해석하지 않고 텍스트로 표시
+                // AI 상세 상담 답변의 불필요하게 많은 빈 줄만 제거
+                // 세 번 이상의 연속 줄바꿈만 줄이고 단락 사이 빈 줄 하나는 유지                
+                // g: 답변 전체에서 해당하는 줄바꿈을 모두 찾음
+                // replace: 찾은 연속 줄바꿈을 두 번의 줄바꿈으로 변경
+                // \n\n: 단락 사이에 빈 줄 하나를 유지하여 내용을 구분
+                if (data.topic == "ai_counsel") {
+                    answer.textContent = data.reply.replace(/\n{3,}/g, "\n\n");
+                } else {
+                    // JSON에 등록된 안내 자료는 기존 문장 간격 유지
                     answer.textContent = data.reply;
-                    resultTitle.textContent = data.title || "안내 자료";
+                }
+
+                resultTitle.textContent = data.title || "안내 자료";
+
                     if (data.guide) {
                         guideText.textContent = data.guide;
                         guideDetails.hidden = false;
                     }
-                    if (data.source) {
+
+                    // AI 상세 상담인 경우 답변 생성 방식과 공식 의료정보 표시
+                    if (data.topic == "ai_counsel") {
+                        source.textContent = "답변 생성: OpenAI 기반 아기케어 AI 상담";
+                        source.hidden = false;
+
+                        // 공식 의료정보 확인 영역 표시
+                        aiSourceInfo.hidden = false;
+                        // AI 답변이면 본문과 출처 사이의 가로선을 표시
+                        document.getElementById("care-source-line").hidden = false;
+                    }
+
+                    // JSON에 등록된 자료인 경우 기존 공식 출처 표시
+                    else if (data.source) {
                         source.textContent = "출처: " + data.source;
                         source.hidden = false;
                     }
+
                     if (data.link_url) {
                         link.href = data.link_url;
                         link.textContent = data.link_title;
                         link.hidden = false;
                     }
-                
-                // 서버가 상담 질문을 보낸 경우에만 실행 
-                // followup.textContent: 받은 질문 글자를 상자에 넣음 
-                // followup.hidden = false: 숨긴 상자를 화면에 표시 
+
+                    // 서버가 상담 질문을 보낸 경우에만 실행
+                    // followup.textContent: 받은 질문 글자를 상자에 넣음
+                    // followup.hidden = false: 숨긴 상자를 화면에 표시
                     if (data.followup) {
                         followup.textContent = data.followup;
                         followup.hidden = false;
                         yesButton.hidden = false;
-                    }            
+                    }
+
+                    // AI 답변이면 몇 번째 질문이든 이어서 입력하라는 상자를 표시
+                    if (data.topic === "ai_counsel") {
+                        followup.textContent = "💬 더 궁금한 점은 질문 칸에 이어서 입력하고 '자료 찾기'를 눌러 주세요.";
+                        followup.hidden = false; // 숨긴 상자를 보여줌
+                        document.getElementById("care-question").value = ""; // 다음 질문을 쓰도록 입력창을 비움
+                    }
 
                 } catch {
                     answer.textContent = "자료를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
@@ -168,6 +257,6 @@
                     button.disabled = false;
                 }
             });
-        </script>       
+        </script>
 </section>
 {% endblock %}

@@ -3,7 +3,7 @@
 {% block title %}{{ post.title|default:"게시글" }} | MOMPA{% endblock %}
 
 {% block extra_css %}
-{{ block.super }}<!-- 상위 템플릿의 CSS 유지 -->
+{{ block.super }}
 <link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-12">
 <style>
     /* 기존 community.css 위에 최신 가이드(v2.0) 2단 레이아웃·카드 규격 적용 */
@@ -34,9 +34,7 @@
 {% endblock %}
 
 {% block content %}
-<!--새 CSS는 community-scope 안에서만 적용-->
 <div class="community-scope community-wrap">
-    {# 좌측 메뉴: 주제별 보기 및 아기케어 메뉴 유지 #}
     <div class="community-side">
         <aside class="panel">
             <h2>주제별 보기</h2>
@@ -60,13 +58,12 @@
         </aside>
     </div>
 
-    {# 우측 메인 영역: 게시글 카드 + 댓글 카드 #}
     <div class="community-main">
         {% if post %}
         <!-- 1. 게시글 본문 카드 -->
         <article class="panel">
             <span class="badge">{{ post.category }}</span>
-            <h1 class="post-title">{{ post.title }}</h1><!-- 제목 표시 -->
+            <h1 class="post-title">{{ post.title }}</h1>
             <!-- 작성자(DB의 name 우선, 없으면 아이디), 내 글 표시, 작성 시각 -->
             <p class="meta">작성자: {{ post.author.nickname|default:post.author.nickname }}{% if member.pk == post.author_id %} (내 글){% endif %} · {{ post.created_at|date:"Y.m.d H:i" }}</p>
             <!-- 본문 내용 (줄바꿈 유지) -->

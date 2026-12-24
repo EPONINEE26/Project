@@ -1,9 +1,8 @@
 {% extends "home/base.html" %}
 {% load static %}
-{% block title %}커뮤니티 | MOMPA{% endblock %}
+{% block title %}커뮤니티 | MOMPA{% endblock %}  
 
 {% block extra_css %}
-<!-- 커뮤니티 공통 CSS 연결 -->
 <link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-12">
 
 <style>
@@ -25,7 +24,7 @@
 <!--새 CSS는 community-scope 안에서만 적용--> 
 <div class="community-scope hr-community">
     {% if post %}
-    <h1>{{ post.title }}</h1><!-- 제목을 먼저 크게 표시 -->
+    <h1>{{ post.title }}</h1>
     <!-- 분류, 작성자(DB 설계도의 name 우선, 없으면 아이디), 내 글 표시, 작성 시각을 한 줄로 표시 -->
     <p><small>[{{ post.category }}] 작성자: {{ post.author.nickname|default:post.author.nickname }}{% if member.pk == post.author_id %} (내 글){% endif %} · {{ post.created_at|date:"Y.m.d H:i" }}</small></p>
     <!-- 게시글 본문 출력 (줄바꿈 유지) -->
