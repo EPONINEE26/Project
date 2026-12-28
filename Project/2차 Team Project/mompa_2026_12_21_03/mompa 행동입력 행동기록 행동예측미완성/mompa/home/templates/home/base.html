@@ -1,0 +1,248 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}mompa(맘빠){% endblock %}</title>
+{% block extra_css %}
+<link rel='stylesheet' href=/static/home/css/index.css>
+
+{% endblock extra_css %}
+</head>
+<body>
+<header>
+    <div class="head">
+<a class="brand" href="{% if is_logged_in %}{% if has_child %}{% url 'home:demo_with_child' %}{% else %}{% url 'home:demo_no_child' %}{% endif %}{% else %}{% url 'home:index' %}{% endif %}" aria-label="mompa(맘빠) 홈">
+    <img src="{% static 'home/images/logo.png' %}" alt="mompa(맘빠)">
+</a>
+        
+<nav class="nav">
+    {% if is_logged_in and has_child %}
+        <a href="{% url 'record:record_list' %}">기록</a>
+    {% else %}
+        <a href="#" data-placeholder="로그인 및 아이 등록 후 이용할 수 있습니다.">기록</a>
+    {% endif %}
+    <a href="#" data-placeholder="아직 연결되지 않은 기능입니다.">앨범</a>
+    <a href="#" data-placeholder="아직 연결되지 않은 기능입니다.">스토어</a>
+    <a href="#" data-placeholder="아직 연결되지 않은 기능입니다.">커뮤니티</a>
+    <a href="/admin/" >관리자페이지</a>
+</nav>
+        
+{% if is_logged_in %}
+<div class="account">
+    <a title="알림 설정" aria-label="알림 설정" href="#" data-placeholder="알림 기능은 추후 연결됩니다.">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM9.5 20a2.6 2.6 0 0 0 5 0"></path>
+        </svg>
+    </a>
+    <div class="dropdown">
+        <button type="button" id="account-menu-button" aria-expanded="false" aria-controls="account-menu">소윤님 <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+            </svg>
+        </button>
+        <div class="pop" hidden id="account-menu">
+            <a href="{% url 'home:index' %}">로그아웃</a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="account">
+    <a class="btn" href="#" data-placeholder="회원 로그인 기능은 추후 연결됩니다.">로그인</a>
+</div>
+{% endif %}
+    </div>
+</header>
+<main class="wrap {% if show_sidebar %}dashboard{% if not has_child %} dashboard-empty{% endif %}{% else %}{% block full_width_class %}{% endblock %}{% endif %}">
+    <!-- 담당 앱은 content 블록만 작성합니다. -->
+    <section class="{% if show_sidebar %}left{% else %}full-content{% endif %}">
+        {% block content %}{% endblock %}
+    </section>
+    {% if show_sidebar %}
+    <!-- 아이 프로필과 육아 요약을 같은 sticky 컨테이너에 배치 -->
+    <aside class="right" aria-label="아이 프로필 및 오늘의 육아 요약" tabindex="0">
+    <section class="panel profile">
+<div class="phead">
+    <h2>아이 프로필</h2>
+    <a class="outline" style="padding:4px" aria-label="아이 등록" href="#" data-placeholder="아이 등록 기능은 추후 연결됩니다.">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+        </svg>
+    </a>
+</div>
+{% if has_child %}
+<div class="profile-main">
+    <div class="bubble baby">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 4c0-2.4 4.7-2.9 4.7-.3 0 1.4-1.9 2.1-3.8 2.1M5.1 10.1a7 7 0 0 1 13.8 0 2.1 2.1 0 1 1 .1 4.2 7 7 0 0 1-14 0 2.1 2.1 0 1 1 .1-4.2Z"></path>
+            <path d="M9 12h.01m5.99 0h.01M10 16q2 1.7 4 0"></path>
+        </svg>
+    </div>
+    <div>
+        <h3>
+            <span id="profile-name">하루</span>
+            <svg style="width:15px;height:15px;color:#60665e" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+            </svg>
+        </h3>
+        <b id="profile-age">생후 92일</b>
+        <div class="birth" id="profile-birth">2026.09.16 출생</div>
+    </div>
+</div>
+<div class="growth">
+    <div>키<strong id="profile-height">63<small> cm</small>
+        </strong>
+    </div>
+    <div>몸무게<strong id="profile-weight">6.8<small> kg</small>
+        </strong>
+    </div>
+</div>
+{% else %}
+<div class="empty-profile">
+    <div class="bubble baby">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 4c0-2.4 4.7-2.9 4.7-.3 0 1.4-1.9 2.1-3.8 2.1M5.1 10.1a7 7 0 0 1 13.8 0 2.1 2.1 0 1 1 .1 4.2 7 7 0 0 1-14 0 2.1 2.1 0 1 1 .1-4.2Z"></path>
+            <path d="M9 12h.01m5.99 0h.01M10 16q2 1.7 4 0"></path>
+        </svg>
+    </div>
+    <p>등록된 아이가 없어요.</p>
+</div>
+{% endif %}
+</section>
+<section class="panel summary{% if not has_child %} empty-summary{% endif %}">
+    <div class="phead">
+        <h2>오늘의 육아 요약</h2>
+    </div>
+    <div class="summary-date">12월 17일 목요일</div>
+    <div class="sumrow">
+        <div class="bubble sleep">
+            <svg class="activity-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M20.9 14.4A9 9 0 0 1 9.6 3.1 9.2 9.2 0 1 0 20.9 14.4Z"></path>
+            </svg>
+        </div>
+        <div class="sumcontent">
+            <div class="sumhead">
+                <span>수면</span>
+                <span>{% if has_child %}3회{% else %}— 회{% endif %}</span>
+            </div>
+            <div class="sumdetail">
+                <span>누적 수면</span>
+                <b>{% if has_child %}8시간 20분{% else %}— 시간 — 분{% endif %}</b>
+            </div>
+        </div>
+    </div>
+    <div class="sumrow">
+        <div class="bubble feed">
+            <svg class="activity-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <g transform="rotate(40 12 12)">
+                    <rect x="8" y="9" width="8" height="13" rx="2.6"></rect>
+                    <rect x="7.4" y="6.9" width="9.2" height="2.4" rx=".8"></rect>
+                    <path d="M9.4 6.9V5.1Q9.4 4.3 10.6 3.8V2.7a1.4 1.4 0 0 1 2.8 0v1.1q1.2.5 1.2 1.3v1.8M8.2 13h3.4m-3.4 3.5h3.4"></path>
+                </g>
+            </svg>
+        </div>
+        <div class="sumcontent">
+            <div class="sumhead">
+                <span>수유</span>
+                <span>{% if has_child %}4회{% else %}— 회{% endif %}</span>
+            </div>
+            <div class="sumdetail">
+                <span>누적 수유량</span>
+                <b>{% if has_child %}520 ml{% else %}— ml{% endif %}</b>
+            </div>
+            <div class="sumdetail">
+                <span>1회 평균</span>
+                <b>{% if has_child %}130 ml{% else %}— ml{% endif %}</b>
+            </div>
+        </div>
+    </div>
+    <div class="sumrow">
+        <div class="bubble diaper">
+            <svg class="activity-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 5h16a1 1 0 0 1 1 1v5.5a9 9 0 1 1-18 0V6a1 1 0 0 1 1-1Zm0 4h4m8 0h4M4 13c3.3 0 6 3 6 7.3M20 13c-3.3 0-6 3-6 7.3"></path>
+            </svg>
+        </div>
+        <div class="sumcontent">
+            <div class="sumhead">
+                <span>기저귀</span>
+                <span>{% if has_child %}6회 교체{% else %}— 회 교체{% endif %}</span>
+            </div>
+            <div class="sumdetail">
+                <span>소변</span>
+                <b>{% if has_child %}4회{% else %}— 회{% endif %}</b>
+            </div>
+            <div class="sumdetail">
+                <span>대변</span>
+                <b>{% if has_child %}2회{% else %}— 회{% endif %}</b>
+            </div>
+        </div>
+    </div>
+    <div class="sumrow">
+        <div class="bubble food">
+            <svg class="activity-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 11h18l-1.4 4.2A7.5 7.5 0 0 1 12.5 20h-1A7.5 7.5 0 0 1 4.4 15.2L3 11ZM8 21h8M13 11l5-6a2 2 0 0 1 3 2.3L17.5 11"></path>
+                <path d="M5.5 8.5h6"></path>
+            </svg>
+        </div>
+        <div class="sumcontent">
+            <div class="sumhead">
+                <span>이유식</span>
+                <span>{% if has_child %}0회{% else %}— 회{% endif %}</span>
+            </div>
+            <div class="sumdetail">
+                <span>누적 섭취량</span>
+                <b>{% if has_child %}0 g{% else %}— g{% endif %}</b>
+            </div>
+        </div>
+    </div>
+{% if not has_child %}<p class="empty-summary-note">아이 등록 후 기록을 확인할 수 있어요.</p>{% endif %}
+</section>
+
+    </aside>
+    {% endif %}
+</main>
+<footer class="wrap footer">
+    <span>© mompa</span>
+    <div>
+        <a href="#" data-placeholder="이용약관은 추후 연결됩니다.">이용약관</a>
+        <a href="#" data-placeholder="개인정보처리방침은 추후 연결됩니다.">개인정보처리방침</a>
+        <a href="#" data-placeholder="문의 기능은 추후 연결됩니다.">문의하기</a>
+    </div>
+</footer>
+<div class="status-msg" role="status" aria-live="polite" id="status"></div>
+<script>
+    // 임시 링크는 개발 단계 안내만 표시합니다. 실제 인증/기능 동작이 아닙니다.
+    const statusMessage = document.getElementById('status');
+    let statusTimer;
+    document.addEventListener('click', function(event) {
+        const link = event.target.closest('[data-placeholder]');
+        if (link) {
+            event.preventDefault();
+            statusMessage.textContent = link.dataset.placeholder;
+            statusMessage.classList.add('show');
+            clearTimeout(statusTimer);
+            statusTimer = setTimeout(() => statusMessage.classList.remove('show'), 2000);
+        }
+    });
+    const menuButton = document.getElementById('account-menu-button');
+    const accountMenu = document.getElementById('account-menu');
+    if (menuButton && accountMenu) {
+        function closeMenu() {
+            accountMenu.hidden = true;
+            menuButton.setAttribute('aria-expanded', 'false');
+        }
+        menuButton.addEventListener('click', function() {
+            accountMenu.hidden = !accountMenu.hidden;
+            menuButton.setAttribute('aria-expanded', String(!accountMenu.hidden));
+        });
+        document.addEventListener('click', function(event) {
+            if (!menuButton.parentElement.contains(event.target)) closeMenu();
+        });
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && !accountMenu.hidden) { closeMenu(); menuButton.focus(); }
+        });
+    }
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

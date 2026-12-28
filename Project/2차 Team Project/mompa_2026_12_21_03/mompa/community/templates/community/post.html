@@ -41,7 +41,7 @@
             <nav aria-label="게시글 카테고리">
                 <a href="{% url 'community:community' %}#feed">전체</a>
                 <a href="{% url 'community:community' %}?category={{ '고민상담'|urlencode }}#feed"{% if post.category == "고민상담" %} aria-current="page"{% endif %}>고민상담</a>
-                <a href="{% url 'community:community' %}?category={{ '육아일상'|urlencode }}#feed"{% if post.category == "육아일상" %} aria-current="page"{% endif %}>육아일상</a>
+                <a href="{% url 'community:community' %}?category={{ '엄빠 톡톡'|urlencode }}#feed"{% if post.category == "육아일상" %} aria-current="page"{% endif %}>육아일상</a>
                 <a href="{% url 'community:community' %}?category={{ '추천·후기'|urlencode }}#feed"{% if post.category == "추천·후기" %} aria-current="page"{% endif %}>추천·후기</a>
                 <a href="{% url 'community:community' %}?category={{ '동네소통'|urlencode }}#feed"{% if post.category == "동네소통" %} aria-current="page"{% endif %}>동네소통</a>
             </nav>
@@ -49,7 +49,7 @@
         <aside class="panel">
             <h2>아기케어·상담 메뉴</h2>
             <nav aria-label="아기케어 메뉴">
-                <a href="{% url 'community:care_status' %}">육아 일기</a>
+                <a href="{% url 'community:care_status' %}">엄빠 톡톡</a>
                 <a href="{% url 'community:care_development' %}">발달 체크</a>
                 <a href="{% url 'community:care_support' %}">상담 기관</a>
                 <a href="{% url 'community:care_clinics' %}">소아 진료</a>

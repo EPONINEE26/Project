@@ -548,7 +548,7 @@ def care_status(request):
     })
 
 
-# 육아 일기 상세보기
+# 엄빠 톡톡 상세보기
 def care_status_detail(request, note_id):
     # 각 기능에서 로그인 여부와 작성자를 확인
     member = get_member(request)   # 로그인한 팀 회원
@@ -556,8 +556,8 @@ def care_status_detail(request, note_id):
     if not member:
         return redirect('member:login')
 
-    # 클릭한 육아 일기 번호와 로그인한 작성자가
-    # 모두 일치하는 육아 일기만 가져오기
+    # 클릭한 엄빠 톡톡 번호와 로그인한 작성자가
+    # 모두 일치하는 엄빠 톡톡만 가져오기
     note = get_object_or_404(
         BabyObservation,
         pk=note_id,
