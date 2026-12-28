@@ -248,8 +248,10 @@ def ai_counsel_chat(request):
         return JsonResponse({"reply": "질문을 1~200자로 입력해 주세요."}, status=400)
 
     raw_question = raw_question.strip()
+
     # 띄어쓰기, 특수문자를 지우고 한글·영어·숫자만 남김 (단어 비교용)
     cleaned_q = re.sub(r"[^가-힣a-z0-9]", "", raw_question.casefold())
+
     if not cleaned_q:
         return JsonResponse({"reply": "한글, 영문 또는 숫자를 포함해 입력해 주세요."}, status=400)
 
@@ -260,6 +262,48 @@ def ai_counsel_chat(request):
     is_openai_mode = request.session.get("is_openai_mode", False)
     waiting_yes = request.session.get("waiting_yes", False)
     saved_topic = request.session.get("saved_topic", None)
+    
+        # ==================================================
+    # 로그인 회원의 등록된 아이 정보 및 월령 조회
+    # ==================================================
+
+    # 로그인 회원의 오른쪽 아이 프로필과 동일한 아이 정보 조회
+    # member.pk : 현재 로그인한 회원의 고유 번호
+    # created_at, child_id : 아이 등록 순서 및 고유 번호 기준 정렬
+    # first() : 조회된 아이 중 첫 번째 아이 선택
+    child = Child.objects.filter(
+        member_id=member.pk
+    ).order_by('created_at', 'child_id').first()
+
+    # 등록된 아이가 없는 경우 사용할 상담용 월령 정보 초기값
+    age_info = "등록된 아이의 월령 정보가 없습니다. 월령이 필요한 경우에만 질문해 주세요.\n\n"
+
+    # 로그인 회원이 등록한 아이가 존재하는 경우
+    if child:
+
+        # 현재 날짜 조회
+        today = timezone.localdate()
+
+        # 현재 날짜에서 아이의 생년월일을 뺀 생후 일수 계산
+        age_days = (today - child.birth_date).days
+
+        # 출생 연도와 현재 연도의 차이를 개월 수로 환산
+        # 출생 월과 현재 월의 차이를 더하여 생후 개월 수 계산
+        age_months = (today.year - child.birth_date.year) * 12 + today.month - child.birth_date.month
+
+        # 이번 달에 출생일에 해당하는 날짜가 지나지 않은 경우
+        # 아직 완전히 지난 개월이 아니므로 1개월 차감
+        if today.day < child.birth_date.day:
+            age_months -= 1
+
+        # 아이 이름과 생년월일 등 개인식별정보를 제외한
+        # AI 상담용 생후 개월 수 및 생후 일수 정보 생성
+        # 다른 아이에 대한 질문일 경우 상담 대상 확인 지시
+        age_info = f"등록된 아이의 참고 월령: 생후 {age_months}개월(생후 {age_days}일). 질문에 다른 아이 또는 다른 월령이 명시되면 상담 대상을 확인해 주세요.\n\n"
+
+    # ==================================================
+    # 등록된 아이 정보 및 월령 조회 완료
+    # ==================================================
 
     # [경우 A] 방금 요약본을 보여준 뒤, 부모가 "네"라고 답한 경우 -> OpenAI 상담 켜기
     yes_words = {"네", "예", "응", "어", "네네", "좋아요", "필요해요", "부탁해요", "알려주세요", "상세상담"}
@@ -269,8 +313,13 @@ def ai_counsel_chat(request):
 
         topic_title = saved_topic.get("title", "육아") if saved_topic else "육아"
         prompt_q = f"방금 안내받은 '{topic_title}' 내용에 대해 아기 월령이나 구체적 증상을 바탕으로 더 상세히 상담하고 싶습니다."
-        ai_reply = get_ai_counsel_reply(prompt_q, matched_topic=saved_topic)
 
+        # 부모가 '네'라고 입력하거나 상세 상담 요청 시
+        # 등록된 아이의 월령과 기존 JSON 상담 주제를 함께 전달
+        ai_reply = get_ai_counsel_reply(
+            age_info + prompt_q,
+            matched_topic=saved_topic
+        )
         return JsonResponse({
             "reply": f"네, 지금부터 AI 상세 상담을 시작합니다.\n\n{ai_reply}",  # 안내 문구는 화면 상자에서 표시
             "topic": "ai_counsel",
@@ -362,9 +411,10 @@ def ai_counsel_chat(request):
     # 같은 주제의 추가 질문 또는 등록 자료에 없는 후속 질문의 AI 상담 처리
     if is_openai_mode:
 
-        # 이전에 저장한 상담 주제를 참고하여 추가 AI 답변 생성
+        # 이전 상담 주제와 등록된 아이의 월령 정보를 참고하여
+        # 부모가 입력한 후속 질문의 맞춤형 AI 상담 답변 생성
         ai_reply = get_ai_counsel_reply(
-            raw_question,
+            age_info + raw_question,
             matched_topic=saved_topic
         )
 
@@ -385,9 +435,10 @@ def ai_counsel_chat(request):
     # 이전에 저장한 JSON 상담 주제 초기화
     request.session["saved_topic"] = None
     
-    # JSON 자료에 없는 새로운 질문의 AI 답변 생성
-    ai_reply = get_ai_counsel_reply(raw_question)
-
+    # JSON 자료에 없는 새로운 질문과 등록된 아이의 월령 정보를
+    # 함께 전달하여 성장 단계에 맞는 AI 상담 답변 생성
+    ai_reply = get_ai_counsel_reply(age_info + raw_question)
+    
     # 생성한 AI 답변과 출처를 JSON 형식으로 반환
     return JsonResponse({
         "reply": "등록된 자료에 없어 AI 상담으로 자료를 찾아드립니다.\n\n" + ai_reply,
