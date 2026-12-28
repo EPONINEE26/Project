@@ -474,9 +474,22 @@
                 });
 
 
-                // Django JsonResponse의 응답을 JavaScript 객체로 변환
-                const data = await response.json();
+        // Django 서버가 반환한 응답의 데이터 형식 확인
+        const contentType = response.headers.get('content-type') || '';
 
+        // JSON이 아닌 오류 페이지가 반환된 경우 실제 HTTP 상태 코드 표시
+        if (!contentType.includes('application/json')) {
+
+            addMessage(
+                'ai',
+                '서버 응답 오류: HTTP ' + response.status
+            );
+
+            return;
+        }
+
+        // 정상적인 JSON 응답을 JavaScript 객체로 변환
+        const data = await response.json();
 
                 // 로그인 세션 만료 시 기존 로그인 페이지로 이동
                 if (response.status === 401) {
@@ -505,27 +518,24 @@
                 // 서버에서 생성한 AI 답변 및 JSON 출처 출력
                 addMessage('ai', data.reply, data);
 
-
             } catch (error) {
 
-                // 서버 연결 오류 발생 시 안내 문구 출력
-                // 기존 상담 내용은 삭제하지 않고 유지
+                // 서버 연결 또는 JavaScript 응답 처리 오류 종류 표시
+                // 실제 API 키 및 상담 정보는 출력하지 않음
                 addMessage(
                     'ai',
-                    '상담 연결이 원활하지 않습니다. 잠시 후 다시 시도해 주세요.'
+                    '상담 요청 실패: ' + error.name
                 );
-
 
             } finally {
 
-                // 정상 응답 또는 오류 발생 후 로딩 종료
+                // 오류 발생 여부와 관계없이 로딩 종료
                 setLoading(false);
 
                 // 추가 질문 입력을 위한 입력창 선택
                 questionInput.focus();
 
             }
-
         }
 
 

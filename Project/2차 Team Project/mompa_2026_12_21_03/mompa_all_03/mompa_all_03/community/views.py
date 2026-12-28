@@ -201,8 +201,11 @@ def ai_counsel_chat(request):
     # 기존 메인 프로젝트의 로그인 세션을 이용한 회원 조회
     member = get_member(request)
 
-    # 비로그인 회원의 상담 요청 차단
+    # OpenAI API 연결 실패 시 등록된 JSON 자료를 이용한 임시 안내
+       # 로그인 회원인지 확인하여 비로그인 회원의 상담 요청 차단
     if not member:
+
+        # HTTP 401 : 로그인이 필요한 상태를 HTML에 전달
         return JsonResponse({
             "reply": "로그인 후 이용해 주세요."
         }, status=401)
@@ -485,14 +488,31 @@ def ai_counsel_chat(request):
         matched_topic=matched_topic
     )
 
-    # API 호출에 실패한 경우 오류 메시지 반환
+    # OpenAI API 연결 실패 시 등록된 JSON 자료를 이용한 임시 안내
     if not ai_reply:
 
+        # 검색된 JSON 자료가 존재하는 경우 기존 등록 자료 반환
+        if matched_topic:
+
+            return JsonResponse({
+                "topic": best_topic,
+                "title": matched_topic["title"],
+                "reply": (
+                    "현재 AI 상세 상담을 이용할 수 없어 "
+                    "등록된 안내 자료를 보여드립니다.\n\n"
+                    + matched_topic["summary"]
+                    + "\n\n응급 상황에서는 119에 연락하세요."
+                ),
+                "source": matched_topic["source"],
+                "link_title": matched_topic["url_title"],
+                "link_url": matched_topic["url"],
+            })
+
+        # 등록된 자료도 없는 경우 기존 연결 오류 안내
         return JsonResponse({
             "reply": (
-                "현재 AI 상담 연결이 원활하지 않습니다. "
-                "잠시 후 다시 시도해 주세요. "
-                "응급 상황에서는 상담을 기다리지 말고 119에 연락하세요."
+                "현재 AI 상담을 이용할 수 없습니다. "
+                "응급 상황에서는 119에 연락하세요."
             )
         }, status=503)
 
