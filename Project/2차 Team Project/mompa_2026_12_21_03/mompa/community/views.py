@@ -14,6 +14,7 @@ from django.utils import timezone
 import os
 import json
 from pathlib import Path
+import time
 
 from django.http import JsonResponse
 import urllib.request
@@ -98,6 +99,72 @@ def get_member(request):
     # 조회된 실제 회원 객체 반환
     return member
 
+# 커뮤니티 공통 오른쪽 배너 연결 함수
+def community_render(request, template_name, context=None, status=200):
+
+    # 기존 화면 전달 데이터가 없는 경우 빈 딕셔너리 생성
+    if context is None:
+        context = {}
+
+    # 로그인 회원 정보 조회
+    member = get_member(request)
+
+    # 아이 정보 및 성장 기록 초기값 설정
+    child = None
+    has_child = False
+    age_days = None
+    latest_height = latest_weight = latest_head = None
+
+    # 로그인 회원이 등록한 아이 정보 조회
+    if member:
+        child = Child.objects.filter(
+            member_id=member.pk
+        ).order_by('created_at', 'child_id').first()
+
+        # 등록된 아이의 존재 여부 확인
+        has_child = child is not None
+
+        if has_child:
+
+            # 아이의 생후 일수 계산
+            age_days = (timezone.localdate() - child.birth_date).days
+
+            # 등록된 아이의 성장 기록을 최신순으로 조회
+            records = GrowthMeasurement.objects.filter(
+                child=child
+            ).order_by('-measured_date', '-growth_id')
+
+            # 최근 키 측정 기록 조회
+            latest_height = records.filter(
+                height_cm__isnull=False
+            ).first()
+
+            # 최근 몸무게 측정 기록 조회
+            latest_weight = records.filter(
+                weight_kg__isnull=False
+            ).first()
+
+            # 최근 머리둘레 측정 기록 조회
+            latest_head = records.filter(
+                head_cm__isnull=False
+            ).first()
+
+    # 로그인 회원 정보 전달
+    context['member'] = member
+
+    # 로그인 회원의 오른쪽 배너 출력 여부 지정
+    context['show_sidebar'] = member is not None
+
+    # 오른쪽 배너의 아이 정보 및 성장 기록 전달
+    context['has_child'] = has_child
+    context['child'] = child
+    context['age_days'] = age_days
+    context['latest_height'] = latest_height
+    context['latest_weight'] = latest_weight
+    context['latest_head'] = latest_head
+
+    # 기존 화면과 오른쪽 배너를 함께 출력
+    return render(request, template_name, context, status=status)
 
 def community(request):
     # 커뮤니티 메인 화면(게시글 목록/검색/페이징)은 아래 community_home 뷰가 실제 처리
@@ -111,7 +178,7 @@ def care_support(request):
     if not member:
         return redirect('member:login')
     # 상담 기관 안내 화면 출력
-    return render(request, 'care/support.html')
+    return community_render(request, 'care/support.html') 
 
 
 def care_clinics(request):
@@ -121,7 +188,7 @@ def care_clinics(request):
     if not member:
         return redirect('member:login')
     # 소아 진료 안내 화면 출력
-    return render(request, 'care/clinics.html')
+    return community_render(request, 'care/clinics.html')
 
 
 @require_POST
@@ -211,15 +278,22 @@ def ai_counsel_chat(request):
             "source": "OpenAI 기반 아기케어 AI 상담",
         })
 
-    # [경우 B] 메모장에 "OpenAI 상담 켜짐(True)"으로 기록되어 있는 경우 -> 계속 OpenAI가 답변
-    if is_openai_mode:
-        ai_reply = get_ai_counsel_reply(raw_question, matched_topic=saved_topic)
-        return JsonResponse({
-            "reply": ai_reply,
-            "topic": "ai_counsel",
-            "title": "AI 상세 상담",
-            "source": "OpenAI 기반 아기케어 AI 상담",
-        })
+    # [기존 경우 B] AI 상세 상담 모드에서 모든 후속 질문을 OpenAI로 처리
+    # [주석 처리 이유]
+    # AI 상담 모드가 True인 경우 JSON 자료 검색 이전에 AI 답변을 반환하는 구조
+    # return JsonResponse() 실행 시 함수 종료로 인한 하단 JSON 검색 코드 미실행
+    # 새로운 상담 주제를 입력하더라도 기존 AI 상담만 계속되는 문제 발생
+    # JSON 자료 우선 검색을 통한 새로운 상담 주제 확인 기능 구현을 위해 기존 코드 주석 처리
+    # AI 상세 상담 계속 처리 기능은 JSON 자료 검색 이후 위치로 이동
+
+    # if is_openai_mode:
+    #     ai_reply = get_ai_counsel_reply(raw_question, matched_topic=saved_topic)
+    #     return JsonResponse({
+    #         "reply": ai_reply,
+    #         "topic": "ai_counsel",
+    #         "title": "AI 상세 상담",
+    #         "source": "OpenAI 기반 아기케어 AI 상담",
+    #     })
 
     # [경우 C] 처음 질문할 때 -> 먼저 JSON 파일(parenting_knowledge_db.json)에서 단어 찾기
     aliases = {
@@ -251,13 +325,25 @@ def ai_counsel_chat(request):
             best_topic, best_item, best_score = topic, item, score
 
     # [경우 D] JSON 파일에서 요약본을 찾았을 때 -> 요약본 보여주고 메모장에 "'네' 대답 기다림(True)" 기록
-    if best_item is not None:
+    # JSON 자료가 존재하고 기존 AI 상담 주제와 다른 경우 등록 자료 우선 출력
+    # AI 상담 중이 아닌 경우에도 기존 JSON 자료 검색 결과 출력
+    if best_item is not None and (not is_openai_mode or best_item != saved_topic):
+
+        # 이전 AI 상세 상담 모드 종료
+        request.session["is_openai_mode"] = False
+
+        # 새로운 주제에 대한 AI 상세 상담 요청 대기 상태 설정
         request.session["waiting_yes"] = True
+
+        # 새롭게 검색한 JSON 자료를 현재 상담 주제로 저장
         request.session["saved_topic"] = best_item
 
         intro_msg = "먼저 검증된 공식 데이터 내에서 안내해 드리겠습니다.\n\n"
         # '네' 버튼과 함께 보일 질문
         outro_msg = "\n\nAI 상담을 원하시면 '네'라고 입력해 주세요"
+
+        # 빠른 JSON 답변 반환 시 기존 로딩 원의 표시 시간 확보
+        time.sleep(0.5)
 
         return JsonResponse({
             "topic": best_topic,
@@ -272,21 +358,39 @@ def ai_counsel_chat(request):
             "link_url": best_item["url"],
         })
 
-    # JSON 파일에 없는 질문일 때 -> 메모장에 "OpenAI 상담 켜짐(True)" 기록 후 바로 AI 답변
+    # JSON 자료 검색 후 기존 AI 상세 상담의 계속 진행 여부 확인
+    # 같은 주제의 추가 질문 또는 등록 자료에 없는 후속 질문의 AI 상담 처리
+    if is_openai_mode:
+
+        # 이전에 저장한 상담 주제를 참고하여 추가 AI 답변 생성
+        ai_reply = get_ai_counsel_reply(
+            raw_question,
+            matched_topic=saved_topic
+        )
+
+        # 생성한 AI 상세 상담 답변과 출처를 HTML에 전달
+        return JsonResponse({
+            "reply": ai_reply,
+            "topic": "ai_counsel",
+            "title": "AI 상세 상담",
+            "source": "OpenAI 기반 아기케어 AI 상담",
+        })
+
+    # 기존 AI 상담 중이 아니며 JSON에 등록되지 않은 질문의 처리
     request.session["waiting_yes"] = False
 
-    # 기존에는 False로 설정하여 다음 질문도 DB를 먼저 검색했음
-    # 상담 종료 버튼을 누르기 전까지 AI 상담 상태를 유지하도록 True로 변경
-    # request.session["is_openai_mode"] = False  # 다음 질문도 DB를 먼저 검색
+    # JSON 자료가 없는 질문의 AI 상세 상담 모드 시작
     request.session["is_openai_mode"] = True
 
-    # 등록 자료에 없는 질문이므로 이전에 저장된 DB 상담 주제 초기화
+    # 이전에 저장한 JSON 상담 주제 초기화
     request.session["saved_topic"] = None
-
+    
+    # JSON 자료에 없는 새로운 질문의 AI 답변 생성
     ai_reply = get_ai_counsel_reply(raw_question)
 
+    # 생성한 AI 답변과 출처를 JSON 형식으로 반환
     return JsonResponse({
-        "reply": "등록된 자료에 없어 AI 상담으로 자료를 찾아드립니다.\n\n" + ai_reply,  # 안내 문장 뒤에 AI 답변
+        "reply": "등록된 자료에 없어 AI 상담으로 자료를 찾아드립니다.\n\n" + ai_reply,
         "topic": "ai_counsel",
         "title": "AI 상세 상담",
         "source": "OpenAI 기반 아기케어 AI 상담",
@@ -305,7 +409,7 @@ def ai_counsel(request):
     request.session["is_openai_mode"] = False  # AI 상담 모드 끔
     request.session["waiting_yes"] = False     # '네' 대답을 기다리지 않음
     request.session["saved_topic"] = None      # 이전 상담 주제 지움
-    return render(request, "care/ai_counsel.html")  # 상담 화면 표시
+    return community_render(request, "care/ai_counsel.html") 
 
 
 def care_development(request):
@@ -328,7 +432,7 @@ def care_development(request):
 
         # 만약 사용자가 보낸 age가 위 목록에 없으면(not in) 에러 화면으로 보냄
         if age not in valid_ages or area not in ['움직임', '소통', '놀이']:
-            return render(request, 'care/development.html', {'error': True})
+            return community_render(request, 'care/development.html', {'error': True})
 
         # 외부 JSON 데이터베이스(infant_development_db.json)를 열어 월령별·영역별 발달 정보 로드
         with Path(__file__).with_name("infant_development_db.json").open(encoding="utf-8") as source:
@@ -341,14 +445,14 @@ def care_development(request):
         result = development_data.get(lookup_age, {}).get(area)
 
         # 선택 상태 유지를 위한 age, area와 조회된 발달 결과 result를 HTML 템플릿으로 전달
-        return render(request, 'care/development.html', {
+        return community_render(request, 'care/development.html',  {
             'age': age,
             'area': area,
             'result': result,
         })
 
     # 처음 페이지에 접속(GET)했을 때는 빈 발달 체크 선택 화면 렌더링
-    return render(request, 'care/development.html')
+    return community_render(request, 'care/development.html')
 
 
 def care_status(request):
@@ -386,7 +490,7 @@ def care_status(request):
 
     # 로그인한 회원이 작성한 메모만 최신순으로 조회
     notes = BabyObservation.objects.filter(child__member=member).order_by('-created_at', '-id')
-    return render(request, 'care/status.html', {
+    return community_render(request, 'care/status.html',{
         'observation': observation,
         'error': error,
         'notes': notes,
@@ -416,7 +520,7 @@ def care_status_detail(request, note_id):
         'note': note,
         'notes': BabyObservation.objects.filter(child__member=member).order_by('-created_at', '-id'),
     }
-    return render(request, 'care/status.html', context)
+    return community_render(request, 'care/status.html', context) 
 
 
 @require_POST # 확인'이나 '전송' 버튼을 눌러서 데이터를 보낼 때만 문을 열어주겠다"는 뜻
@@ -501,7 +605,8 @@ def community_home(request):
         'mine': mine,
         'member': member,
     }
-    return render(request, 'community/community.html', context)
+    # 게시글 목록과 오른쪽 배너 정보를 커뮤니티 메인 화면에 전달
+    return community_render(request, 'community/community.html', context)
 
 
 def community_write(request):
@@ -534,8 +639,8 @@ def community_write(request):
         # 검증에 실패해도 수정할 수 있도록 입력한 내용을 다시 전달
         context = {'categories': CATEGORIES, 'error': '분류, 제목, 내용을 확인해 주세요.',
                 'submitted_category': category, 'submitted_title': title, 'submitted_body': body}
-        return render(request, 'community/write.html', context)
-    return render(request, 'community/write.html', {'categories': CATEGORIES})
+        return community_render(request, 'community/write.html', context)
+    return community_render(request, 'community/write.html', {'categories': CATEGORIES}) 
 
 
 def community_post(request, pk):
@@ -545,7 +650,7 @@ def community_post(request, pk):
     # 글 번호로 게시글을 찾아 본문과 댓글을 보여줌
     post = CommunityPost.objects.filter(id=pk).first()
     if not post:
-        return render(request, 'community/post.html', status=404)
+        return community_render(request, 'community/post.html', status=404) # 없는 글
 
     error = None
     body = ''
@@ -583,8 +688,80 @@ def community_post(request, pk):
         # 상세 화면이 로그인 여부를 판단해야 함
         'member': member,
     }
-    return render(request, 'community/post.html', context)
+    return community_render(request, 'community/post.html', context)  # 글 상세 화면
 
+# 게시글 작성자 본인의 게시글 수정 처리 함수
+def community_edit(request, pk):
+
+    # 로그인 세션을 이용한 실제 회원 정보 조회
+    member = get_member(request)
+
+    # 비로그인 회원의 게시글 수정 접근 차단
+    if not member:
+        return redirect('member:login')
+
+    # 게시글 번호와 로그인 회원이 일치하는 게시글만 조회
+    # 다른 회원의 게시글 수정 요청 차단
+    post = get_object_or_404(
+        CommunityPost,
+        pk=pk,
+        author=member
+    )
+
+    # 기존 게시글의 분류, 제목, 본문을 수정 화면의 초기값으로 지정
+    category = post.category
+    title = post.title
+    body = post.body
+    error = ''
+
+    # 수정 완료 버튼을 누른 경우 입력 데이터 처리
+    if request.method == 'POST':
+
+        # 수정 화면에서 입력한 분류, 제목, 본문 조회
+        category = request.POST.get('category')
+        title = request.POST.get('title', '').strip()
+        body = request.POST.get('body', '').strip()
+
+        # 게시글 분류, 필수 입력값 및 최대 글자 수 검사
+        if category in CATEGORIES and title and body and len(title) <= 200 and len(body) <= 5000:
+
+            # 금지어 및 개인정보 노출 정책 위반 여부 검사
+            blocked = check_community_policy(request)
+
+            if blocked:
+                return blocked
+
+            # 기존 게시글의 분류 변경
+            post.category = category
+
+            # 기존 게시글의 제목 변경
+            post.title = title
+
+            # 기존 게시글의 본문 변경
+            post.body = body
+
+            # 새 게시글 생성이 아닌 기존 게시글 수정 내용 저장
+            post.save()
+
+            # 수정 완료 후 해당 게시글 상세 화면으로 이동
+            return redirect('community:community_post', pk=pk)
+
+        # 입력 조건을 만족하지 못한 경우 오류 메시지 지정
+        error = '분류, 제목, 내용을 확인해 주세요.'
+
+    # 기존 게시글 내용과 수정 화면 구분 정보를 HTML에 전달
+    context = {
+        'categories': CATEGORIES,
+        'submitted_category': category,
+        'submitted_title': title,
+        'submitted_body': body,
+        'error': error,
+        'is_edit': True,
+        'post': post,
+    }
+
+    # 기존 글쓰기 HTML을 수정 화면으로 재사용하고 오른쪽 배너 출력
+    return community_render(request, 'community/write.html', context)
 
 @require_POST
 def community_comment_delete(request, pk, comment_id):

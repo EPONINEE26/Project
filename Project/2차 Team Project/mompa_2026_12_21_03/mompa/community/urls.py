@@ -15,10 +15,13 @@ urlpatterns = [
     # 주소에서 글 번호 전달. 작성자 확인은 views.py에서 다시 수행
     path('post/<int:pk>/delete/', views.community_post_delete,name='community_post_delete'),
     
-    # 현재 게시글에 달린 본인 댓글 한 건 삭제
+    # 게시글 번호를 전달하여 작성자 본인의 게시글 수정 화면으로 연결
+    path('post/<int:pk>/edit/', views.community_edit, name='community_edit'),
+    
+    # 현재 게시글에 달린 본인 댓글 한 건 삭제 
     # pk는 게시글 번호, comment_id는 삭제할 댓글 번호
     path('post/<int:pk>/comment/<int:comment_id>/delete/', views.community_comment_delete, name='community_comment_delete'),
-
+    
     # 커뮤니티 오른쪽 메뉴 5개
     path('status/', views.care_status, name='care_status'),
     path('development/', views.care_development, name='care_development'),

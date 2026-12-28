@@ -72,9 +72,12 @@
             <!-- 하단 버튼 영역 (작성자 본인일 때만 글 삭제 버튼 노출) -->
             <div class="actions">
                 {% if member and member.pk == post.author_id %}
+                    <!-- 작성자 본인의 게시글 수정 화면으로 이동 -->
+                    <a class="outline" href="{% url 'community:community_edit' post.pk %}">글 수정</a>
+
                     <!-- 글 삭제 버튼 클릭 시 확인 팝업창 열기 -->
                     <button class="outline danger" type="button" onclick="document.getElementById('post-delete-modal').showModal()">글 삭제</button>
-                    
+                                    
                     <!-- 게시글 삭제 확인 팝업창 -->
                     <dialog id="post-delete-modal" aria-labelledby="post-delete-title">
                         <p id="post-delete-title">이 게시글과 달린 댓글을 모두 삭제할까요?</p>

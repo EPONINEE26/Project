@@ -544,3 +544,8 @@ care-question-form {
     pointer-events: none; /* 클릭 및 터치, 링크 동작을 완전히 차단 */
     cursor: default;
 }
+
+/* 발달 체크 결과 상자와 국민건강보험공단 안내 버튼 사이의 상단 여백 설정 */
+.care-development-page > .care-result + p {
+    margin-top: 12px;
+}
