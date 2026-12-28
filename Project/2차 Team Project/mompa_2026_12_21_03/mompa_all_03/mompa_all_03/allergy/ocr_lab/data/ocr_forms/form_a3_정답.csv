@@ -1,0 +1,35 @@
+﻿page,group,code,name_en,name_ko,allergen_id,is_component,value,cls
+1,IgE,,Total IgE,총 IgE,,0,781.4,양성
+1,집먼지 진드기,h1,House dust,집먼지,,0,0.26,0
+1,집먼지 진드기,d1,D. pteronyssinus,진드기 (Dp),,0,0.28,0
+1,집먼지 진드기,d72,Tyrophagus putrescentiae,저장진드기 (T),,0,<0.10,0
+1,곰팡이류,m1,Penicillium notatum,페니실리움,,0,<0.10,0
+1,곰팡이류,m2,Cladosporium herbarum,클라도스포리움,,0,<0.10,0
+1,곰팡이류,m220,"rAsp f 3, (Aspergillus)",아스퍼질러스 성분,,1,0.31,0
+1,동물,e5,Dog dander,개,,0,<0.10,0
+1,동물,e101,"rCan f 1, (Dog dander)",개 성분,,1,<0.10,0
+1,"벌독, 곤충",i3,Wasp venom,말벌독,,0,0.19,0
+1,나무,t216,"rBet v 2, (Birch)",자작나무 성분,,1,<0.10,0
+1,나무,t7,Oak,참나무,,0,<0.10,0
+1,나무,t9,Olive,올리브,,0,<0.10,0
+1,나무,t19,Acacia,아카시아,,0,0.34,0
+1,목초,g12,Cultivated rye,호밀꽃가루,,0,0.15,0
+1,잡초,w6,Mugwort,쑥 꽃가루,,0,<0.10,0
+1,잡초,w10,"Goosefoot, Lamb's quarters",명아주,,0,3.50,3
+1,"약물, 화학",c1,Penicilloyl G,페니실린 G,,0,<0.10,0
+1,"약물, 화학",c2,Penicilloyl V,페니실린 V,,0,0.29,0
+1,"약물, 화학",c5,Ampicilloyl,앰피실린,,0,0.31,0
+1,기타,k82,Hevea latex,라텍스,,0,0.11,0
+1,기타,k215,"rHev b 1, (Latex)",라텍스 성분,,1,<0.10,0
+1,기타,f743,"Silkworm, pupa",번데기,,0,<0.10,0
+1,육류,f26,Pork,돼지고기,10,0,1.42,2
+1,알,f1,Egg white,계란흰자,1,0,34.29,4
+1,어패류,f264,Eel,장어,,0,<0.10,0
+1,어패류,f313,Anchovy,멸치,,0,<0.10,0
+1,어패류,f58,Pacific squid,오징어,17,0,0.32,0
+1,어패류,f338,Scallop,가리비,18,0,142.16,6
+1,"곡류, 견과류",f98,"nGliadin, (Wheat)",밀가루 성분,6,1,0.13,0
+1,씨앗류,f427,"rAra h 9, (Peanut)",땅콩 성분,4,1,0.68,1
+1,씨앗류,f15,White bean,흰강낭콩,,0,<0.10,0
+1,씨앗류,f253,Pine nut,잣,22,0,0.23,0
+1,"과일, 야채",f95,Peach,복숭아,11,0,<0.10,0

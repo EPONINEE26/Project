@@ -1,0 +1,40 @@
+﻿page,group,code,name_en,name_ko,allergen_id,is_component,value,cls
+1,IgE,,Total IgE,총 IgE,,0,52.4,음성
+1,집먼지 진드기,h1,House dust,집먼지,,0,<0.15,0
+1,곰팡이류,m5,Candida albicans,칸디다,,0,<0.15,0
+1,곰팡이류,m6,Alternaria alternata,알터나리아,,0,<0.15,0
+1,곰팡이류,m229,"rAlt a 1, (Alternaria)",알터나리아 성분,,1,0.70,2
+1,곰팡이류,m11,Rhizopus nigricans,리조푸스,,0,0.16,0
+1,동물,e5,Dog dander,개,,0,0.33,0
+1,"벌독, 곤충",i208,"rApi m 1, (Bee venom)",꿀벌독 성분,,1,0.31,0
+1,나무,t400,"rQue a 1, (Oak)",참나무 성분,,1,<0.15,0
+1,나무,t8,Elm,느릅나무,,0,<0.15,0
+1,목초,g3,Orchard grass,오리새,,0,0.20,0
+1,목초,g9,Bent grass,외겨이삭,,0,<0.15,0
+1,잡초,w1,Common ragweed,돼지풀,,0,3.11,2
+1,잡초,w6,Mugwort,쑥 꽃가루,,0,<0.15,0
+1,잡초,w12,Goldenrod,미역취국화,,0,<0.15,0
+1,잡초,w14,Common pigweed,털비름,,0,0.33,0
+1,잡초,w22,Japanese hop,환삼덩굴,,0,<0.15,0
+1,"약물, 화학",c5,Ampicilloyl,앰피실린,,0,0.21,0
+1,"약물, 화학",k80,Formaldehyde/Formalin,포름알데히드,,0,<0.15,0
+1,"약물, 화학",k77,Isocyanate HDI,이소시아네이트 HDI,,0,26.01,4
+1,육류,e222,"nSus s 1, (Pork)",돼지고기 성분,10,1,<0.15,0
+1,육류,o215,"nAlpha-Gal, (Beef)",소고기 성분,16,1,0.34,0
+1,유제품,f76,"nBos d 4, (Milk)",우유 성분,2,1,<0.15,0
+1,알,f233,"nGal d 1, (Egg)",계란 성분,1,1,<0.15,0
+1,어패류,f426,"rGad c 1, (Cod)",대구 성분,,1,<0.15,0
+1,어패류,f40,Tuna,참치,,0,0.20,0
+1,어패류,f41,Salmon,연어,,0,0.29,0
+1,어패류,f351,"rPen a 1, (Shrimp)",새우 성분,9,1,0.19,0
+1,어패류,f290,Oyster,굴,19,0,179.64,6
+1,"곡류, 견과류",f10,Sesame,참깨,23,0,150.61,6
+1,"곡류, 견과류",f582,"rFag e 2, (Buckwheat)",메밀 성분,3,1,101.25,6
+1,"곡류, 견과류",f256,Walnut,호두,14,0,14.89,3
+1,씨앗류,f353,"rGly m 4, (Soybean)",콩 성분,5,1,0.21,0
+1,씨앗류,f431,"nGly m 5, (Soybean)",콩 성분,5,1,0.26,0
+1,씨앗류,f15,White bean,흰강낭콩,,0,0.16,0
+1,"과일, 야채",f25,Tomato,토마토,12,0,0.20,0
+1,"과일, 야채",f44,Strawberry,딸기,,0,<0.15,0
+1,"과일, 야채",f435,"rMal d 3, (Apple)",사과 성분,,1,0.19,0
+1,"과일, 야채",f244,Cucumber,오이,,0,<0.15,0

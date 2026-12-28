@@ -1,0 +1,4 @@
+{% extends "home/base.html" %}
+{% block content %}
+<section class="panel"><h2>{{ feature }}</h2><p>현재는 등록 회원의 사진 업로드와 조회를 우선 연동했습니다. 이 기능은 아직 실제 데이터와 연결되지 않았습니다.</p><a href="{% url 'album:home' %}">앨범으로 돌아가기</a></section>
+{% endblock %}
