@@ -1,27 +1,276 @@
 {% extends "community/community_base.html" %}
 {% load static %}
-{% block content %}  
-<!--새 CSS는 community-scope 안에서만 적용--> 
-<div class="community-scope hr-community">
-    <a href="{% url 'community:community' %}#feed">게시판으로 돌아가기</a>
-    <!-- 신규 게시글 작성 화면과 기존 게시글 수정 화면의 제목 구분 -->
-    {% if is_edit %}
-        <h1>글 수정</h1>
-    {% else %}
-        <h1>글쓰기</h1>
-    {% endif %}
-    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-    <form class="stack" method="post">
-        {% csrf_token %}
-        <label>카테고리 <select name="category">{% for item in categories %}<option{% if submitted_category == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
-        <label>제목 <input name="title" maxlength="200" value="{{ submitted_title }}" required></label>
-        <label>본문 <textarea name="body" rows="8" maxlength="5000" required>{{ submitted_body }}</textarea></label>
-        <!-- 게시글 작성 또는 수정 상태에 따른 저장 버튼 문구 구분 -->
-        {% if is_edit %}
-            <button type="submit">수정 완료</button>
-        {% else %}
-            <button type="submit">등록</button>
-        {% endif %}
-    </form>
+{% block content %}
+
+<!-- 새 CSS는 community-scope 안에서만 적용, 시간대 배경은 JS가 맘빠톡톡일 때만 부여 -->
+<!-- data-time-theme: 서버(views.py)가 정한 시간대 클래스를 담아 두는 곳 (클래스로 직접 붙이지 않음) -->
+<div class="community-scope hr-community" data-time-theme="{{ time_theme }}">
+
+<!-- 신규 작성 화면과 수정 화면의 제목 구분 -->
+{% if is_edit %}
+<h1>글 수정</h1>
+{% else %}
+<h1>글쓰기</h1>
+{% endif %}
+
+<!-- 오늘의 글감 배너: 처음엔 숨기고, 맘빠톡톡 선택 시에만 JS가 보여 줌 -->
+<div class="write-topic-banner" id="topicBanner" style="display:none;">
+<span>💡 <strong>오늘의 추천 글감:</strong> <span id="randomTopic">요즘 가장 자주 듣는 노래는 무엇인가요?</span></span>
+<button type="button" class="write-topic-btn" onclick="changeTopic()">다른 글감 🔄</button>
 </div>
+
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+<form class="stack" method="post">
+{% csrf_token %}
+<!-- 카테고리 선택: 이 값이 '맘빠톡톡'일 때만 효과가 켜짐 -->
+<label>카테고리 <select name="category">{% for item in categories %}<option{% if submitted_category == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+<label>제목 <input name="title" maxlength="200" value="{{ submitted_title }}" required></label>
+<!-- 본문 입력창: id="boardInput"으로 효과 시작과 키워드를 감지 -->
+<label>본문 <textarea name="body" id="boardInput" rows="8" maxlength="5000" required>{{ submitted_body }}</textarea></label>
+{% if is_edit %}
+<button type="submit">수정 완료</button>
+{% else %}
+<button type="submit">등록</button>
+{% endif %}
+</form>
+
+<!-- 계절 이모지가 날리는 배경 레이어 (클릭 방해 없음, 처음엔 숨김) -->
+<div id="season-effect" data-season="{{ season }}" style="display:none;"></div>
+</div>
+
+<style>
+/* 계절 이모지 레이어: 게시판 안쪽에만 표시, 클릭 방해 금지 */
+#season-effect {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0; overflow: hidden;
+}
+/* 레이어 기준점 */
+.community-scope.hr-community { position: relative; overflow: hidden; padding: 32px 36px; border-radius: 16px; box-sizing: border-box; }
+
+/* 폼·제목 등 실제 내용이 효과 레이어 위에 보이도록 함 */
+.community-scope.hr-community > *:not(#season-effect) { position: relative; z-index: 2; }
+
+/* 시간대별 배경: JS가 맘빠톡톡일 때만 이 클래스를 붙임 */
+.theme-day { background: linear-gradient(180deg, #e8f4fd 0%, #ffffff 100%); }
+.theme-sunset { background: linear-gradient(180deg, #ffecd2 0%, #fcb69f 35%, #ffffff 100%); }
+.theme-night { background: linear-gradient(180deg, #dfe7f5 0%, #eef1f7 60%, #ffffff 100%); }
+
+/* 오늘의 글감 배너 */
+.write-topic-banner {
+    background: rgba(108, 92, 231, 0.06);
+    border: 1px solid rgba(108, 92, 231, 0.2);
+    border-radius: 10px; padding: 10px 15px; margin: 12px 0 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; color: #333;
+}
+.write-topic-btn {
+    background: #6c5ce7; color: #fff; border: none;
+    border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+    }
+
+/* 이모지가 살랑 회전하며 떨어지는 애니메이션 */
+@keyframes fallSlowly {
+    0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.9; }
+    50% { transform: translateY(300px) translateX(15px) rotate(180deg); }
+    100% { transform: translateY(700px) translateX(-10px) rotate(360deg); opacity: 0.2; }
+    }
+
+/* '글쓰기' 제목과 추천 글감 배너 사이 간격 */
+.community-scope.hr-community > h1 {
+    margin: 0 0 20px;
+}
+
+/* 추천 글감 배너 여백 및 폼과의 간격 */
+.write-topic-banner {
+    margin: 0 0 24px;
+    padding: 14px 18px;
+    border-radius: 12px;
+}
+
+/* 카테고리·제목·본문 사각형 세로 간격 */
+.community-scope.hr-community form.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* 라벨과 입력 사각형 사이 간격 */
+.community-scope.hr-community form.stack > label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+}
+
+/* 입력 사각형 안쪽 여백·모서리 통일 */
+.community-scope.hr-community form.stack input,
+.community-scope.hr-community form.stack select,
+.community-scope.hr-community form.stack textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+
+/* 등록 버튼 위 간격 */
+.community-scope.hr-community form.stack > button[type="submit"] {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 10px 22px;
+    border-radius: 10px;
+}
+
+/* 하단 '게시판으로 돌아가기' 링크 간격 */
+.back-to-board-link {
+    display: inline-block;
+    margin-top: 20px;
+}
+
+/* 입력창을 눌렀을 때 초록 테두리로 강조 */
+.community-scope.hr-community form.stack input:focus,
+.community-scope.hr-community form.stack select:focus,
+.community-scope.hr-community form.stack textarea:focus {
+    outline: none;
+    border-color: #2F4F1F;               /* 사이트 메인 초록 (추정값) */
+    box-shadow: 0 0 0 3px rgba(47, 79, 31, 0.12);
+}
+
+/* 오류 문구: 폼과 간격 + 눈에 띄는 색 */
+.community-scope.hr-community p[role="alert"] {
+    margin: 0 0 16px;
+    color: #c0392b;
+}
+
+/* 고민상담 - 중앙 게시판과 동일한 연보라색 */
+.cat-worry {background:linear-gradient(180deg, #EEE8F7 0%, #FFFFFF 100%);}
+/* 추천·후기 - 중앙 게시판과 동일한 연살구색 */
+.cat-review {background:linear-gradient(180deg, #FAEADB 0%, #FFFFFF 100%);}
+/* 동네소통 - 중앙 게시판과 동일한 연노란색 */
+.cat-local {background:linear-gradient(180deg, #FAF1D8 0%, #FFFFFF 100%);}
+/* 시간대 정보가 없을 경우 맘빠톡톡 기본 연초록색 */
+.cat-talk {background:linear-gradient(180deg, #DFEEE2 0%, #FFFFFF 100%);}
+
+</style>
+
+<script>
+/* 오늘의 글감 교체 */
+function changeTopic() {
+    var topics = [
+    "오늘 점심에 드신 메뉴 중 가장 맛있었던 것은?",
+    "주말에 집에서 쉴 때 꼭 하는 나만의 루틴이 있나요?",
+    "최근에 본 영화나 드라마 중 추천하고 싶은 작품은?",
+    "아이와 함께 가서 가장 좋았던 장소는 어디인가요?",
+    "비 오는 날이나 눈 오는 날 가장 먼저 생각나는 음식은?"
+    ];
+  document.getElementById('randomTopic').innerText = topics[Math.floor(Math.random() * topics.length)];
+}
+
+/* 기본 요소 가져오기 */
+var seasonBox = document.getElementById('season-effect');
+var boardInput = document.getElementById('boardInput');
+var season = seasonBox ? seasonBox.dataset.season : 'spring';
+var seasonIcons = { 'spring': '🌸', 'summer': '✨', 'autumn': '🍁', 'winter': '❄️' };
+
+var isEffectActive = false;          // 이모지 무한 증식 방지
+var triggeredKeywords = new Set();   // 같은 키워드 중복 발동 방지
+
+/* 맘빠톡톡 카테고리일 때만 효과를 켜는 설정 */
+var TARGET_CATEGORY = '맘빠톡톡';    // 카테고리 이름이 다르면 여기만 수정
+var categorySelect = document.querySelector('select[name="category"]');
+var topicBanner = document.getElementById('topicBanner');
+var scope = document.querySelector('.community-scope.hr-community');
+
+function isTalkCategory() {
+    return categorySelect && categorySelect.value.trim() === TARGET_CATEGORY;
+}
+
+/* 카테고리별 배경 클래스 연결표를 먼저 선언 */
+var CATEGORY_CLASS = {
+    '고민상담': 'cat-worry',
+    '추천·후기': 'cat-review',
+    '동네소통': 'cat-local'
+};
+
+/* 중복 함수를 제거한 카테고리별 효과 제어 */
+function applyCategoryEffect() {
+    var on = isTalkCategory();
+    var current = categorySelect ? categorySelect.value.trim() : '';
+
+    /* 맘빠톡톡 전용 추천 글감 및 계절 효과 표시 */
+    if (topicBanner) topicBanner.style.display = on ? 'flex' : 'none';
+    if (seasonBox) seasonBox.style.display = on ? 'block' : 'none';
+
+    if (scope) {
+        var themeName = scope.dataset.timeTheme;
+
+        /* 기존 배경색 클래스 제거 */
+        scope.classList.remove('theme-day', 'theme-sunset', 'theme-night', 'cat-worry', 'cat-review', 'cat-local', 'cat-talk');
+
+        /* 맘빠톡톡 시간대별 배경색 및 기본 색상 적용 */
+        if (on) {
+            scope.classList.add(themeName || 'cat-talk');
+        } else if (CATEGORY_CLASS[current]) {
+            /* 나머지 게시판 카테고리별 배경색 적용 */
+            scope.classList.add(CATEGORY_CLASS[current]);
+        }
+    }
+
+    /* 다른 카테고리로 변경 시 맘빠톡톡 효과 초기화 */
+    if (!on && seasonBox) {
+        seasonBox.innerHTML = '';
+        isEffectActive = false;
+        triggeredKeywords.clear();
+    }
+}
+
+/* 변수 선언 및 함수 정의 이후 카테고리 변경 감지 */
+if (categorySelect) {
+    categorySelect.addEventListener('change', applyCategoryEffect);
+    applyCategoryEffect();
+}
+/* 이모지를 만들어 떨어뜨리는 함수 */
+function spawnParticles(count, customIcon) {
+    var icon = customIcon || seasonIcons[season];
+    if (!icon || !seasonBox) return;
+    for (var i = 0; i < count; i++) {
+        var drop = document.createElement('div');
+        drop.innerText = icon;
+        drop.style.position = 'absolute';
+        drop.style.top = '-20px';
+        drop.style.left = Math.random() * 100 + '%';
+        drop.style.fontSize = (Math.random() * 10 + 12) + 'px';
+        drop.style.animation = 'fallSlowly ' + (Math.random() * 3 + 4) + 's linear infinite';
+        drop.style.animationDelay = Math.random() * 3 + 's';
+        seasonBox.appendChild(drop);
+}
+}
+
+if (boardInput && seasonBox) {
+  /* 입력창 클릭 시 계절 효과 시작 (맘빠톡톡일 때만) */
+boardInput.addEventListener('focus', function() {
+    if (!isTalkCategory()) return;
+    if (!isEffectActive) { isEffectActive = true; spawnParticles(16); }
+});
+
+  /* 키워드 이스터에그 (맘빠톡톡일 때만) */
+boardInput.addEventListener('input', function(e) {
+    if (!isTalkCategory()) return;
+    var text = e.target.value;
+    var keywords = [
+    { word: '축하', icon: '🎉' }, { word: '생일', icon: '🎂' },
+    { word: '사랑', icon: '💖' }, { word: '행복', icon: '🍀' },
+    { word: '합격', icon: '🎊' }, { word: '크리스마스', icon: '🎄' }
+    ];
+    keywords.forEach(function(item) {
+    if (text.includes(item.word) && !triggeredKeywords.has(item.word)) {
+        triggeredKeywords.add(item.word);
+        spawnParticles(12, item.icon);
+    }
+    });
+});
+}
+</script>
+<a class="back-to-board-link" href="{% url 'community:community' %}#feed">📜 게시판으로 돌아가기</a>
 {% endblock content %}

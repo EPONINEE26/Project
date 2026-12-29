@@ -16,8 +16,42 @@
     .community-board-table th:nth-child(2), .community-board-table td:nth-child(2) { width:84px; }
     .community-board-table th:nth-child(4), .community-board-table td:nth-child(4) { width:96px; }
     .community-board-table th:last-child, .community-board-table td:last-child { width:68px; text-align:right; }
-    .community-board-table tbody tr:hover { background:#F7F7F1; }
+    /* 고민상담 게시글 배경색 - 연보라색 */
+	.community-board-table tbody tr[data-category="고민상담"] {background:#EEE8F7;}
+	/* 맘빠톡톡 게시글 배경색 - 연초록색 */
+	.community-board-table tbody tr[data-category="맘빠톡톡"] {background:#DFEEE2;}
+	/* 추천·후기 게시글 배경색 - 연살구색 */
+	.community-board-table tbody tr[data-category="추천·후기"] {background:#FAEADB;}
+	/* 동네소통 게시글 배경색 - 연노란색 */
+	.community-board-table tbody tr[data-category="동네소통"] {background:#FAF1D8;}
+	/* 고민상담 게시글 마우스 오버 색상 */
+	.community-board-table tbody tr[data-category="고민상담"]:hover {background:#E0D4F0;}
+	/* 맘빠톡톡 게시글 마우스 오버 색상 */
+	.community-board-table tbody tr[data-category="맘빠톡톡"]:hover {background:#CDE3D1;}
+	/* 추천·후기 게시글 마우스 오버 색상 */
+	.community-board-table tbody tr[data-category="추천·후기"]:hover {background:#F5DDC6;}
+	/* 동네소통 게시글 마우스 오버 색상 */
+	.community-board-table tbody tr[data-category="동네소통"]:hover {background:#F3E6BA;}
+
     @media (max-width:780px) { .hr-community .layout { grid-template-columns:minmax(0,1fr); } }
+	/* 아기케어·상담 메뉴 제목 색상 */
+	.hr-community .community-care-panel h2 {color: #795713;}
+	/* 주제별 보기 카드 전체 배경색 */
+	.hr-community .community-topic-panel {background:#EEE8F7; border-color:#D9CDE9;}
+	/* 주제별 보기 제목 색상 */
+	.hr-community .community-topic-panel h2 {color:#73549A;}
+	/* 전체를 포함한 주제별 메뉴 배경색 통일 */
+	.hr-community .community-topic-panel .tabs a {background:#E6DCF3; color:#513773; border:1px solid transparent; border-radius:8px;}
+	/* 주제별 메뉴 마우스 오버 색상 */
+	.hr-community .community-topic-panel .tabs a:hover {background:#D8C8EB; text-decoration:none;}
+	/* 선택된 주제별 메뉴 색상 유지 및 테두리 강조 */
+	.hr-community .community-topic-panel .tabs a[aria-current] {background:#E6DCF3; color:#513773; border:1px solid #73549A; font-weight:700;}
+	/* 아기케어·상담 카드 전체 배경색 */
+	.hr-community .community-care-panel {background:#FAF1D8; border-color:#E8D9AC;}
+	/* 아기케어·상담 메뉴 배경색 통일 */
+	.hr-community .community-care-panel .tabs a {background: #F5E8C2; color: #795713; border: 1px solid transparent; border-radius: 8px;}
+	/* 아기케어·상담 메뉴 마우스 오버 색상 */
+	.hr-community .community-care-panel .tabs a:hover {background: #EEDBA4; color: #795713; text-decoration: none;}
 </style>
 {% endblock %}
 
@@ -47,7 +81,8 @@
 	</section>
 	<div class="layout">
 		<div class="sidebar">
-			<aside class="side-panel board-nav">
+			<!-- 주제별 보기 전용 색상 클래스 추가 -->
+			<aside class="side-panel board-nav community-topic-panel">
 				<h2>주제별 보기</h2>
 				{% if not member %}
 				<p class="community-category-hint">주제를 선택하면 로그인 후 <br>해당 목록으로 이동합니다.</p>
@@ -59,7 +94,8 @@
 					{% endfor %}
 				</nav>
 			</aside>
-			<aside class="side-panel board-nav" id="care-tools">
+			<!-- 아기케어·상담 메뉴 전용 색상 클래스 추가 -->
+			<aside class="side-panel board-nav community-care-panel" id="care-tools">
 				<h2>아기케어·상담 메뉴</h2>
 				<nav class="tabs">
 					<a href="{% url 'community:care_status' %}">육아 일기</a>
@@ -101,8 +137,9 @@
 						{% for post in posts %}
 
 						<!-- 행 전체를 클릭하면 상세 화면으로 이동 (제목만 아니라 번호·분류·작성자·작성일 어디를 눌러도 이동) -->
-						<tr onclick="location.href='{% url 'community:community_post' post.pk %}';" style="cursor:pointer;">
-							
+						<!-- 게시글 카테고리별 배경색 연결 -->
+						<tr data-category="{{ post.category }}" onclick="location.href='{% url 'community:community_post' post.pk %}';" style="cursor:pointer;">
+													
 							<!-- 게시글 고유 번호 -->
 							<!-- 자동으로 계산해서 넣어주는 거꾸로 번호(변수)(삭제된 글이 있어도 1번까지 빈틈없이 표시)-->
 							<td>{{ post.no }}</td>

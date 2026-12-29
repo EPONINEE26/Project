@@ -763,6 +763,31 @@ def care_status_delete(request, note_id):
 CATEGORIES = ['고민상담', '맘빠톡톡', '추천·후기', '동네소통']
 SEARCH_FIELDS = {'title': '제목', 'body': '내용', 'all': '제목 + 내용'}
 
+# [감성 효과] 현재 날짜(계절)와 시각(낮·노을·밤)을 판별해
+# write.html에 넘겨줄 테마 이름을 만드는 함수
+# community_write(글쓰기 뷰 함수)가 get_board_theme 함수를 호출하기 때문에, get_board_theme는 urls.py에 등록할 필요가 없다.
+def get_board_theme():
+    now = timezone.localtime()  # settings의 TIME_ZONE(Asia/Seoul) 기준 현재 시각
+
+    # 월(1~12)로 계절 이름 지정 → write.html에서 날릴 이모지 종류 결정
+    if now.month in (3, 4, 5):
+        season = 'spring'   # 봄: 벚꽃잎 🌸
+    elif now.month in (6, 7, 8):
+        season = 'summer'   # 여름: 반딧불이 ✨
+    elif now.month in (9, 10, 11):
+        season = 'autumn'   # 가을: 단풍잎 🍁
+    else:
+        season = 'winter'   # 겨울: 눈송이 ❄️
+
+    # 시각으로 낮·노을·밤 배경 CSS 클래스 지정
+    if 7 <= now.hour < 17:
+        time_theme = 'theme-day'      # 오전 7시~오후 4시: 밝은 낮
+    elif 17 <= now.hour < 20:
+        time_theme = 'theme-sunset'   # 오후 5시~7시: 노을
+    else:
+        time_theme = 'theme-night'    # 오후 8시~오전 6시: 밤
+
+    return {'season': season, 'time_theme': time_theme}
 
 def community_home(request):
     # 각 기능에서 로그인 여부와 작성자를 확인
@@ -802,9 +827,6 @@ def community_home(request):
     if mine:
         posts = posts.filter(author=member)
 
-        # context를 만들기 전에 사용해 오류가 나므로 주석 처리
-        # context['member'] = member
-
     # 조건에 맞는 글을 다 걸러낸 뒤 10개씩 페이지를 나눔
     paginator = Paginator(posts, 10)
     posts = paginator.get_page(request.GET.get("page"))
@@ -828,7 +850,6 @@ def community_home(request):
     }
     # 게시글 목록과 오른쪽 배너 정보를 커뮤니티 메인 화면에 전달
     return community_render(request, 'community/community.html', context)
-
 
 def community_write(request):
     # 각 기능에서 로그인 여부와 작성자를 확인
@@ -858,11 +879,16 @@ def community_write(request):
             return redirect('community:community')
 
         # 검증에 실패해도 수정할 수 있도록 입력한 내용을 다시 전달
+        # (기존 context는 그대로 두고) 계절·시간대 테마 값을 추가로 전달
         context = {'categories': CATEGORIES, 'error': '분류, 제목, 내용을 확인해 주세요.',
                 'submitted_category': category, 'submitted_title': title, 'submitted_body': body}
+        context.update(get_board_theme())   # ← 추가
         return community_render(request, 'community/write.html', context)
-    return community_render(request, 'community/write.html', {'categories': CATEGORIES}) 
 
+    # 글쓰기 화면 첫 열기 때도 테마 값을 전달
+    write_context = {'categories': CATEGORIES}   # ← 기존 리턴문을 이 두 줄로 교체
+    write_context.update(get_board_theme())      # ← 추가
+    return community_render(request, 'community/write.html', write_context)
 
 def community_post(request, pk):
     # 각 기능에서 로그인 여부와 작성자를 확인
