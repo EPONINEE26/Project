@@ -1,0 +1,717 @@
+{% extends "care/care_base.html" %}
+
+{% block care_content %}
+
+<!-- 기존 아기케어 화면의 전체 디자인 유지 -->
+<section class="care-editorial care-support-page">
+
+    <!--
+        AI 상담 전용 디자인 적용 범위
+        care-chat 내부에서만 새로운 채팅 CSS 적용
+        기존 119 안내 상자는 care-chat 바깥에 배치하여 디자인 유지
+    -->
+    <div class="care-chat">
+
+        <!-- ==================================================
+             1. AI 상담 제목 및 상담 종료 버튼
+             ================================================== -->
+
+        <header class="care-editorial-header care-chat-header">
+
+            <div>
+                <h1>AI 상담</h1>
+                <p>육아 고민을 함께 나누는 상담 공간</p>
+            </div>
+
+            <!-- 상담 종료 버튼 -->
+            <!-- 질문 입력 폼의 자동 전송 방지를 위한 type="button" -->
+            <button id="care-end-button"
+                    type="button"
+                    class="button">
+                상담 종료
+            </button>
+
+        </header>
+
+
+        <!-- ==================================================
+             2. 로그인 회원이 등록한 아이의 월령 표시
+             ================================================== -->
+
+        <div class="care-chat-age">
+
+            {% if has_child %}
+
+                <!-- 기존 오른쪽 아이 프로필의 생후 일수 출력 -->
+                현재 상담 대상 아이 · 생후 {{ age_days }}일
+
+            {% else %}
+
+                <!-- 아이가 등록되지 않은 경우 월령 입력 안내 -->
+                필요한 경우 아이의 개월 수를 함께 알려주세요.
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- ==================================================
+             3. AI 첫 인사말 및 상담 대화 출력 영역
+             ================================================== -->
+
+        <div id="care-chat-log"
+             class="care-chat-log"
+             role="log"
+             aria-live="polite">
+
+            <!--
+                AI 상담 페이지 진입 시 자동으로 표시되는 인사말
+                HTML에서 직접 출력하므로 OpenAI API 호출 및 토큰 사용 없음
+            -->
+
+            <div id="care-first-message"
+                 class="care-chat-message care-chat-ai">
+
+                <!-- AI 상담 SVG 아이콘 -->
+                <span class="care-chat-avatar"
+                      aria-hidden="true">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <rect x="4" y="7"
+                              width="16" height="13"
+                              rx="4"/>
+
+                        <path d="M12 7V3M9 3h6M2 12v3M22 12v3"/>
+
+                        <circle cx="9" cy="12" r="1"/>
+
+                        <circle cx="15" cy="12" r="1"/>
+
+                        <path d="M9 16h6"/>
+
+                    </svg>
+
+                </span>
+
+
+                <!-- 첫 인사말 말풍선 -->
+                <div class="care-chat-bubble">
+
+                    <p>안녕하세요!</p>
+
+                    <p>
+                        아이와 함께하는 일상 속 육아 고민을 나누는
+                        MOMPA AI 상담 도우미예요!
+                    </p>
+
+                    <p>
+                        아이의 건강이나 성장, 수면, 이유식 등
+                        궁금하거나 걱정되는 일이 있나요?
+                    </p>
+
+                    <p>
+                        편하게 이야기를 들려주세요.
+                        함께 알아봐요!
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================================
+             4. JSON DB에 연결되는 추천 질문 9개
+             ================================================== -->
+
+        <div class="care-chat-topics"
+             aria-label="추천 상담 질문">
+
+            <!-- views.py에서 전달받은 topics 목록 반복 출력 -->
+            {% for item in topics %}
+
+                <!--
+                    data-topic : 실제 JSON 자료의 고유 주제 이름
+                    data-title : 해당 JSON 자료에 등록된 제목
+                    item.label : 추천 질문 버튼에 표시할 이름
+                -->
+
+                <button type="button"
+                        class="care-topic-button"
+                        data-topic="{{ item.key }}"
+                        data-title="{{ item.title }}">
+
+                    {{ item.label }}
+
+                </button>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- ==================================================
+             5. 안내 자료 확인 및 AI 답변 생성 로딩 영역
+             ================================================== -->
+
+        <!-- 상담 시작 전에는 hidden 속성으로 숨김 -->
+        <div id="care-chat-loading"
+             class="care-chat-loading"
+             role="status"
+             hidden>
+
+            <!-- 기존 로딩 원 기능 유지 -->
+            <span id="guide-spinner"
+                  class="care-chat-spinner"
+                  aria-hidden="true">
+            </span>
+
+            <!-- JSON 검색 및 AI 답변 생성 중 안내 문구 -->
+            <span>관련 안내 자료를 확인하고 있어요...</span>
+
+        </div>
+
+
+        <!-- ==================================================
+             6. 사용자 직접 질문 입력 영역
+             ================================================== -->
+
+        <form id="care-question-form"
+              action="{% url 'community:ai_counsel_chat' %}"
+              method="post"
+              class="care-chat-form">
+
+            <!-- Django POST 요청에 필요한 CSRF 보안 토큰 -->
+            {% csrf_token %}
+
+            <label for="care-question"
+                   class="visually-hidden">
+
+                육아 상담 질문
+
+            </label>
+
+
+            <div class="care-chat-input-row">
+
+                <!-- 직접 질문 입력창 -->
+                <!-- 기존 최대 입력 글자 수 200자 유지 -->
+                <textarea id="care-question"
+                          name="question"
+                          rows="2"
+                          maxlength="200"
+                          required
+                          placeholder="궁금한 육아 이야기를 입력해 주세요."></textarea>
+
+
+                <!-- 입력한 질문을 서버에 전달하는 전송 버튼 -->
+                <button id="care-send-button"
+                        type="submit"
+                        class="button">
+
+                    전송
+
+                </button>
+
+            </div>
+
+
+            <!-- 개인정보 입력 방지 안내 -->
+            <p class="care-chat-privacy">
+                이름, 연락처 등 개인정보는 입력하지 말아 주세요.
+            </p>
+
+        </form>
+
+
+        <!-- AI 상담 정보의 이용 범위 안내 -->
+        <p class="care-chat-notice">
+            AI 상담은 참고용이며 의료진의 진료를 대신할 수 없습니다.
+        </p>
+
+    </div>
+    <!-- AI 상담 전용 care-chat 영역 종료 -->
+
+
+    <script>
+
+        // ==================================================
+        // 1. HTML 화면 요소 가져오기
+        // ==================================================
+
+        // 사용자 질문 입력 폼
+        const form = document.getElementById('care-question-form');
+
+        // 사용자 질문 입력창
+        const questionInput = document.getElementById('care-question');
+
+        // 전체 AI 상담 대화 출력 영역
+        const chatLog = document.getElementById('care-chat-log');
+
+        // 안내 자료 및 AI 상담 로딩 영역
+        const loading = document.getElementById('care-chat-loading');
+
+        // 사용자 질문 전송 버튼
+        const sendButton = document.getElementById('care-send-button');
+
+        // AI 상담 종료 버튼
+        const endButton = document.getElementById('care-end-button');
+
+        // 상담 종료 후 다시 표시할 최초 인사말 복사
+        const firstMessage = document
+            .getElementById('care-first-message')
+            .cloneNode(true);
+
+        // 추천 질문 버튼 전체 가져오기
+        const topicButtons = document.querySelectorAll(
+            '.care-topic-button'
+        );
+
+        // AI 상담 요청 진행 여부 초기화
+        // true : 상담 처리 중
+        // false : 새로운 상담 요청 가능
+        let isLoading = false;
+
+
+        // ==================================================
+        // 2. 사용자 질문 및 AI 답변 말풍선 생성
+        // ==================================================
+
+        function addMessage(role, message, data) {
+
+            // 하나의 상담 메시지가 들어갈 div 태그 생성
+            const messageRow = document.createElement('div');
+
+            // role에 따라 사용자 질문 또는 AI 답변 클래스 지정
+            // user : 오른쪽 사용자 질문 말풍선
+            // ai   : 왼쪽 AI 답변 말풍선
+            messageRow.className =
+                'care-chat-message care-chat-' + role;
+
+
+            // 실제 상담 내용이 들어갈 말풍선 생성
+            const bubble = document.createElement('div');
+
+            bubble.className = 'care-chat-bubble';
+
+
+            // 상담 내용을 출력할 p 태그 생성
+            const messageText = document.createElement('p');
+
+            // HTML 코드가 아닌 일반 문자로 출력
+            // 사용자 입력 또는 AI 답변에 포함된 스크립트 실행 방지
+            messageText.textContent = message;
+
+            // 생성한 문장을 말풍선 내부에 추가
+            bubble.appendChild(messageText);
+
+
+            // ==============================================
+            // 3. JSON 자료에 등록된 출처 표시
+            // ==============================================
+
+            // 서버에서 출처 정보를 함께 전달한 경우
+            if (data && data.source) {
+
+                // 참고 자료 출처 출력용 p 태그 생성
+                const source = document.createElement('p');
+
+                source.className = 'care-chat-source';
+
+                // 실제 JSON 자료의 출처 표시
+                source.textContent =
+                    '관련 자료: ' + data.source;
+
+                // 출처 문구를 AI 답변 아래에 추가
+                bubble.appendChild(source);
+
+            }
+
+
+            // ==============================================
+            // 4. JSON 자료의 원본 링크 표시
+            // ==============================================
+
+            // 서버에서 HTTPS 링크를 전달한 경우에만 링크 생성
+            if (
+                data &&
+                data.link_url &&
+                data.link_url.startsWith('https://')
+            ) {
+
+                // 참고 자료 연결용 a 태그 생성
+                const link = document.createElement('a');
+
+                // JSON 자료에 등록된 실제 주소 지정
+                link.href = data.link_url;
+
+                // JSON에 등록된 링크 제목 출력
+                link.textContent =
+                    data.link_title || '관련 안내 자료 보기';
+
+                // 출처 페이지를 새 브라우저 탭에서 열기
+                link.target = '_blank';
+
+                // 새 탭을 통한 기존 페이지 접근 방지
+                link.rel = 'noopener noreferrer';
+
+                // 참고 링크 전용 CSS 클래스 지정
+                link.className = 'care-chat-link';
+
+                // 참고 링크를 AI 답변 아래에 추가
+                bubble.appendChild(link);
+
+            }
+
+
+            // 생성한 말풍선을 메시지 영역에 추가
+            messageRow.appendChild(bubble);
+
+            // 기존 상담 내용 아래에 새로운 메시지 추가
+            chatLog.appendChild(messageRow);
+
+            // 가장 최근 상담 내용이 보이도록 스크롤 이동
+            chatLog.scrollTop = chatLog.scrollHeight;
+
+        }
+
+
+        // ==================================================
+        // 5. 로딩 표시 및 중복 API 호출 방지
+        // ==================================================
+
+        function setLoading(value) {
+
+            // 현재 상담 요청 처리 상태 변경
+            isLoading = value;
+
+            // 상담 처리 중에는 안내 자료 확인 로딩 표시
+            loading.hidden = !value;
+
+            // 답변 생성 중 중복 전송 및 종료 요청 차단
+            sendButton.disabled = value;
+            endButton.disabled = value;
+            questionInput.disabled = value;
+
+            // 답변 생성 중 추천 질문 버튼 중복 클릭 차단
+            topicButtons.forEach(function(button) {
+
+                button.disabled = value;
+
+            });
+
+        }
+
+
+        // ==================================================
+        // 6. 입력한 질문을 Django 서버에 전달
+        // ==================================================
+
+        async function sendQuestion(question, selectedTopic) {
+
+            // 이미 상담 처리 중인 경우 추가 API 호출 차단
+            if (isLoading) {
+
+                return;
+
+            }
+
+
+            // 질문이 비어 있거나 200자를 초과한 경우
+            if (!question.trim() || question.length > 200) {
+
+                alert('질문을 1~200자로 입력해 주세요.');
+
+                return;
+
+            }
+
+
+            // 기존 HTML 폼에서 서버 전송용 데이터 생성
+            // CSRF 보안 토큰도 포함하여 가져오기
+            const formData = new FormData(form);
+
+            // 현재 질문 입력값 지정
+            formData.set('question', question);
+
+            // 추천 질문 클릭 시 해당 JSON 주제 전달
+            // 사용자 직접 입력 시 빈 문자열 전달
+            formData.set(
+                'selected_topic',
+                selectedTopic || ''
+            );
+
+
+            // 사용자가 입력한 질문을 오른쪽 말풍선으로 먼저 표시
+            addMessage('user', question);
+
+            // 질문 입력창 초기화
+            questionInput.value = '';
+
+            // JSON 자료 확인 및 AI 답변 생성 중 로딩 표시
+            setLoading(true);
+
+
+            try {
+
+                // 기존 AI 상담 주소로 AJAX POST 요청
+                // 페이지 전체 새로고침 없이 서버와 데이터 교환
+                const response = await fetch(form.action, {
+
+                    method: 'POST',
+
+                    body: formData,
+
+                    credentials: 'same-origin'
+
+                });
+
+
+        // Django 서버가 반환한 응답의 데이터 형식 확인
+        const contentType = response.headers.get('content-type') || '';
+
+        // JSON이 아닌 오류 페이지가 반환된 경우 실제 HTTP 상태 코드 표시
+        if (!contentType.includes('application/json')) {
+
+            addMessage(
+                'ai',
+                '서버 응답 오류: HTTP ' + response.status
+            );
+
+            return;
+        }
+
+        // 정상적인 JSON 응답을 JavaScript 객체로 변환
+        const data = await response.json();
+
+                // 로그인 세션 만료 시 기존 로그인 페이지로 이동
+                if (response.status === 401) {
+
+                    window.location.href =
+                        "{% url 'member:login' %}";
+
+                    return;
+
+                }
+
+
+                // 서버에서 상담 오류를 반환한 경우
+                if (!response.ok) {
+
+                    addMessage(
+                        'ai',
+                        data.reply || '상담 연결에 실패했습니다.'
+                    );
+
+                    return;
+
+                }
+
+
+                // 서버에서 생성한 AI 답변 및 JSON 출처 출력
+                addMessage('ai', data.reply, data);
+
+            } catch (error) {
+
+                // 서버 연결 또는 JavaScript 응답 처리 오류 종류 표시
+                // 실제 API 키 및 상담 정보는 출력하지 않음
+                addMessage(
+                    'ai',
+                    '상담 요청 실패: ' + error.name
+                );
+
+            } finally {
+
+                // 오류 발생 여부와 관계없이 로딩 종료
+                setLoading(false);
+
+                // 추가 질문 입력을 위한 입력창 선택
+                questionInput.focus();
+
+            }
+        }
+
+
+        // ==================================================
+        // 7. 사용자가 직접 질문을 입력한 경우
+        // ==================================================
+
+        form.addEventListener('submit', function(event) {
+
+            // 기본 폼 전송에 의한 페이지 전체 새로고침 방지
+            event.preventDefault();
+
+            // 직접 입력한 질문의 앞뒤 공백 제거 후 전송
+            // 추천 질문의 주제는 빈 문자열로 전달
+            sendQuestion(
+                questionInput.value.trim(),
+                ''
+            );
+
+        });
+
+
+        // ==================================================
+        // 8. 추천 질문 버튼을 클릭한 경우
+        // ==================================================
+
+        topicButtons.forEach(function(button) {
+
+            button.addEventListener('click', function() {
+
+                // 클릭한 추천 질문의 실제 JSON 주제 이름 조회
+                const topic = button.dataset.topic;
+
+                // 해당 JSON 자료에 등록된 질문 제목 조회
+                const title = button.dataset.title;
+
+                // 선택한 주제 자료를 이용한 AI 상담 시작
+                sendQuestion(title, topic);
+
+            });
+
+        });
+
+
+        // ==================================================
+        // 9. AI 상담 종료 버튼 처리
+        // ==================================================
+
+        endButton.addEventListener(
+            'click',
+            async function() {
+
+                // 상담 요청 진행 중에는 종료 요청 차단
+                if (isLoading) {
+
+                    return;
+
+                }
+
+
+                // 실제 상담 종료 여부 확인
+                if (!confirm('현재 AI 상담을 종료하시겠습니까?')) {
+
+                    return;
+
+                }
+
+
+                // CSRF 보안 토큰을 포함한 폼 데이터 생성
+                const formData = new FormData(form);
+
+                // views.py에서 종료 요청을 구분할 값 지정
+                formData.set('action', 'end_counsel');
+
+
+                // 종료 요청 처리 중 버튼 비활성화
+                setLoading(true);
+
+
+                try {
+
+                    // 기존 AI 상담 주소로 종료 요청 전달
+                    const response = await fetch(form.action, {
+
+                        method: 'POST',
+
+                        body: formData,
+
+                        credentials: 'same-origin'
+
+                    });
+
+
+                    // 서버에서 전달한 상담 종료 결과 확인
+                    const data = await response.json();
+
+
+                    // 서버에서 상담 종료 처리가 완료된 경우
+                    if (
+                        response.ok &&
+                        data.topic === 'counsel_end'
+                    ) {
+
+                        // 기존 상담 내용 초기화
+                        // 최초 인사말만 다시 표시
+                        chatLog.replaceChildren(
+                            firstMessage.cloneNode(true)
+                        );
+
+
+                        // 상담 종료 및 새로운 상담 시작 안내
+                        addMessage(
+                            'ai',
+                            'AI 상담이 종료되었습니다. 새로운 질문을 입력하면 다시 시작할 수 있어요.'
+                        );
+
+
+                        // 질문 입력창 초기화
+                        questionInput.value = '';
+
+
+                    } else {
+
+                        // 상담 종료 실패 시 기존 대화 유지
+                        addMessage(
+                            'ai',
+                            data.reply || '상담 종료에 실패했습니다.'
+                        );
+
+                    }
+
+
+                } catch (error) {
+
+                    // 상담 종료 요청에 실패한 경우 안내
+                    alert(
+                        '상담 종료에 실패했습니다. 다시 시도해 주세요.'
+                    );
+
+
+                } finally {
+
+                    // 상담 종료 처리 완료 후 버튼 활성화
+                    setLoading(false);
+
+                }
+
+            }
+        );
+
+    </script>
+
+
+        <!-- 119 응급 안내 상자를 화면 맨 아래에 배치 -->
+        <div class="care-tip" style="margin-top:24px; background:#F0F4EB; padding:18px; border-radius:8px; display:flex; align-items:flex-start; gap:12px;">
+
+            <!-- 경고 아이콘 -->
+            <svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px; height:20px; flex-shrink:0; margin-top:3px;">
+                <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+                <path d="M12 9v4M12 17h.01"/>
+            </svg>
+
+            <div style="flex:1; line-height:1.7;">
+                <p style="margin:0 0 8px;"><strong>이런 증상이 있다면 즉시 119에 연락해 주세요.</strong></p>
+                <p style="margin:4px 0;">· 숨을 쉬지 않거나 숨쉬기가 매우 힘들 때</p>
+                <p style="margin:4px 0;">· 입술이나 혀가 파랗게 변할 때</p>
+                <p style="margin:4px 0;">· 깨워도 반응이 없거나 의식이 흐릴 때</p>
+                <p style="margin:4px 0;">· 경련이 5분 이상 지속되거나 의식 회복 없이 반복될 때</p>
+                <p style="margin:4px 0;">· 심한 출혈이 멈추지 않을 때</p>
+                <hr style="border:0; border-top:1px solid #D5DED0; margin:14px 0;">
+                <p style="margin:0 0 8px;">생후 3개월 미만의 아기가 38℃ 이상이면 즉시 응급실 진료를 <br>받으세요.</p>
+                <p style="margin:0 0 12px;">응급 상황인지 판단하기 어렵다면 119에 연락하여 안내받으세요. <br>위급한 상황에서는 상담 답변을 기다리지 마세요.</p>
+
+                <!-- 클릭 기능이 없는 119 안내 박스 -->
+                <span class="button" style="display:inline-block; cursor:default;">긴급전화 119</span>
+            </div>
+        </div><!-- 119 안내 상자 끝 -->
+</section>
+{% endblock %}

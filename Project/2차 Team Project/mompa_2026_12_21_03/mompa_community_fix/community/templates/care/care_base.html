@@ -1,0 +1,49 @@
+{% extends "home/base.html" %}
+{# [수정] 공통 화면 경로. 원본: extends "base.html" #}
+{% load static %}
+{% block title %}아기케어·상담 | MOMPA{% endblock %}
+
+{# [수정] 원본 블록 이름: app_css → base.html에 있는 extra_css #}
+{% block extra_css %}
+<!-- 커뮤니티 공통 디자인을 불러옴 -->
+{% comment %} [수정] 메인 헤더가 깨지지 않도록 범위 제한 CSS 사용 / 원본: <link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-12"> {% endcomment %}
+<link rel="stylesheet" href="{% static 'community/community_scoped.css' %}?v=scoped-1">
+
+<!-- 육아 페이지 전용 디자인을 불러옴
+    care-frame-11은 브라우저 캐시를 구분하기 위해 주소에 붙인 표시
+    11이어도 수정된 CSS를 불러올 수 있으므로 기존 값을 유지. -->
+{% comment %} [수정] 범위 제한 CSS 사용 / 원본: <link rel="stylesheet" href="{% static 'care/style.css' %}?v=care-frame-11"> {% endcomment %}
+<link rel="stylesheet" href="{% static 'care/style_scoped.css' %}?v=scoped-1">
+
+<style>
+    .hr-community .layout { grid-template-columns:150px minmax(0,1fr); }
+    .hr-community .board, .hr-community .side-panel { background:#fff; border-color:#e0e4db; border-radius:13px; }
+
+    /* 게시판 표 모양 (기존 스타일 유지) */
+    .community-board-table { width:100%; border-collapse:collapse; }
+    .community-board-table th, .community-board-table td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; }
+    .community-board-table th { color:var(--muted); font-size:13px; }
+    .community-board-table th:first-child, .community-board-table td:first-child { width:56px; }
+
+    /* 발달 체크: 가로 한 줄 배치, 좁으면 줄 바꿈 */
+    .care-row { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    /* 가로 공간 확보를 위해 발달 체크 카드의 안쪽 여백 줄임 */
+    .care-editorial .care-editorial-list li.care-row-card { padding:18px 16px; }
+    /* AI 상담·육아 일기의 카드 안 제목 */
+    .care-card-body label { display:block; margin:0 0 6px; font-size:19px; font-weight:700; }
+    /* 육아 일기 오류 문구를 빨간색으로 표시 */
+    .care-card-body p.observation-error { color:#a33c32; }
+
+    @media (max-width:780px) {
+        .hr-community .layout { grid-template-columns:minmax(0,1fr); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% comment %} [수정] CSS 적용 범위 class 추가 / 원본: <div class="care-page-content"> {% endcomment %}
+<div class="community-scope care-page-content">
+    {% block care_content %}{% endblock %}
+</div>
+<a href="{% url 'community:community' %}">🏠 커뮤니티로 돌아가기</a>
+{% endblock %}

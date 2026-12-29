@@ -1,0 +1,544 @@
+/* [추가] style.css 복사본: 모든 규칙을 .community-scope 안에서만 적용해 메인 헤더·푸터를 보호 (원본 파일은 그대로 둠) */
+
+.community-scope {
+    --care-body-size: 18px;       
+    --care-title-size: 22px;      
+    --care-emergency-size: 22px;  
+    --care-label-size: 13px;      
+}
+
+.community-scope * { box-sizing: border-box; }
+.community-scope {margin:0;background:#f7f7f1;color:#151715;font-family: 'SUIT Variable', pret, sans-serif;font-size:14px}
+.community-scope a {color:inherit;text-decoration:none}
+.community-scope a:hover {color:#315522;text-decoration:underline}
+.community-scope a:focus-visible, .community-scope summary:focus-visible {outline:3px solid #60665e;outline-offset:3px}
+.community-scope {width:min(944px,calc(100% - 32px));margin:auto}
+.community-scope header {background:#fff;border-bottom:1px solid #d7dfd2}
+.community-scope .bar {min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px 0}
+.community-scope .brand {display:flex;align-items:center;gap:6px;color:#315522;font-size:21px;font-weight:bold}
+.community-scope .brand img {width:43px}.community-scope .brand small {font-weight:normal;color:#60665e}
+.community-scope nav, .community-scope .account {display:flex;gap:8px;flex-wrap:wrap}
+.community-scope nav a, .community-scope .account a {padding:7px 9px;border-radius:8px}
+.community-scope nav a:hover, .community-scope .account a:hover {background:#e0e4db}
+.community-scope .account a {border:1px solid #d7dfd2}
+.community-scope .account a:last-child, .community-scope .button {background:#60665e;color:white}
+.community-scope .hero {margin-top:20px;min-height:239px;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:53% 47%;background:linear-gradient(110deg,#e0e4db,#edf5e6)}
+.community-scope .hero div {align-self:center;padding:25px 0 25px 35px;z-index:1}
+.community-scope .hero img {width:100%;height:100%;object-fit:cover;object-position:center}
+.community-scope .hero span {background:#d7dfd2;border-radius:16px;padding:4px 9px;color:#315522;font-size:12px}
+.community-scope .hero h1 {color:#315522;font-size:clamp(24px,4vw,34px);margin:12px 0 7px}
+.community-scope .hero p {line-height:1.6;margin:0}
+.community-scope .cards {display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:16px 0}
+.community-scope .card, .community-scope .tile {background:#fff;border:1px solid #d7dfd2;border-radius:13px;box-shadow:0 1px 2px #c9d8c3}
+.community-scope .card {padding:17px 18px}
+.community-scope .card h2 {font-size:17px;margin:0}.community-scope .card p {margin:6px 0 12px;color:#60665e}
+.community-scope .button {display:inline-block;padding:7px 11px;border-radius:7px}
+.community-scope .button:hover {color:white;background:#315522}
+.community-scope .divider {border-top:1px solid #e0e4db;margin-top:16px;padding-top:13px}
+.community-scope small {display:block;margin-top:4px;font-size:11px;color:#60665e}
+.community-scope .guide {display:block;margin-top:18px;font-size:20px}
+.community-scope .tiles {display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.community-scope .tile {text-align:center;padding:15px 5px}
+.community-scope .tile:hover {background:#edf5e6}
+.community-scope .tile img {display:block;width:42px;height:42px;object-fit:contain;margin:0 auto 6px}
+.community-scope .footnote, .community-scope footer {text-align:center;color:#60665e;font-size:12px;padding:8px 0}
+.community-scope footer {border-top:1px solid #d7dfd2;padding:14px 0}
+.community-scope .detail {margin:22px 0;min-height:200px}.community-scope .detail details {padding:12px;border-top:1px solid #e0e4db}
+.community-scope summary {cursor:pointer}
+@media(max-width:760px) {.community-scope .tiles {grid-template-columns:repeat(3,1fr)}.community-scope .hero div {padding-left:16px}.community-scope .hero {grid-template-columns:54% 46%}.community-scope .cards {grid-template-columns:1fr}.community-scope nav {order:3;width:100%}}
+
+/* 아기 상태 화면의 라벨, 입력칸, 버튼을 세로로 배치 */
+.community-scope .observation-form { max-width: 520px; margin: 18px 0 24px; }
+.community-scope .observation-form label { display: block; margin-bottom: 8px; font-weight: bold; }
+.community-scope .observation-form textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #c9d8c3;
+    border-radius: 8px;
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.community-scope .observation-form button {
+    display: block;
+    margin-top: 12px;
+    padding: 8px 20px;
+    border: 1px solid #315522;
+    border-radius: 8px;
+    background: #315522;
+    color: #f2f6ed;
+    font: inherit;
+    cursor: pointer;
+}
+
+.community-scope .observation-error { color: #a33c32; }
+.community-scope .observation-history { margin-bottom: 18px; }
+.community-scope .observation-history ul { list-style: none; padding: 0; max-width: 520px; }
+.community-scope .observation-history li { padding: 10px 12px; border-bottom: 1px solid #e0e4db; }
+.community-scope .observation-history time { font-size: .9rem; color: #60665e; }
+.community-scope .observation-history p { margin: 5px 0 0; overflow-wrap: anywhere; }
+
+/* 저장한 관찰 메모 한 건의 삭제 버튼 */
+.community-scope .observation-delete { margin-top: 8px; }
+.community-scope .observation-delete button {
+    padding: 4px 12px;
+    border: 1px solid #a33c32;
+    border-radius: 6px;
+    background: #f7f7f1;
+    color: #a33c32;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* 상담 자료 화면과 FAQ에서만 쓰는 안내 목록 */
+.community-scope .care-resource { --care-ink: #315522; --care-line: #d7dfd2; --care-accent: #315522; color: var(--care-ink); }
+.community-scope .care-resource h1 { margin: 0 0 .7rem; }
+.community-scope .care-resource h2 { margin: 1.35rem 0 .65rem; }
+/* 기본 rem = 16px */
+.community-scope /* .care-intro { line-height: 1.65; margin: 0 0 1.1rem; } .community-scope */
+.care-intro { line-height: 1.3; margin: 0 0 .6rem; }
+/* FAQ의 펼침형 질문 목록 */
+.community-scope .care-accordion summary {
+    position: relative; display: grid; gap: .4rem; padding: 1rem 3.2rem 1rem .2rem;
+    color: inherit; cursor: pointer;
+}
+
+.community-scope .care-accordion summary:hover { background: #f2f6ed; }
+.community-scope .care-accordion summary strong { overflow-wrap: anywhere; }
+.community-scope .care-tag { justify-self: start; border-radius: 999px; padding: .16rem .53rem; background: #edf5e6; color: #315522; font-weight: 700; }
+.community-scope .care-accordion summary::after {
+    position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); display: grid;
+    place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #edf5e6; color: #315522;
+}
+
+.community-scope .care-accordion { border-bottom: 1px solid var(--care-line); }
+.community-scope .care-accordion summary { list-style: none; }
+.community-scope .care-accordion summary::-webkit-details-marker { display: none; }
+.community-scope .care-accordion summary::after { content: "+"; font-size: 1.25rem; }
+.community-scope .care-accordion[open] summary::after { content: "−"; }
+.community-scope .care-accordion > p { margin: 0; padding: .2rem .65rem .85rem; line-height: 1.65; }
+.community-scope .care-tabs, .community-scope .care-filters { display: flex; flex-wrap: wrap; gap: .45rem; margin: .85rem 0; }
+.community-scope .care-tabs { border-bottom: 1px solid var(--care-line); padding-bottom: .55rem; }
+.community-scope .care-resource .care-tabs a, .community-scope .care-resource .care-filters a { padding: .53rem .78rem; border-radius: .55rem; text-decoration: none; color: inherit; background: #edf5e6; }
+.community-scope .care-resource a[aria-current="page"] { color: white; background: var(--care-accent); font-weight: 700; }
+.community-scope .care-search label { display: block; margin-bottom: .45rem; }
+.community-scope .care-search-row { display: flex; align-items: stretch; gap: .45rem; }
+.community-scope .care-search-row input { min-width: 0; flex: 1; padding: .65rem; border: 1px solid #8c9488; border-radius: .5rem; font: inherit; }
+.community-scope .care-search-row button { flex-shrink: 0; }
+.community-scope .care-count { margin: .85rem 0 .35rem; }
+.community-scope .care-result, .community-scope .care-empty, .community-scope .care-emergency { margin-top: 1rem; padding: .85rem; border-radius: .55rem; background: #edf5e6; }
+.community-scope .care-emergency { background: #edf5e6; color: #a33c32; }
+.community-scope .care-resource .care-text-link, .community-scope .care-emergency a { text-decoration: underline; text-underline-offset: .2em; }
+.community-scope .care-resource :focus-visible { outline: 2px solid #315522; outline-offset: 2px; }
+@media (max-width: 440px) {
+    .community-scope .care-search-row { flex-direction: column; align-items: stretch; }
+}
+
+/* 상담·진료의 안내 목록. 페이지 제목과 각 항목을 한 세로축에 배치 */
+.community-scope .care-editorial {
+    --care-ink: #151715;
+    --care-muted: #60665e;
+    --care-rule: #e0e4db;
+    --care-accent: #a33c32;
+    margin: .55rem auto 1rem;
+    padding: 0 clamp(.7rem, 2vw, 1.15rem);
+    background: #fff;
+    color: var(--care-ink);
+}
+
+.community-scope .care-editorial .care-editorial-header {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--care-rule);
+    padding: .9rem 0 .75rem;
+}
+
+.community-scope .care-editorial h1 { margin: 0; }
+.community-scope .care-editorial-header p { margin: .6rem 0 0; color: var(--care-muted); }
+.community-scope .care-editorial-list { counter-reset: care-step; list-style: none; padding: 0; margin: 0; }
+.community-scope .care-editorial-list li {
+    position: relative;
+    counter-increment: care-step;
+    border-bottom: 1px solid var(--care-rule);
+    padding: .95rem 0;
+}
+
+.community-scope .care-editorial-list li.has-resource { padding-right: 2.5rem; }
+.community-scope .care-original-copy li::before {
+    content: counter(care-step, decimal-leading-zero);
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.15rem;
+    padding: .05rem .38rem;
+    margin-bottom: .4rem;
+    border: 1px solid #a33c32;
+    border-radius: 99px;
+    background: #f7f8f4;
+    color: var(--care-accent);
+    font-weight: 700;
+}
+
+.community-scope .care-editorial-list li > p { margin: 0; }
+.community-scope .care-editorial-list li:not(.has-resource) > p { font-weight: 500; }
+.community-scope .care-editorial-list li.has-resource > p { color: var(--care-muted); }
+.community-scope .care-editorial h2 { margin: 0 0 .5rem; }
+.community-scope .care-editorial .care-editorial-action {
+    display: inline;
+    color: var(--care-ink);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.community-scope .care-editorial .care-editorial-action::after {
+    content: "›";
+    display: grid; /* [수정] 뒤에 붙은 오타 0 삭제 (화살표 정렬이 깨지던 원인) */
+    place-items: center;
+    position: absolute;
+    right: .15rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid #edf5e6;
+    border-radius: 50%;
+    background: #f7f7f1;
+    color: var(--care-accent);
+    font-size: 1.45rem;
+    line-height: 1;
+}
+
+.community-scope .care-editorial .care-editorial-action:hover { color: var(--care-accent); text-decoration: underline; }
+.community-scope .care-editorial-action:hover::after, .community-scope .care-editorial-action:focus-visible::after {
+    background: #eff1ed;
+    border-color: #a33c32;
+}
+
+.community-scope .care-editorial .care-emergency {
+    margin: 1.25rem 0 0;
+    padding: 1rem;
+    border: 1px solid #e0e4db;
+    background: #f7f8f4;
+}
+
+.community-scope .care-editorial .care-emergency p { margin: .45rem 0 0; }
+@media (max-width: 520px) {
+    .community-scope .care-editorial { margin-top: .5rem; }
+    .community-scope .care-editorial .care-editorial-action::after { width: 2.1rem; height: 2.1rem; }
+}
+
+/* FAQ는 검색과 결과 목록을 시각적으로 구분 */
+.community-scope .card.detail.care-resource {
+    padding: clamp(1rem, 4vw, 2rem);
+    border-color: #e0e4db;
+}
+
+.community-scope .care-resource .care-tabs { gap: .75rem; }
+.community-scope .care-resource .care-tabs a {
+    background: transparent;
+    border-radius: .45rem .45rem 0 0;
+    border-bottom: 3px solid transparent;
+}
+
+.community-scope .care-resource .care-tabs a[aria-current="page"] {
+    color: #315522;
+    background: #edf5e6;
+    border-color: #60665e;
+}
+
+.community-scope .care-resource .care-search {
+    border: 1px solid #e0e4db;
+    border-radius: .7rem;
+    padding: .9rem;
+    background: #f7f7f1;
+}
+
+.community-scope .care-resource .care-accordion { padding: 0; }
+.community-scope .care-resource .care-accordion summary { padding-block: .9rem; }
+.community-scope .care-resource .care-accordion[open] { background: #f7f8f4; }
+@media (max-width: 520px) {
+    .community-scope .care-editorial { margin: .75rem auto 1.2rem; }
+    .community-scope .care-editorial-list li { padding-block: 1rem; }
+    .community-scope .care-original-copy li::before { width: 1.9rem; }
+    .community-scope .care-resource .care-tabs a { padding-inline: .5rem; }
+}
+
+/* 상담 기관·소아 진료·FAQ 공통 글자 크기 */
+.community-scope .care-editorial, .community-scope .care-resource {
+    font-size: var(--care-body-size);
+    line-height: 1.55;
+    /* line-height: 1.3;  */
+}
+
+.community-scope .care-editorial h1, .community-scope .care-editorial h2, .community-scope .care-resource h1, .community-scope .care-resource h2, .community-scope .care-resource h3 {
+    font-size: var(--care-title-size);
+    line-height: 1.3;
+}
+
+.community-scope .care-editorial .care-step, .community-scope .care-resource .care-tag, .community-scope .care-original-copy li::before {
+    font-size: var(--care-label-size);
+}
+
+.community-scope .care-editorial .emergency-title, .community-scope .care-editorial .emergency-number strong {
+    font-size: var(--care-emergency-size);
+    font-weight: 700;
+    color: #a33c32;
+}
+
+.community-scope .care-editorial .emergency-title { display: block; margin-bottom: .5rem; }
+.community-scope .care-editorial .emergency-number { margin-top: .65rem; }
+
+
+/* 상세 내용은 다른 커뮤니티 페이지와 같은 가운데 열에 표시 */
+.community-scope .care-page-content, .community-scope.care-page-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    border: 1px solid #e0e4db;
+    border-radius: 14px;
+    padding: clamp(.65rem, 1.2vw, 1rem);
+    background: #fff;
+}
+
+.community-scope .care-page-content > .care-editorial, .community-scope.care-page-content > .care-editorial, .community-scope .care-page-content > .card.detail, .community-scope.care-page-content > .card.detail {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-inline: 0;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+/* 상담 기관·소아 진료에서 같은 헤더와 항목 높이 기준을 적용 */
+.community-scope .care-editorial {
+    /* 제목 영역에 불필요한 최소 높이가 생기지 않도록 지정 */
+    --care-heading-height: 0;
+    /* 목록 항목의 높이가 내용에 맞게 늘어나도록 지정 */
+    --care-row-height: 0;
+}
+
+.community-scope .care-editorial .care-editorial-header {
+    min-block-size: var(--care-heading-height);
+}
+
+.community-scope .care-editorial .care-editorial-list > li {
+    box-sizing: border-box;
+    min-block-size: var(--care-row-height);
+}
+
+.community-scope .care-editorial .care-editorial-list > .care-emergency {
+    margin: 0;
+    border-radius: 0;
+    padding: .95rem .8rem;
+    border: 0;
+    border-bottom: 1px solid var(--care-rule);
+    background: #f7f8f4;
+}
+
+.community-scope .care-editorial .care-editorial-list > .care-emergency::before {
+    background: #fff;
+}
+
+@media (max-width: 410px) {
+    .community-scope .care-editorial {        
+         /* --care-heading-height: 8rem;
+           --care-row-height: 11re; */
+         /* 좁은 화면도 0 */
+        --care-heading-height: 0;
+        --care-row-height: 0;
+    }
+}
+
+.community-scope .care-question-list {
+    --question-columns: 3.3rem minmax(6rem, auto) minmax(0, 1fr) 1.25rem;
+    border: 1px solid #e0e4db;
+    border-radius: .7rem;
+}
+
+.community-scope .care-question-columns, .community-scope .care-question-row > summary {
+    display: grid;
+    grid-template-columns: var(--question-columns);
+    align-items: center;
+    gap: .55rem;
+    padding: .75rem .85rem;
+}
+
+.community-scope .care-question-columns {
+    background: #edf5e6;
+    border-radius: .7rem .7rem 0 0;
+    font-size: var(--care-label-size);
+    font-weight: 700;
+}
+
+.community-scope .care-question-board .care-question-row {
+    border: 0;
+    border-top: 1px solid #e0e4db;
+    padding: 0;
+}
+
+.community-scope .care-question-row > summary { list-style: none; }
+.community-scope .care-question-row > summary::-webkit-details-marker { display: none; }
+.community-scope .care-question-row > summary:hover, .community-scope .care-question-row[open] > summary { background: #f7f7f1; }
+.community-scope .care-question-row > summary strong { overflow-wrap: anywhere; }
+.community-scope .care-question-number, .community-scope .care-question-toggle {
+    text-align: center;
+    color: #60665e;
+    font-size: var(--care-label-size);
+}
+
+.community-scope .care-question-toggle::before { content: "+"; }
+.community-scope .care-question-row[open] .care-question-toggle::before { content: "−"; }
+.community-scope .care-question-answer { padding: .65rem .9rem .95rem; background: #f7f8f4; }
+.community-scope .care-question-answer p { margin: 0 0 .55rem; }
+.community-scope care-question-form {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.community-scope .care-question-form {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.community-scope .care-question-form .care-search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .65rem;
+    width: 100%;
+}
+
+.community-scope .care-question-form textarea {
+    width: 100%;
+    min-height: 6rem;
+    padding: .75rem;
+    border: 1px solid #8c9488;
+    border-radius: .5rem;
+    resize: vertical;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.community-scope .care-question-form button {
+    justify-self: end;
+    cursor: pointer;
+}
+
+@media (max-width: 560px) {
+    .community-scope .care-question-columns { display: none; }
+    .community-scope .care-question-row > summary { grid-template-columns: 2rem minmax(0, 1fr) 1.25rem; }
+    .community-scope .care-question-row > summary .care-tag { grid-column: 2; }
+    .community-scope .care-question-row > summary strong { grid-column: 2; }
+    .community-scope .care-question-toggle { grid-column: 3; grid-row: 1 / span 2; }
+}
+
+/* 상담 기관·소아 진료 카드형 화면 (하루안아 디자인가이드 v2.0 기준) */
+.community-scope .care-editorial h1 { font-size: 24px; letter-spacing: -0.04em; }
+
+.community-scope /* 제목 영역: 기본 header {height:78px} .community-scope 규칙 때문에 고정 높이였던 문제 해결, .community-scope 구분선 제거 */
+.care-editorial .care-editorial-header { height: auto; border-bottom: 0; padding-bottom: .8rem; }
+
+/* 안내 상자: 가이드 5-1절 (배경 #F2F6ED, 글자 #687562, 모서리 8px, 안쪽 여백 10px 12px) */
+.community-scope .care-editorial .care-editorial-header p.care-tip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: .7rem 0 0;
+    padding: 10px 12px;
+    background: #f2f6ed;
+    border-radius: 8px;
+    color: #687562;
+    font-size: 14px;     
+}
+
+.community-scope .care-tip svg { width: 20px; height: 20px; color: #315522; }   
+.community-scope .care-tip strong { color: #151715; }                           /* 강조는 굵기만 사용, 글자색은 주요 텍스트색 */
+
+/* 카드 한 장: 가이드 5-1절 일반 카드 (흰색, 1px #E0E4DB, 모서리 13px) + 목록형 카드 안쪽 여백 18px 22px */
+.community-scope .care-editorial .care-editorial-list li.care-card-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 18px;                   
+    padding: 18px 56px 18px 22px;       
+    background: #fff;
+    border: 1px solid #e0e4db;
+    border-radius: 13px;
+}
+
+/* 카드에서는 li의 기본 번호 배지 대신 아래 body::before 배지를 사용 */
+.community-scope .care-original-copy li.care-card-item::before { display: none; }
+/* 오른쪽 화살표(원본 규칙)를 카드 안쪽으로 이동 */
+.community-scope .care-editorial .care-card-item .care-editorial-action::after { right: 14px; }
+
+/* 아이콘 원  */
+.community-scope .care-card-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #edf5e6;
+    color: #315522;
+}
+
+.community-scope .care-card-icon svg { width: 26px; height: 26px; }
+
+/* 카드 글 영역: 번호 배지 + 제목 + 설명 */
+.community-scope .care-card-body { flex: 1; min-width: 0; }
+/* 번호 배지 */
+.community-scope .care-card-body::before {
+    content: counter(care-step, decimal-leading-zero);   
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: #edf5e6;
+    color: #315522;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.2;
+}
+
+.community-scope .care-card-body h2 { margin: 0 0 4px; font-size: 19px; }
+.community-scope .care-card-body p { margin: 0; font-size: 15px; font-weight: 400; color: #60665e; }  
+.community-scope .care-card-body strong { font-weight: 700; color: #151715; }         
+
+/* 긴급 안내 */
+.community-scope .care-editorial .care-editorial-list > li.care-emergency {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 18px;
+    padding: 18px 22px;
+    background: #f2f6ed;
+    border: 1px solid #e0e4db;
+    border-radius: 13px;
+}
+
+.community-scope .care-original-copy li.care-emergency::before { display: none; }   
+.community-scope .care-editorial .care-emergency .emergency-title { font-size: 19px; margin-bottom: 4px; }   
+.community-scope .care-editorial .care-emergency .emergency-title::before { content: counter(care-step, decimal-leading-zero) " · "; }
+.community-scope .care-emergency-text { flex: 1; min-width: 0; }
+.community-scope .care-emergency-text p { margin: 0; font-size: 15px; font-weight: 400; }
+.community-scope .care-emergency-text .emergency-number { display: none; }   /* 버튼에 119가 있어 별도 줄은 숨김 */
+
+/* 119 버튼 */
+.community-scope .care-editorial .care-emergency a.care-call-btn {
+    flex-shrink: 0;
+    margin-top: 0;
+    padding: 13px 25px;
+    border: 0;
+    border-radius: 8px;
+    background: #315522;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    pointer-events: none; /* 클릭 및 터치, 링크 동작을 완전히 차단 */
+    cursor: default;
+}
