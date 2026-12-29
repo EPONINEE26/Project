@@ -4,7 +4,10 @@
 
 <!-- 새 CSS는 community-scope 안에서만 적용, 시간대 배경은 JS가 맘빠톡톡일 때만 부여 -->
 <!-- data-time-theme: 서버(views.py)가 정한 시간대 클래스를 담아 두는 곳 (클래스로 직접 붙이지 않음) -->
-<div class="community-scope hr-community" data-time-theme="{{ time_theme }}">
+<div id="writeScope" class="community-scope hr-community" data-time-theme="{{ time_theme }}">
+
+<!-- 글쓰기 영역 최상단에서 계절 및 키워드 효과 시작 -->
+<div id="season-effect" data-season="{{ season }}" aria-hidden="true" style="display:none;"></div>
 
 <!-- 신규 작성 화면과 수정 화면의 제목 구분 -->
 {% if is_edit %}
@@ -24,9 +27,11 @@
 <form class="stack" method="post">
 {% csrf_token %}
 <!-- 카테고리 선택: 이 값이 '맘빠톡톡'일 때만 효과가 켜짐 -->
-<label>카테고리 <select name="category">{% for item in categories %}<option{% if submitted_category == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
-<label>제목 <input name="title" maxlength="200" value="{{ submitted_title }}" required></label>
-<!-- 본문 입력창: id="boardInput"으로 효과 시작과 키워드를 감지 -->
+<!-- 선택한 게시판 카테고리 자동 선택 및 기존 작성·수정 정보 유지 -->
+<label>카테고리 <select name="category">{% for item in categories %}<option{% if request.method == 'GET' and not is_edit and request.GET.category %}{% if request.GET.category == item %} selected{% endif %}{% elif submitted_category == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+<!-- 제목 입력 시 키워드 감지를 위한 ID 추가 -->
+<label>제목 <input name="title" id="boardTitle" maxlength="200" value="{{ submitted_title }}" required></label>
+<!-- 본문 입력 영역 내부에서만 계절 및 키워드 낙하 효과 실행 -->
 <label>본문 <textarea name="body" id="boardInput" rows="8" maxlength="5000" required>{{ submitted_body }}</textarea></label>
 {% if is_edit %}
 <button type="submit">수정 완료</button>
@@ -34,17 +39,13 @@
 <button type="submit">등록</button>
 {% endif %}
 </form>
-
-<!-- 계절 이모지가 날리는 배경 레이어 (클릭 방해 없음, 처음엔 숨김) -->
-<div id="season-effect" data-season="{{ season }}" style="display:none;"></div>
 </div>
-
 <style>
 /* 계절 이모지 레이어: 게시판 안쪽에만 표시, 클릭 방해 금지 */
 #season-effect {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%;
     pointer-events: none;
-    z-index: 0; overflow: hidden;
+    z-index: 3; overflow: hidden;
 }
 /* 레이어 기준점 */
 .community-scope.hr-community { position: relative; overflow: hidden; padding: 32px 36px; border-radius: 16px; box-sizing: border-box; }
@@ -52,30 +53,34 @@
 /* 폼·제목 등 실제 내용이 효과 레이어 위에 보이도록 함 */
 .community-scope.hr-community > *:not(#season-effect) { position: relative; z-index: 2; }
 
-/* 시간대별 배경: JS가 맘빠톡톡일 때만 이 클래스를 붙임 */
-.theme-day { background: linear-gradient(180deg, #e8f4fd 0%, #ffffff 100%); }
-.theme-sunset { background: linear-gradient(180deg, #ffecd2 0%, #fcb69f 35%, #ffffff 100%); }
-.theme-night { background: linear-gradient(180deg, #dfe7f5 0%, #eef1f7 60%, #ffffff 100%); }
+/* 맘빠톡톡 낮 시간대 배경색 */
+#writeScope.theme-day {background:linear-gradient(180deg, #E8F4FD 0%, #F0F6FC 100%);}
+/* 맘빠톡톡 저녁 시간대 배경색 */
+#writeScope.theme-sunset {background:linear-gradient(180deg, #FFECD2 0%, #FCB69F 35%, #FFF0E6 100%);}
+/* 맘빠톡톡 밤 시간대 배경색 */
+#writeScope.theme-night {background:linear-gradient(180deg, #DFE7F5 0%, #EEF1F7 60%, #EEF1F7 100%);}
 
 /* 오늘의 글감 배너 */
 .write-topic-banner {
     background: rgba(108, 92, 231, 0.06);
     border: 1px solid rgba(108, 92, 231, 0.2);
     border-radius: 10px; padding: 10px 15px; margin: 12px 0 18px;
-    display: flex; justify-content: space-between; align-items: center;
+    /* 추천 글감 문구와 버튼 사이 간격 및 화면 너비에 따른 줄바꿈 */
+    display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
     font-size: 14px; color: #333;
 }
 .write-topic-btn {
     background: #6c5ce7; color: #fff; border: none;
-    border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+    /* 다른 글감 버튼 크기 유지 및 줄바꿈 방지 */
+    border-radius:8px; padding:8px 12px; font-size:12px; cursor:pointer; flex-shrink:0; white-space:nowrap; margin-left:auto;
     }
 
-/* 이모지가 살랑 회전하며 떨어지는 애니메이션 */
+/* 글쓰기 최상단에서 360도 회전하며 떨어지는 이모티콘 효과 */
 @keyframes fallSlowly {
-    0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.9; }
-    50% { transform: translateY(300px) translateX(15px) rotate(180deg); }
-    100% { transform: translateY(700px) translateX(-10px) rotate(360deg); opacity: 0.2; }
-    }
+    0% {top:-32px; transform:translateX(0) rotate(0deg); opacity:0.7;}
+    50% {top:50%; transform:translateX(15px) rotate(180deg); opacity:0.7;}
+    100% {top:100%; transform:translateX(-10px) rotate(360deg); opacity:0.7;}
+}
 
 /* '글쓰기' 제목과 추천 글감 배너 사이 간격 */
 .community-scope.hr-community > h1 {
@@ -133,25 +138,18 @@
 .community-scope.hr-community form.stack select:focus,
 .community-scope.hr-community form.stack textarea:focus {
     outline: none;
-    border-color: #2F4F1F;               /* 사이트 메인 초록 (추정값) */
+    border-color: #2F4F1F;               
     box-shadow: 0 0 0 3px rgba(47, 79, 31, 0.12);
 }
 
 /* 오류 문구: 폼과 간격 + 눈에 띄는 색 */
-.community-scope.hr-community p[role="alert"] {
-    margin: 0 0 16px;
-    color: #c0392b;
-}
+.community-scope.hr-community p[role="alert"] {margin: 0 0 16px; color: #c0392b;}
 
-/* 고민상담 - 중앙 게시판과 동일한 연보라색 */
-.cat-worry {background:linear-gradient(180deg, #EEE8F7 0%, #FFFFFF 100%);}
-/* 추천·후기 - 중앙 게시판과 동일한 연살구색 */
-.cat-review {background:linear-gradient(180deg, #FAEADB 0%, #FFFFFF 100%);}
-/* 동네소통 - 중앙 게시판과 동일한 연노란색 */
-.cat-local {background:linear-gradient(180deg, #FAF1D8 0%, #FFFFFF 100%);}
-/* 시간대 정보가 없을 경우 맘빠톡톡 기본 연초록색 */
-.cat-talk {background:linear-gradient(180deg, #DFEEE2 0%, #FFFFFF 100%);}
 
+#writeScope.cat-worry {background:linear-gradient(180deg, #EEE8F7 0%, #F4EFFA 100%);}
+#writeScope.cat-talk {background:linear-gradient(180deg, #DFEEE2 0%, #EDF5EE 100%);}
+#writeScope.cat-review {background:linear-gradient(180deg, #FAEADB 0%, #FDF2E8 100%);}
+#writeScope.cat-local {background:linear-gradient(180deg, #FAF1D8 0%, #FCF6E6 100%);}
 </style>
 
 <script>
@@ -170,8 +168,28 @@ function changeTopic() {
 /* 기본 요소 가져오기 */
 var seasonBox = document.getElementById('season-effect');
 var boardInput = document.getElementById('boardInput');
-var season = seasonBox ? seasonBox.dataset.season : 'spring';
-var seasonIcons = { 'spring': '🌸', 'summer': '✨', 'autumn': '🍁', 'winter': '❄️' };
+
+// 제목 입력창 요소 지정
+var titleInput = document.getElementById('boardTitle');
+
+/* 서버에서 전달받은 계절 정보 조회 */
+var season = seasonBox ? seasonBox.dataset.season : '';
+var seasonIcons = {'spring':'🌷', 'summer':'✨', 'autumn':'🍁', 'winter':'❄️'};
+
+/* 서버 계절 정보 누락 시 현재 접속 기기의 월 기준 계절 구분 */
+if (!seasonIcons[season]) {
+    var month = new Date().getMonth() + 1;
+
+    if (month >= 3 && month <= 5) {
+        season = 'spring';
+    } else if (month >= 6 && month <= 8) {
+        season = 'summer';
+    } else if (month >= 9 && month <= 11) {
+        season = 'autumn';
+    } else {
+        season = 'winter';
+    }
+}
 
 var isEffectActive = false;          // 이모지 무한 증식 방지
 var triggeredKeywords = new Set();   // 같은 키워드 중복 발동 방지
@@ -211,10 +229,17 @@ function applyCategoryEffect() {
         /* 맘빠톡톡 시간대별 배경색 및 기본 색상 적용 */
         if (on) {
             scope.classList.add(themeName || 'cat-talk');
+
         } else if (CATEGORY_CLASS[current]) {
             /* 나머지 게시판 카테고리별 배경색 적용 */
             scope.classList.add(CATEGORY_CLASS[current]);
         }
+    }
+
+    /* 맘빠톡톡 선택 및 최초 진입 시 계절 효과 자동 실행 */
+    if (on && seasonBox && !isEffectActive) {
+        isEffectActive = true;
+        spawnParticles(16);
     }
 
     /* 다른 카테고리로 변경 시 맘빠톡톡 효과 초기화 */
@@ -227,50 +252,85 @@ function applyCategoryEffect() {
 
 /* 변수 선언 및 함수 정의 이후 카테고리 변경 감지 */
 if (categorySelect) {
+
     categorySelect.addEventListener('change', applyCategoryEffect);
     applyCategoryEffect();
 }
 /* 이모지를 만들어 떨어뜨리는 함수 */
+/* 본문 상단에서 작은 이모티콘이 내려오는 효과 */
 function spawnParticles(count, customIcon) {
     var icon = customIcon || seasonIcons[season];
     if (!icon || !seasonBox) return;
+
     for (var i = 0; i < count; i++) {
         var drop = document.createElement('div');
         drop.innerText = icon;
         drop.style.position = 'absolute';
-        drop.style.top = '-20px';
-        drop.style.left = Math.random() * 100 + '%';
-        drop.style.fontSize = (Math.random() * 10 + 12) + 'px';
-        drop.style.animation = 'fallSlowly ' + (Math.random() * 3 + 4) + 's linear infinite';
-        drop.style.animationDelay = Math.random() * 3 + 's';
+
+        /* 본문 입력창 상단 밖에서 시작 */
+        drop.style.top = '-32px';
+
+        /* 본문 전체 너비에서 무작위 위치 지정 */
+        drop.style.left = (Math.random() * 75 + 5) + '%';
+
+        /* 키워드 16px, 계절 14px로 크기 축소 */
+        drop.style.fontSize = (customIcon ? 16 : 14) + 'px';
+
+        /* 이모티콘 조합 줄바꿈 방지 */
+        drop.style.whiteSpace = 'nowrap';
+        drop.style.lineHeight = '1';
+
+        /* 실행 대기 중에도 상단 시작 위치 유지 */
+        drop.style.animation = 'fallSlowly ' + (Math.random() * 3 + 4) + 's linear infinite both';
+
+        /* 최초 이모티콘부터 순차적으로 낙하 */
+        drop.style.animationDelay = (i * 0.12) + 's';
         seasonBox.appendChild(drop);
-}
+    }
 }
 
 if (boardInput && seasonBox) {
   /* 입력창 클릭 시 계절 효과 시작 (맘빠톡톡일 때만) */
 boardInput.addEventListener('focus', function() {
+
     if (!isTalkCategory()) return;
     if (!isEffectActive) { isEffectActive = true; spawnParticles(16); }
 });
 
   /* 키워드 이스터에그 (맘빠톡톡일 때만) */
-boardInput.addEventListener('input', function(e) {
+/* [수정] 제목 및 본문 키워드 감지 함수 */
+function keywordEffect(e) {
+
     if (!isTalkCategory()) return;
     var text = e.target.value;
+
+    /* 감성 효과 키워드 및 이모티콘 조합 지정 */
     var keywords = [
-    { word: '축하', icon: '🎉' }, { word: '생일', icon: '🎂' },
-    { word: '사랑', icon: '💖' }, { word: '행복', icon: '🍀' },
-    { word: '합격', icon: '🎊' }, { word: '크리스마스', icon: '🎄' }
+        {word:'축하', icon:'🎉🥳'},
+        {word:'생일', icon:'🎂🕯️'},
+        {word:'사랑', icon:'❤️🥰'},
+        {word:'행복', icon:'✨😊'},
+        {word:'합격', icon:'🌸🏆'},
+        {word:'크리스마스', icon:'🎁🎄'}
     ];
+
+    /* 키워드 확인 및 중복 효과 실행 방지 */
     keywords.forEach(function(item) {
-    if (text.includes(item.word) && !triggeredKeywords.has(item.word)) {
-        triggeredKeywords.add(item.word);
-        spawnParticles(12, item.icon);
-    }
+
+        if (text.includes(item.word) && !triggeredKeywords.has(item.word)) {
+            triggeredKeywords.add(item.word);
+            spawnParticles(12, item.icon); 
+        }
     });
-});
 }
+} // 입력창 및 효과 레이어 확인 if문 종료
+
+/* 제목 입력 시 키워드 효과 실행 */
+titleInput.addEventListener('input', keywordEffect);
+
+/* 본문 입력 시 키워드 효과 실행 */
+boardInput.addEventListener('input', keywordEffect);
+
 </script>
 <a class="back-to-board-link" href="{% url 'community:community' %}#feed">📜 게시판으로 돌아가기</a>
 {% endblock content %}

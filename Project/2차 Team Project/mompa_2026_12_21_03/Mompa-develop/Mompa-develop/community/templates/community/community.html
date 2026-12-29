@@ -110,7 +110,8 @@
 		<section class="board" id="feed" aria-labelledby="feed-title">
 			<div class="section-head">
 				<h2 id="feed-title">{% if mine %}내 글{% else %}최근 이야기{% endif %}</h2>
-				<a class="button" href="{% url 'community:community_write' %}">글쓰기</a>
+				<!-- 선택한 게시판 카테고리를 글쓰기 화면으로 전달 -->
+				<a class="button" href="{% url 'community:community_write' %}{% if category %}?category={{ category|urlencode }}{% endif %}">글쓰기</a>
 			</div>
 			<p class="community-current-category">현재 분류 · {{ category|default:"전체" }}</p>
 			{% if query %}
