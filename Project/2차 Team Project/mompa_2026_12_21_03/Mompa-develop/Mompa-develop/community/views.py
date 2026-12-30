@@ -15,6 +15,8 @@ import os
 import json
 from pathlib import Path
 import time
+from dotenv import load_dotenv
+from openai import OpenAI
 
 from django.http import JsonResponse
 import urllib.request
@@ -23,6 +25,34 @@ from .ai_counselor import get_ai_counsel_reply
 
 import re  # 글자에서 특수문자, 숫자 제거 및 개인정보 패턴 검사용 도구 불러오기
 from django.http import HttpResponse  # 브라우저에 경고창(alert)을 띄워주는 도구 불러오기
+
+
+# 프로젝트 최상위 폴더 위치 지정
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# .env 파일 경로 지정 및 환경변수 로드
+env_path = BASE_DIR / '.env'
+load_dotenv(dotenv_path=env_path, override=True)
+
+# .env 파일에 저장된 API 키 불러오기
+api_key = (os.getenv('OPEN_AI_KEY') or '').strip()
+
+# .env 파일 경로 확인
+print('환경설정 파일 위치:', env_path)
+
+# .env 파일 존재 여부 확인
+print('환경설정 파일 존재 여부:', env_path.exists())
+
+# API 키 불러오기 여부 확인
+print('API 키 설정 여부:', bool(api_key))
+
+# API 키가 있는 경우에만 클라이언트 연결
+if api_key:
+    print('API 키 불러오기 성공')
+    client = OpenAI(api_key=api_key)
+else:
+    print('API 키 불러오기 실패')  
+    client = None
 
 # 1. 네이버·다음·구글 표준 카테고리별 금지어 목록
 POLICY_BANNED_WORDS = {
@@ -202,7 +232,7 @@ def ai_counsel_chat(request):
     member = get_member(request)
 
     # OpenAI API 연결 실패 시 등록된 JSON 자료를 이용한 임시 안내
-       # 로그인 회원인지 확인하여 비로그인 회원의 상담 요청 차단
+    # 로그인 회원인지 확인하여 비로그인 회원의 상담 요청 차단
     if not member:
 
         # HTTP 401 : 로그인이 필요한 상태를 HTML에 전달
