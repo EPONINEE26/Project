@@ -12,7 +12,8 @@ import json
 from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
-from dotenv import dotenv_values  # dotenv_values()는 기존 서버 환경변수를 변경하지 않고 설정 파일 (.env)을 읽음
+# 기존 서버 환경변수를 변경하지 않고 .env 파일 직접 조회
+from dotenv import dotenv_values
 
 # ==================================================
 # 상담 행동 수칙 및 안전 규칙
@@ -130,11 +131,15 @@ def get_ai_counsel_reply(question, history=None, matched_topic=None):
     )
 
     # .env에 등록된 API 키 원본 사용
-    api_key = env_data.get('OPEN_AI_KEY') or ''
+    api_key = clean_env_value(env_data.get('OPEN_AI_KEY'))
 
-    # OpenAI 공식 API 주소 지정
-    base_url = 'https://api.openai.com/v1'
-
+    # 기존 API 키를 발급한 서비스의 접속 주소 사용
+    # 주소가 등록되지 않은 경우 OpenAI 공식 주소 사용
+    base_url = (
+        clean_env_value(env_data.get('OPEN_AI_URL'))
+        or os.environ.get('OPENAI_BASE_URL')
+        or 'https://api.openai.com/v1'
+    )
     # 환경설정 파일 및 API 키 등록 여부 확인
     print('환경설정 파일 존재 여부:', env_path.exists())
     print('API 키 설정 여부:', bool(api_key))
@@ -144,14 +149,20 @@ def get_ai_counsel_reply(question, history=None, matched_topic=None):
         print('상담 실패: OPEN_AI_KEY 미등록')
         return None
 
-    # API 키 조회 성공 안내
-    print('API 키 불러오기 성공')
-
-    # API 키 미등록 시 상담 연결 중단
-    if not api_key:
-        print('상담 실패: OPEN_AI_KEY 미등록')
+    # OpenAI API 키 형식 확인
+    # 실제 API 키 값은 출력하지 않음
+    if not api_key.startswith('sk-'):
+        print('상담 실패: OpenAI API 키 형식 확인 필요')
         return None
 
+    # API 키 내부의 불필요한 공백 및 줄바꿈 확인
+    if ' ' in api_key or '\n' in api_key or '\r' in api_key:
+        print('상담 실패: API 키에 불필요한 문자 포함')
+        return None
+
+    # 키 등록 및 기본 형식 확인 완료
+    # 실제 서버 인증 성공을 의미하지는 않음
+    print('API 키 기본 형식 확인 완료')
     # ==================================================
     # 1. 해당 주제의 JSON 자료만 추출
     # ==================================================
@@ -217,29 +228,37 @@ def get_ai_counsel_reply(question, history=None, matched_topic=None):
     # ==================================================
 
     try:
-        client = OpenAI(
-            api_key=api_key,
-            base_url=base_url
-        )
-
+        # 기존 API 키를 서버에 전달하여 상담 서비스 사용 권한 확인
+        client = OpenAI(api_key=api_key, base_url=base_url)
+        
+        # 기존 상담 모델 및 최대 답변 생성량 설정
         response = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=messages,
-            max_completion_tokens=600,
+                    model="gpt-4o-mini",
+                    messages=messages,
+                    max_completion_tokens=600,
         )
 
+        # API 서버에서 정상적으로 응답을 받은 경우 성공 안내
+        print('OpenAI API 요청 성공')
+
+        # 생성된 상담 답변 가져오기
         answer = response.choices[0].message.content
 
+        # 생성된 상담 답변이 없는 경우 처리
         if not answer:
             print('상담 실패: 답변이 비어 있음')
             return None
 
+        # 최대 출력 토큰에 도달하여 답변이 잘린 경우 안내
         if response.choices[0].finish_reason == "length":
             print('경고: 답변이 길이 상한에서 잘림')
 
+        # 상담 답변의 앞뒤 공백을 제거한 후 반환
         return answer.strip()
 
+    # API 호출 중 오류 발생 시 오류 내용 확인
     except Exception as e:
+        print('상세 오류 메시지:', e) 
         print('상담 오류 종류:', type(e).__name__)
         print('상담 오류 상태:', getattr(e, 'status_code', None))
         print('상담 세부 오류:', getattr(e, 'code', None))
