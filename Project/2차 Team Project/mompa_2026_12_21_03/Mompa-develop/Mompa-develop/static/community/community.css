@@ -43,7 +43,7 @@ button { cursor: pointer; }
 .section-head p { margin: 2px 0 0; }
 .tabs { gap: 4px; }
 .filter-summary { margin: 10px 0; font-size: 13px; }
-.filter-summary span, .tag { color: #315522; background: #edf5e6; border-radius: 6px; padding: 2px 7px; }
+.filter-summary span, .tag { color: #315522; background: #edf5e6; padding: 2px 7px; border-radius: 6px; }
 .posts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; margin-top: 11px; }
 .post-card, .empty { border: 1px solid #e0e4db; border-radius: 10px; padding: 14px; overflow-wrap: anywhere; }
 .post-card h3 { margin: 9px 0 5px; font-size: 17px; line-height: 1.4; }
@@ -189,6 +189,31 @@ button, .button { color: white; background: #315522; border-color: #315522; }
     .community-care-toy { width: min(150px, 100%); }
 }
 @media (max-width: 600px) { .community-pc .layout { grid-template-columns: 1fr; } }
+
+/* 고민상담 글쓰기: 수면과 동일한 연보라색 */
+#writeScope.community-scope.cat-worry {
+    background: #EEE8F7;
+}
+
+/* 맘빠톡톡 글쓰기: 수유와 동일한 배경색 */
+#writeScope.community-scope.cat-talk,
+#writeScope.community-scope.theme-day,
+#writeScope.community-scope.theme-sunset,
+#writeScope.community-scope.theme-night {
+    background: #FAEADB;
+}
+
+/* 추천·후기 글쓰기: 기저귀와 동일한 연녹색 */
+#writeScope.community-scope.cat-review {
+    background: #DFEEE2;
+}
+
+/* 동네소통 글쓰기: 이유식과 동일한 연노란색 */
+#writeScope.community-scope.cat-local {
+    background: #FAF1D8;
+}
+
+.community-comment-row, .community-comment-entry { display: flex; align-items: center; gap: 10px; }
 .community-comment-row, .community-comment-entry { display: flex; align-items: center; gap: 10px; }
 .community-comment-row { justify-content: space-between; }
 .community-comment-row p { min-width: 0; overflow-wrap: anywhere; }
@@ -454,3 +479,35 @@ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @keyframes guide-spin {
     to { transform: rotate(360deg); }
 }
+
+/* 상담 기관 카드: 연녹색 */
+.color-green {
+    background-color: #F1F6EC !important;    /* 배경색 */
+    border-left: 5px solid #315424 !important; /* 왼쪽 강조선 */
+}
+
+/* [추가] 소아 진료 카드: 연살구색 */
+.color-peach {
+    background-color: #FCF0E6 !important;
+    border-left: 5px solid #A8552F !important;
+}
+
+/* 육아 일기 메모 상자: 연노란색 */
+.color-yellow {
+    background-color: #FCF5E1 !important;
+    border-left: 5px solid #8A6A14 !important;
+}
+
+/* 발달 체크 선택 상자: 연보라색 */
+.color-purple {
+    background-color: #F2EDF8 !important;
+    border-left: 5px solid #6E55A0 !important;
+}
+
+/* AI 상담 빠른 질문 버튼: 연민트색 */
+.color-mint {
+    background-color: #EAF4EE !important;
+    border-color: #2F6B4A !important;          /* 테두리색 */
+}
+
+

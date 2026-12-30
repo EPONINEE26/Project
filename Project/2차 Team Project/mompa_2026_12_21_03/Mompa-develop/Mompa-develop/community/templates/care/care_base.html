@@ -1,46 +1,341 @@
 {% extends "home/base.html" %}
 
-{% load static %}  
+{% load static %}
 {% block title %}아기케어·상담 | MOMPA{% endblock %}
 
 {% block extra_css %}
-<!-- 커뮤니티 공통 디자인을 불러옴 -->
-<!--새 CSS는 community-scope 안에서만 적용-->
+
+<!-- 커뮤니티 공통 디자인 유지 -->
 <link rel="stylesheet" href="{% static 'community/community.css' %}?v=community-frame-12">
 
-<!-- 육아 페이지 전용 디자인을 불러옴
-care-frame-11은 브라우저 캐시를 구분하기 위해 주소에 붙인 표시
-11이어도 수정된 CSS를 불러올 수 있으므로 기존 값을 유지. -->
+<!-- 아기케어 전용 디자인 유지 -->
 <link rel="stylesheet" href="{% static 'care/style.css' %}?v=care-frame-12">
 
 <style>
-    .hr-community .layout { grid-template-columns:150px minmax(0,1fr); }
-    .hr-community .board, .hr-community .side-panel { background:#fff; border-color:#e0e4db; border-radius:13px; }
-
-    /* 게시판 표 모양 (기존 스타일 유지) */
-    .community-board-table { width:100%; border-collapse:collapse; }
-    .community-board-table th, .community-board-table td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; }
-    .community-board-table th { color:var(--muted); font-size:13px; }
-    .community-board-table th:first-child, .community-board-table td:first-child { width:56px; }
-
-    /* 발달 체크: 가로 한 줄 배치, 좁으면 줄 바꿈 */
-    .care-row { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-    /* 가로 공간 확보를 위해 발달 체크 카드의 안쪽 여백 줄임 */
-    .care-editorial .care-editorial-list li.care-row-card { padding:18px 16px; }
-    /* AI 상담·육아 일기의 카드 안 제목 */
-    .care-card-body label { display:block; margin:0 0 6px; font-size:19px; font-weight:700; }
-    /* 육아 일기 오류 문구를 빨간색으로 표시 */
-    .care-card-body p.observation-error { color:#a33c32; }
-
-    @media (max-width:780px) {
-        .hr-community .layout { grid-template-columns:minmax(0,1fr); }
+    /* 기존 화면 크기와 레이아웃 유지 */
+    .hr-community .layout {
+        grid-template-columns:150px minmax(0,1fr);
     }
+
+    .hr-community .board,
+    .hr-community .side-panel {
+        background:#fff;
+        border-color:#e0e4db;
+        border-radius:13px;
+    }
+
+    /* 기존 게시판 표 모양 유지 */
+    .community-board-table {
+        width:100%;
+        border-collapse:collapse;
+    }
+
+    .community-board-table th,
+    .community-board-table td {
+        padding:10px 8px;
+        border-bottom:1px solid var(--line);
+        text-align:left;
+    }
+
+    .community-board-table th {
+        color:var(--muted);
+        font-size:13px;
+    }
+
+    .community-board-table th:first-child,
+    .community-board-table td:first-child {
+        width:56px;
+    }
+
+    /* 발달 체크 기존 입력 항목 배치 유지 */
+    .care-row {
+        flex:1;
+        min-width:0;
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        gap:8px;
+    }
+
+    .care-editorial .care-editorial-list li.care-row-card {
+        padding:18px 16px;
+    }
+
+    /* 기존 카드 제목 크기 유지 */
+    .care-card-body label {
+        display:block;
+        margin:0 0 6px;
+        font-size:19px;
+        font-weight:700;
+    }
+
+    /* 육아 일기 오류 문구 */
+    .care-card-body p.observation-error {
+        color:#a33c32;
+    }
+
+
+    /* ==================================================
+       1. 아기케어 화면별 전문적인 배경색
+       ================================================== */
+
+    /* 발달 체크: 라벤더 계열 */
+    .care-page-content.care_development {
+        --care-page-bg:#F3F0F8;
+        --care-card-bg:#FCFAFE;
+        --care-tip-bg:#EAE5F3;
+    }
+
+    /* 육아 일기: 따뜻한 베이지 계열 */
+    .care-page-content.care_status {
+        --care-page-bg:#FBF4EB;
+        --care-card-bg:#FFF9F3;
+        --care-tip-bg:#F3E8D9;
+    }
+
+    /* 상담 기관: 소프트 블루 계열 */
+    .care-page-content.care_support {
+        --care-page-bg:#EDF4F8;
+        --care-card-bg:#F7FBFD;
+        --care-tip-bg:#E2EDF4;
+    }
+
+    /* 소아 진료: 메디컬 민트 계열 */
+    .care-page-content.care_clinics {
+        --care-page-bg:#EEF5F2;
+        --care-card-bg:#F7FBF9;
+        --care-tip-bg:#E1EDE7;
+    }
+
+    /* AI 상담: 블루 그레이 계열 */
+    .care-page-content.ai_counsel {
+        --care-page-bg:#F2F4F8;
+        --care-card-bg:#F9FAFD;
+        --care-tip-bg:#E7EBF2;
+    }
+
+    /* 큰 흰색 바깥 상자에 화면별 배경색 적용 */
+    .care-page-content {
+        background-color:var(--care-page-bg, #FFFFFF) !important;
+    }
+
+    /* 내부 흰색 배경을 투명하게 처리 */
+    .care-page-content > .care-editorial {
+        background-color:transparent !important;
+    }
+
+    /* 내부 흰색 카드의 배경과 테두리 변경 */
+    .care-page-content .care-editorial
+    .care-editorial-list > li.care-card-item {
+        background-color:var(--care-card-bg, #FFFFFF) !important;
+        border-color:#DCE2E5;
+    }
+
+    /* 각 화면 상단의 안내 상자 색상 */
+    .care-page-content .care-editorial-header p.care-tip {
+        background-color:var(--care-tip-bg, #F2F6ED);
+    }
+
+
+    /* ==================================================
+       2. 원형 아이콘 및 번호 배지 색상 구분
+       ================================================== */
+
+    /* 첫 번째 아이콘: 연보라색 */
+    .care-page-content .care-card-item:nth-child(1) {
+        --care-icon-bg:#EEE8F7;
+        --care-icon-color:#73549A;
+    }
+
+    /* 두 번째 아이콘: 연살구색 */
+    .care-page-content .care-card-item:nth-child(2) {
+        --care-icon-bg:#FAEADB;
+        --care-icon-color:#A26130;
+    }
+
+    /* 세 번째 아이콘: 연노란색 */
+    .care-page-content .care-card-item:nth-child(3) {
+        --care-icon-bg:#FAF1D8;
+        --care-icon-color:#936B1C;
+    }
+
+    /* 네 번째 아이콘: 연민트색 */
+    .care-page-content .care-card-item:nth-child(4) {
+        --care-icon-bg:#DFEEE2;
+        --care-icon-color:#407451;
+    }
+
+    /* 육아 일기 연필 아이콘: 연살구색 */
+    .care-page-content.care_status .care-card-item {
+        --care-icon-bg:#FAEADB;
+        --care-icon-color:#A26130;
+    }
+
+    /* 소아 진료 휴일 진료 아이콘: 연노란색 */
+    .care-page-content.care_clinics
+    .care-card-item:nth-child(2) {
+        --care-icon-bg:#FAF1D8;
+        --care-icon-color:#936B1C;
+    }
+
+    /* 소아 진료 아이안심톡 아이콘: 연민트색 */
+    .care-page-content.care_clinics
+    .care-card-item:nth-child(3) {
+        --care-icon-bg:#DFEEE2;
+        --care-icon-color:#407451;
+    }
+
+    /* 원형 아이콘과 번호 배지에 개별 색상 적용 */
+    .care-page-content .care-card-item .care-card-icon,
+    .care-page-content .care-card-item .care-card-body::before {
+        background-color:var(--care-icon-bg, #EDF5E6) !important;
+        color:var(--care-icon-color, #315522) !important;
+    }
+
+
+    /* ==================================================
+       3. 발달 체크 중복 번호 배지 제거
+       ================================================== */
+
+    /* 자동 생성되는 01 배지만 숨김
+       1. 월령대, 2. 관찰 영역, 3. 확인은 기존 유지 */
+    .care-page-content .care-development-page
+    .care-card-body::before {
+        display:none;
+    }
+
+
+    /* ==================================================
+       4. 육아 일기 저장한 관찰 메모
+       ================================================== */
+
+    /* 저장된 관찰 메모의 흰색 배경 변경 */
+    .care-page-content.care_status .observation-history li {
+        background-color:#FFF9F3 !important;
+    }
+
+
+    /* ==================================================
+       5. AI 상담 화면 디자인
+       ================================================== */
+
+    /* 현재 상담 대상 아이 안내 상자 */
+    .care-page-content.ai_counsel .care-chat-age {
+        background-color:#E7EBF2;
+        color:#495970;
+    }
+
+    /* AI 상담 원형 아이콘: 연보라색 */
+    .care-page-content.ai_counsel .care-chat-avatar {
+        background-color:#EEE9F6 !important;
+        color:#5C477F !important;
+    }
+
+    /* AI 답변 말풍선: 밝은 블루 그레이 */
+    .care-page-content.ai_counsel
+    .care-chat-ai .care-chat-bubble {
+        background-color:#F9FAFD !important;
+    }
+
+
+    /* ==================================================
+       6. AI 상담 추천 질문 9개 개별 색상
+       ================================================== */
+
+    /* 열: 오렌지 계열 */
+    .care-page-content.ai_counsel
+    .care-topic-button[data-topic="fever"] {
+        --topic-bg:#FCEFE6;
+        --topic-color:#995319;
+    }
+
+    /* 기침: 블루 계열 */
+    .care-page-content.ai_counsel
+    .care-topic-button[data-topic="cough"] {
+        --topic-bg:#EAF1F8;
+        --topic-color:#365C84;
+    }
+
+    /* 칭얼댐: 골드 계열 */
+    .care-page-content.ai_counsel
+    .care-topic-button[data-topic="fussy"] {
+        --topic-bg:#FBF2DD;
+        --topic-color:#805A17;
+    }
+
+    /* 수면: 라벤더 계열 */
+    .care-page-content.ai_counsel
+    .care-topic-button[data-topic="sleep"] {
+        --topic-bg:#F0EAF8;
+        --topic-color:#694D91;
+    }
+
+    /* 이유식: 옐로 계열 */
+    .care-page-content.ai_counsel
+    .care-topic-button[data-topic="weaning"] {
+        --topic-bg:#F5F1DE;
+        --topic-color:#6E651F;
+    }
+
+    /* 구토·설사: 코랄 계열 */
+    .care-page-content.ai_counsel
+    .care-topic-button[data-topic="diarrhea_vomit"] {
+        --topic-bg:#F9EAE5;
+        --topic-color:#994F3D;
+    }
+
+    /* 발달검진: 퍼플 계열 */
+    .care-page-content.ai_counsel
+    .care-topic-button[data-topic="development"] {
+        --topic-bg:#EEE9F6;
+        --topic-color:#5C477F;
+    }
+
+    /* 야간진료: 네이비 계열 */
+    .care-page-content.ai_counsel
+    .care-topic-button[data-topic="clinics"] {
+        --topic-bg:#E8EFF8;
+        --topic-color:#36577D;
+    }
+
+    /* 육아지원: 청록색 계열 */
+    .care-page-content.ai_counsel
+    .care-topic-button[data-topic="support"] {
+        --topic-bg:#E4F1EC;
+        --topic-color:#286950;
+    }
+
+    /* 추천 질문별 배경색 및 글자색 적용 */
+    .care-page-content.ai_counsel .care-topic-button {
+        background-color:var(--topic-bg, #F9FAFD) !important;
+        color:var(--topic-color, #315522) !important;
+        border-color:#D6DEE5;
+    }
+
+    /* 마우스를 올렸을 때도 항목별 색상 유지 */
+    .care-page-content.ai_counsel .care-topic-button:hover {
+        border-color:var(--topic-color, #315522);
+    }
+
+
+    /* 기존 모바일 화면 설정 유지 */
+    @media (max-width:780px) {
+        .hr-community .layout {
+            grid-template-columns:minmax(0,1fr);
+        }
+    }
+
 </style>
 {% endblock %}
 
+
 {% block content %}
-<div class="community-scope care-page-content">
-{% block care_content %}{% endblock %}
+
+<!-- 아기케어 페이지별 색상을 구분하기 위한 클래스 -->
+<div class="community-scope care-page-content {{ request.resolver_match.url_name }}">
+    {% block care_content %}{% endblock %}
 </div>
+
 <a href="{% url 'community:community' %}">🏠 커뮤니티로 돌아가기</a>
-{% endblock %}  
+
+{% endblock %}
