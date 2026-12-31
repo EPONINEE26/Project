@@ -690,7 +690,17 @@ async function sendQuestion(question, selectedTopic) {
             <p style="margin:4px 0;">· 숨을 쉬지 않거나 숨쉬기가 매우 힘들 때</p>
             <p style="margin:4px 0;">· 입술이나 혀가 파랗게 변할 때</p>
             <p style="margin:4px 0;">· 깨워도 반응이 없거나 의식이 흐릴 때</p>
-            <p style="margin:4px 0; padding-left:10px; text-indent:-10px;">· 경련이 5분 이상 지속되거나 의식 회복 없이 <br>반복될 때</p>
+            <!-- - display:block; : 두 문장의 시작 위치를 동일하게 설정 -->
+            <!-- - white-space:nowrap; : '반복될 때'가 두 줄로 나뉘는 현상 방지 --> 
+            <!-- <br>, padding-left, text-indent : 사용하지 않음-->
+            <!-- 다른 응급 안내 문장과 글자 시작 위치 맞춤 -->
+            <p style="margin:4px 0; display:flex; gap:9px;">
+                <span style="flex-shrink:0;">·</span>
+                <span>
+                    <span style="display:block;">경련이 5분 이상 지속되거나 의식 회복 없이</span>
+                    <span style="display:block; white-space:nowrap;">반복될 때</span>
+                </span>
+            </p>
             <p style="margin:4px 0;">· 심한 출혈이 멈추지 않을 때</p>
             <hr style="border:0; border-top:1px solid #D5DED0; margin:14px 0;">
             <p style="margin:0 0 8px;">생후 3개월 미만의 아기가 38℃ 이상이면 <br>즉시 응급실 진료를 받으세요.</p>
