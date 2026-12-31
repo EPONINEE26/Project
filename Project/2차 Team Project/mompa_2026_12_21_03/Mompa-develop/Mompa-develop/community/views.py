@@ -37,21 +37,10 @@ load_dotenv(dotenv_path=env_path, override=True)
 # .env 파일에 저장된 API 키 불러오기
 api_key = (os.getenv('OPEN_AI_KEY') or '').strip()
 
-# .env 파일 경로 확인
-print('환경설정 파일 위치:', env_path)
-
-# .env 파일 존재 여부 확인
-print('환경설정 파일 존재 여부:', env_path.exists())
-
-# API 키 불러오기 여부 확인
-print('API 키 설정 여부:', bool(api_key))
-
 # API 키가 있는 경우에만 클라이언트 연결
 if api_key:
-    print('API 키 불러오기 성공')
     client = OpenAI(api_key=api_key)
-else:
-    print('API 키 불러오기 실패')  
+else:   
     client = None
 
 # 1. 네이버·다음·구글 표준 카테고리별 금지어 목록
