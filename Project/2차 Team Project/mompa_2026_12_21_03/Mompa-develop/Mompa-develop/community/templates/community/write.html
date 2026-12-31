@@ -3,10 +3,10 @@
 {% block content %}
 
 <!-- 새 CSS는 community-scope 안에서만 적용, 시간대 배경은 JS가 맘빠톡톡일 때만 부여 -->
-<!-- data-time-theme: 서버(views.py)가 정한 시간대 클래스를 담아 두는 곳 (클래스로 직접 붙이지 않음) -->
+<!-- data-time-theme: 서버(views.py)가 정한 시간대 클래스를 담아 두는 곳 -->
 <div id="writeScope" class="community-scope hr-community" data-time-theme="{{ time_theme }}">
 
-<!-- 글쓰기 영역 최상단에서 계절 및 키워드 효과 시작 -->
+<!-- 글쓰기 영역 최상단에서 계절 효과 시작 -->
 <div id="season-effect" data-season="{{ season }}" aria-hidden="true" style="display:none;"></div>
 
 <!-- 신규 작성 화면과 수정 화면의 제목 구분 -->
@@ -26,13 +26,23 @@
 
 <form class="stack" method="post">
 {% csrf_token %}
+
 <!-- 카테고리 선택: 이 값이 '맘빠톡톡'일 때만 효과가 켜짐 -->
 <!-- 선택한 게시판 카테고리 자동 선택 및 기존 작성·수정 정보 유지 -->
 <label>카테고리 <select name="category">{% for item in categories %}<option{% if request.method == 'GET' and not is_edit and request.GET.category %}{% if request.GET.category == item %} selected{% endif %}{% elif submitted_category == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
-<!-- 제목 입력 시 키워드 감지를 위한 ID 추가 -->
+
+<!-- 제목 입력 및 키워드 감지 -->
 <label>제목 <input name="title" id="boardTitle" maxlength="200" value="{{ submitted_title }}" required></label>
-<!-- 본문 입력 영역 내부에서만 계절 및 키워드 낙하 효과 실행 -->
+
+<!-- 제목 키워드별 추천 이모티콘 선택 영역 -->
+<div id="titleEmojiPicker" class="keyword-emoji-picker"></div>
+
+<!-- 본문 입력 및 키워드 감지 -->
 <label>본문 <textarea name="body" id="boardInput" rows="8" maxlength="5000" required>{{ submitted_body }}</textarea></label>
+
+<!-- 본문 키워드별 추천 이모티콘 선택 영역 -->
+<div id="boardEmojiPicker" class="keyword-emoji-picker"></div>
+
 {% if is_edit %}
 <button type="submit">수정 완료</button>
 {% else %}
@@ -47,6 +57,7 @@
     pointer-events: none;
     z-index: 3; overflow: hidden;
 }
+
 /* 레이어 기준점 */
 .community-scope.hr-community { position: relative; overflow: hidden; padding: 32px 36px; border-radius: 16px; box-sizing: border-box; }
 
@@ -55,8 +66,10 @@
 
 /* 맘빠톡톡 낮 시간대 배경색 */
 #writeScope.theme-day {background:linear-gradient(180deg, #E8F4FD 0%, #F0F6FC 100%);}
+
 /* 맘빠톡톡 저녁 시간대 배경색 */
 #writeScope.theme-sunset {background:linear-gradient(180deg, #FFECD2 0%, #FCB69F 35%, #FFF0E6 100%);}
+
 /* 맘빠톡톡 밤 시간대 배경색 */
 #writeScope.theme-night {background:linear-gradient(180deg, #DFE7F5 0%, #EEF1F7 60%, #EEF1F7 100%);}
 
@@ -65,15 +78,18 @@
     background: rgba(108, 92, 231, 0.06);
     border: 1px solid rgba(108, 92, 231, 0.2);
     border-radius: 10px; padding: 10px 15px; margin: 12px 0 18px;
+
     /* 추천 글감 문구와 버튼 사이 간격 및 화면 너비에 따른 줄바꿈 */
     display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
     font-size: 14px; color: #333;
 }
+
 .write-topic-btn {
     background: #6c5ce7; color: #fff; border: none;
+
     /* 다른 글감 버튼 크기 유지 및 줄바꿈 방지 */
     border-radius:8px; padding:8px 12px; font-size:12px; cursor:pointer; flex-shrink:0; white-space:nowrap; margin-left:auto;
-    }
+}
 
 /* 글쓰기 최상단에서 360도 회전하며 떨어지는 이모티콘 효과 */
 @keyframes fallSlowly {
@@ -138,14 +154,49 @@
 .community-scope.hr-community form.stack select:focus,
 .community-scope.hr-community form.stack textarea:focus {
     outline: none;
-    border-color: #2F4F1F;               
+    border-color: #2F4F1F;
     box-shadow: 0 0 0 3px rgba(47, 79, 31, 0.12);
 }
 
 /* 오류 문구: 폼과 간격 + 눈에 띄는 색 */
 .community-scope.hr-community p[role="alert"] {margin: 0 0 16px; color: #c0392b;}
 
+/* 키워드별 추천 이모티콘 선택 영역 */
+#writeScope .keyword-emoji-picker {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #FFFFFF;
+    border: 1px solid #DFE5D9;
+    border-radius: 10px;
+}
 
+/* 추천 이모티콘 안내 문구 */
+#writeScope .keyword-emoji-picker span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333333;
+}
+
+/* 개별 추천 이모티콘 버튼 */
+#writeScope .keyword-emoji-picker button {
+    background: #FFFFFF;
+    border: 1px solid #DFE5D9;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+/* 이모티콘 버튼 마우스 hover 효과 */
+#writeScope .keyword-emoji-picker button:hover {
+    background: #EDF5EE;
+    border-color: #2F4F1F;
+}
+
+/* 기존 카테고리별 배경색 유지 */
 #writeScope.cat-worry {background:linear-gradient(180deg, #EEE8F7 0%, #F4EFFA 100%);}
 #writeScope.cat-talk {background:linear-gradient(180deg, #DFEEE2 0%, #EDF5EE 100%);}
 #writeScope.cat-review {background:linear-gradient(180deg, #FAEADB 0%, #FDF2E8 100%);}
@@ -162,14 +213,15 @@ function changeTopic() {
     "아이와 함께 가서 가장 좋았던 장소는 어디인가요?",
     "비 오는 날이나 눈 오는 날 가장 먼저 생각나는 음식은?"
     ];
-  document.getElementById('randomTopic').innerText = topics[Math.floor(Math.random() * topics.length)];
+
+    document.getElementById('randomTopic').innerText = topics[Math.floor(Math.random() * topics.length)];
 }
 
 /* 기본 요소 가져오기 */
 var seasonBox = document.getElementById('season-effect');
 var boardInput = document.getElementById('boardInput');
 
-// 제목 입력창 요소 지정
+/* 제목 입력창 요소 지정 */
 var titleInput = document.getElementById('boardTitle');
 
 /* 서버에서 전달받은 계절 정보 조회 */
@@ -191,11 +243,15 @@ if (!seasonIcons[season]) {
     }
 }
 
-var isEffectActive = false;          // 이모지 무한 증식 방지
-var triggeredKeywords = new Set();   // 같은 키워드 중복 발동 방지
+/* 계절 이모지 무한 증식 방지 */
+var isEffectActive = false;
+
+/* 제목 및 본문 추천 이모티콘 선택 영역 연결 */
+var titleEmojiPicker = document.getElementById('titleEmojiPicker');
+var boardEmojiPicker = document.getElementById('boardEmojiPicker');
 
 /* 맘빠톡톡 카테고리일 때만 효과를 켜는 설정 */
-var TARGET_CATEGORY = '맘빠톡톡';    // 카테고리 이름이 다르면 여기만 수정
+var TARGET_CATEGORY = '맘빠톡톡';
 var categorySelect = document.querySelector('select[name="category"]');
 var topicBanner = document.getElementById('topicBanner');
 var scope = document.querySelector('.community-scope.hr-community');
@@ -211,7 +267,7 @@ var CATEGORY_CLASS = {
     '동네소통': 'cat-local'
 };
 
-/* 중복 함수를 제거한 카테고리별 효과 제어 */
+/* 카테고리별 배경색 및 효과 제어 */
 function applyCategoryEffect() {
     var on = isTalkCategory();
     var current = categorySelect ? categorySelect.value.trim() : '';
@@ -231,6 +287,7 @@ function applyCategoryEffect() {
             scope.classList.add(themeName || 'cat-talk');
 
         } else if (CATEGORY_CLASS[current]) {
+
             /* 나머지 게시판 카테고리별 배경색 적용 */
             scope.classList.add(CATEGORY_CLASS[current]);
         }
@@ -244,9 +301,18 @@ function applyCategoryEffect() {
 
     /* 다른 카테고리로 변경 시 맘빠톡톡 효과 초기화 */
     if (!on && seasonBox) {
+
+        /* 기존 계절 효과 초기화 유지 */
         seasonBox.innerHTML = '';
         isEffectActive = false;
-        triggeredKeywords.clear();
+
+        /* 제목 추천 이모티콘 초기화 및 숨김 */
+        titleEmojiPicker.innerHTML = '';
+        titleEmojiPicker.style.display = 'none';
+
+        /* 본문 추천 이모티콘 초기화 및 숨김 */
+        boardEmojiPicker.innerHTML = '';
+        boardEmojiPicker.style.display = 'none';
     }
 }
 
@@ -256,14 +322,17 @@ if (categorySelect) {
     categorySelect.addEventListener('change', applyCategoryEffect);
     applyCategoryEffect();
 }
-/* 이모지를 만들어 떨어뜨리는 함수 */
+
+/* 기존 사계절 이모지를 만들어 떨어뜨리는 함수 */
 /* 본문 상단에서 작은 이모티콘이 내려오는 효과 */
 function spawnParticles(count, customIcon) {
     var icon = customIcon || seasonIcons[season];
+
     if (!icon || !seasonBox) return;
 
     for (var i = 0; i < count; i++) {
         var drop = document.createElement('div');
+
         drop.innerText = icon;
         drop.style.position = 'absolute';
 
@@ -273,7 +342,7 @@ function spawnParticles(count, customIcon) {
         /* 본문 전체 너비에서 무작위 위치 지정 */
         drop.style.left = (Math.random() * 75 + 5) + '%';
 
-        /* 키워드 16px, 계절 14px로 크기 축소 */
+        /* 기존 이모티콘 크기 유지 */
         drop.style.fontSize = (customIcon ? 16 : 14) + 'px';
 
         /* 이모티콘 조합 줄바꿈 방지 */
@@ -290,50 +359,107 @@ function spawnParticles(count, customIcon) {
 }
 
 if (boardInput && seasonBox) {
-  /* 입력창 클릭 시 계절 효과 시작 (맘빠톡톡일 때만) */
-boardInput.addEventListener('focus', function() {
 
-    if (!isTalkCategory()) return;
-    if (!isEffectActive) { isEffectActive = true; spawnParticles(16); }
-});
+    /* 입력창 클릭 시 계절 효과 시작 (맘빠톡톡일 때만) */
+    boardInput.addEventListener('focus', function() {
 
-  /* 키워드 이스터에그 (맘빠톡톡일 때만) */
-/* [수정] 제목 및 본문 키워드 감지 함수 */
-function keywordEffect(e) {
+        if (!isTalkCategory()) return;
 
-    if (!isTalkCategory()) return;
-    var text = e.target.value;
-
-    /* 키워드별 선택 가능한 추천 이모티콘 10개 지정 */
-    var keywords = [
-        // 축하 및 기념
-        {word:'축하', icons:['🎉','🥳','🎊','👏','🎈','💐','🎁','🥂','✨','😍']},
-
-        // 생일 및 생일 파티
-        {word:'생일', icons:['🎂','🕯️','🎁','🎈','🎉','🧁','🍰','🥳','💐','🎊']},
-
-        // 사랑 및 애정 표현
-        {word:'사랑', icons:['❤️','🥰','😍','💕','💖','💗','💝','💘','😘','🫶']},
-
-        // 행복 및 즐거운 감정
-        {word:'행복', icons:['😊','😄','😆','🥰','🌈','☀️','✨','🍀','🌷','💛']},
-
-        // 합격 및 목표 달성
-        {word:'합격', icons:['🌸','🏆','🎉','🎊','👏','🥇','💯','🎓','🌟','🙌']},
-
-        // 크리스마스 및 연말 분위기
-        {word:'크리스마스', icons:['🎄','🎅','🤶','🎁','⛄','❄️','🔔','🦌','🛷','⭐']}
-    ];
-
-    /* 키워드 확인 및 중복 효과 실행 방지 */
-    keywords.forEach(function(item) {
-
-        if (text.includes(item.word) && !triggeredKeywords.has(item.word)) {
-            triggeredKeywords.add(item.word);
-            spawnParticles(12, item.icon); 
+        if (!isEffectActive) {
+            isEffectActive = true;
+            spawnParticles(16);
         }
     });
-}
+
+    /* 맘빠톡톡 키워드별 추천 이모티콘 선택 기능 */
+    function keywordEffect(e) {
+
+        /* 제목 추천 이모티콘 초기화 */
+        titleEmojiPicker.innerHTML = '';
+        titleEmojiPicker.style.display = 'none';
+
+        /* 본문 추천 이모티콘 초기화 */
+        boardEmojiPicker.innerHTML = '';
+        boardEmojiPicker.style.display = 'none';
+
+        /* 맘빠톡톡 카테고리에서만 실행 */
+        if (!isTalkCategory()) return;
+
+        /* 현재 입력 중인 제목 또는 본문 확인 */
+        var target = e.target;
+        var text = target.value;
+
+        /* 현재 입력창에 해당하는 추천 이모티콘 영역 지정 */
+        var emojiPicker = target === titleInput
+            ? titleEmojiPicker : boardEmojiPicker;
+
+        /* 키워드별 선택 가능한 추천 이모티콘 10개 지정 */
+        var keywords = [
+
+            // 축하 및 기념
+            {word:'축하', icons:['🎉','🥳','🎊','👏','🎈','💐','🎁','🥂','✨','😍']},
+
+            // 생일 및 생일 파티
+            {word:'생일', icons:['🎂','🕯️','🎁','🎈','🎉','🧁','🍰','🥳','💐','🎊']},
+
+            // 사랑 및 애정 표현
+            {word:'사랑', icons:['❤️','🥰','😍','💕','💖','💗','💝','💘','😘','🫶']},
+
+            // 행복 및 즐거운 감정
+            {word:'행복', icons:['😊','😄','😆','🥰','🌈','☀️','✨','🍀','🌷','💛']},
+
+            // 합격 및 목표 달성
+            {word:'합격', icons:['🌸','🏆','🎉','🎊','👏','🥇','💯','🎓','🌟','🙌']},
+
+            // 크리스마스 및 연말 분위기
+            {word:'크리스마스', icons:['🎄','🎅','🤶','🎁','⛄','❄️','🔔','🦌','🛷','⭐']}
+        ];
+
+        /* 입력 내용에 해당하는 키워드 확인 */
+        keywords.forEach(function(item) {
+
+            if (text.includes(item.word)) {
+
+                /* 추천 이모티콘 선택 영역 표시 */
+                if (emojiPicker.style.display === 'none') {
+                    emojiPicker.innerHTML = '<span>추천 이모티콘</span>';
+                    emojiPicker.style.display = 'flex';
+                }
+
+                /* 키워드에 해당하는 이모티콘 버튼 생성 */
+                item.icons.forEach(function(icon) {
+
+                    var button = document.createElement('button');
+
+                    /* 버튼 클릭 시 게시글 등록 방지 */
+                    button.type = 'button';
+
+                    /* 버튼에 이모티콘 표시 */
+                    button.innerText = icon;
+
+                    /* 이모티콘 선택 시 현재 입력창에 추가 */
+                    button.addEventListener('click', function() {
+
+                        /* 기존 최대 입력 글자 수 제한 유지 */
+                        if (target.value.length + icon.length > target.maxLength) {
+                            alert('입력 가능한 글자 수를 초과했습니다.');
+                            return;
+                        }
+
+                        /* 기존 글자 뒤에 선택한 이모티콘 추가 */
+                        target.value += icon;
+
+                        /* 이모티콘 선택 후 입력창으로 돌아가기 */
+                        target.focus();
+                    });
+
+                    /* 추천 이모티콘 선택 영역에 버튼 배치 */
+                    emojiPicker.appendChild(button);
+                });
+            }
+        });
+    }
+
 } // 입력창 및 효과 레이어 확인 if문 종료
 
 /* 제목 입력 시 키워드 효과 실행 */
