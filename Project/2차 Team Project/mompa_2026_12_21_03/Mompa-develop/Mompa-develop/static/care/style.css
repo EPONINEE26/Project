@@ -562,8 +562,8 @@ care-question-form {
 }
 
 /* ==================================================
-   AI 상담 전용 채팅 디자인
-   기존 아기케어 및 119 안내 디자인 유지
+    AI 상담 전용 채팅 디자인
+    기존 아기케어 및 119 안내 디자인 유지
    ================================================== */
 
 
@@ -573,381 +573,442 @@ care-question-form {
     color: #222222;
 }
 
-
-/* AI 상담 제목과 상담 종료 버튼의 가로 배치 */
-.care-chat .care-chat-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-
-/* AI 상담 제목 아래 설명 문구 */
-.care-chat .care-chat-header p {
-    font-size: 14px;
-    color: #60665E;
-}
-
-
-/* 현재 상담 대상 아이의 월령 정보 표시 */
-.care-chat .care-chat-age {
-    margin: 12px 0;
-    padding: 10px 14px;
-    background: #F0F4EB;
-    border-radius: 8px;
-    font-size: 14px;
-    color: #315522;
-    font-weight: 600;
-}
-
-
-/* ==================================================
-   채팅 대화 영역
-   ================================================== */
-
-/* 상담 대화가 길어질 경우 내부 스크롤 적용 */
-.care-chat .care-chat-log {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    max-height: 520px;
-    min-height: 180px;
-    overflow-y: auto;
-    padding: 16px 4px;
-    scrollbar-width: thin;
-}
-
-
-/* 사용자 질문 및 AI 답변 공통 배치 */
-.care-chat .care-chat-message {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    width: 100%;
-}
-
-
-/* AI 답변의 왼쪽 정렬 */
-.care-chat .care-chat-ai {
-    justify-content: flex-start;
-}
-
-
-/* 사용자 질문의 오른쪽 정렬 */
-.care-chat .care-chat-user {
-    justify-content: flex-end;
-}
-
-
-/* AI 상담 아이콘의 원형 배경 */
-.care-chat .care-chat-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: #E7EEDF;
-    color: #315522;
-}
-
-
-/* AI 상담 SVG 아이콘 크기 지정 */
-.care-chat .care-chat-avatar svg {
-    width: 23px;
-    height: 23px;
-}
-
-
-/* 전체 채팅 말풍선 공통 디자인 */
-.care-chat .care-chat-bubble {
-    max-width: 88%;
-    padding: 14px 16px;
-    border-radius: 14px;
-    font-size: 15px;
-    line-height: 1.7;
-    overflow-wrap: anywhere;
-    box-sizing: border-box;
-}
-
-
-/* AI 상담 답변의 연한 녹색 말풍선 */
-.care-chat .care-chat-ai .care-chat-bubble {
-    background: #EDF2E7;
-    color: #222222;
-    border-top-left-radius: 4px;
-}
-
-
-/* 사용자 질문의 진한 녹색 말풍선 */
-.care-chat .care-chat-user .care-chat-bubble {
-    background: #315522;
-    color: #FFFFFF;
-    border-top-right-radius: 4px;
-}
-
-
-/* 말풍선 내부 문단 간격 및 원본 줄바꿈 유지 */
-.care-chat .care-chat-bubble p {
-    margin: 0 0 10px;
-    white-space: pre-wrap;
-}
-
-
-/* 마지막 문단의 불필요한 하단 여백 제거 */
-.care-chat .care-chat-bubble p:last-child {
-    margin-bottom: 0;
-}
-
-
-/* ==================================================
-   추천 질문 9개 버튼 디자인
-   ================================================== */
-
-/* 추천 질문 버튼의 가로 배치 및 자동 줄바꿈 */
-.care-chat .care-chat-topics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 8px 0 20px;
-}
-
-
-/* 추천 질문 버튼의 크기와 둥근 테두리 설정 */
-.care-chat .care-topic-button {
-    padding: 8px 14px;
-    background: #FFFFFF;
-    border: 1px solid #CAD5C0;
-    border-radius: 20px;
-    color: #315522;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-
-/* 추천 질문 버튼에 마우스를 올린 경우 색상 강조 */
-.care-chat .care-topic-button:hover {
-    background: #E7EEDF;
-    border-color: #315522;
-}
-
-
-/* ==================================================
-   안내 자료 확인 및 AI 상담 로딩 영역
-   ================================================== */
-
-/* 로딩 원과 안내 문구의 가로 배치 */
-.care-chat .care-chat-loading {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 12px 0;
-    padding: 12px;
-    border-radius: 8px;
-    background: #F0F4EB;
-    color: #315522;
-    font-size: 14px;
-}
-
-
-/* 상담 요청이 없는 경우 로딩 영역 숨김 */
-.care-chat .care-chat-loading[hidden] {
-    display: none;
-}
-
-
-/* 회전하는 로딩 원의 크기와 색상 지정 */
-.care-chat .care-chat-spinner {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    border: 2px solid #D5DED0;
-    border-top-color: #315522;
-    border-radius: 50%;
-    animation: care-chat-spin 0.8s linear infinite;
-}
-
-
-/* 로딩 원의 360도 반복 회전 효과 */
-@keyframes care-chat-spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-
-/* ==================================================
-   사용자 질문 입력창 및 전송 버튼
-   ================================================== */
-
-/* 채팅 영역과 질문 입력창 사이의 상단 여백 */
-.care-chat .care-chat-form {
-    margin-top: 14px;
-}
-
-
-/* 질문 입력창과 전송 버튼의 가로 배치 */
-.care-chat .care-chat-input-row {
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
-}
-
-
-/* 사용자 질문 입력창의 크기와 글자 설정 */
-.care-chat .care-chat-input-row textarea {
-    flex: 1;
-    min-width: 0;
-    min-height: 60px;
-    padding: 12px;
-    border: 1px solid #D5DED0;
-    border-radius: 10px;
-    background: #FFFFFF;
-    font-family: inherit;
-    font-size: 15px;
-    line-height: 1.5;
-    resize: vertical;
-    box-sizing: border-box;
-}
-
-
-/* 입력창 선택 시 테두리 색상 강조 */
-.care-chat .care-chat-input-row textarea:focus {
-    border-color: #315522;
-    outline: 1px solid #315522;
-}
-
-
-/* 질문 전송 버튼의 크기와 배경색 지정 */
-.care-chat #care-send-button {
-    flex-shrink: 0;
-    min-width: 64px;
-    background: #315522;
-    color: #FFFFFF;
-    cursor: pointer;
-}
-
-
-/* AI 답변 생성 중 버튼 비활성화 표시 */
-.care-chat button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
-
-
-/* ==================================================
-   참고 출처 및 JSON 자료 링크
-   ================================================== */
-
-/* AI 답변과 참고 출처를 구분하는 상단 구분선 */
-.care-chat .care-chat-source {
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid #D5DED0;
-    font-size: 12px;
-    color: #60665E;
-}
-
-
-/* JSON 자료의 공식 링크 표시 디자인 */
-.care-chat .care-chat-link {
-    display: inline-block;
-    margin-top: 4px;
-    color: #315522;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: underline;
-}
-
-
-/* 개인정보 입력 방지 안내 문구 */
-.care-chat .care-chat-privacy {
-    margin-top: 8px;
-    font-size: 12px;
-    color: #60665E;
-}
-
-
-/* AI 상담 이용 범위 안내 문구 */
-.care-chat .care-chat-notice {
-    margin: 16px 0;
-    color: #60665E;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-
-/* ==================================================
-   모바일 화면의 AI 상담 디자인
-   ================================================== */
-
-@media (max-width: 600px) {
-
-    /* 모바일 화면의 채팅 말풍선 크기 조정 */
-    .care-chat .care-chat-bubble {
-        max-width: 90%;
-        font-size: 14px;
-        padding: 12px;
+    /* AI 상담 제목과 상담 종료 버튼의 가로 배치 */
+    .care-chat .care-chat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
     }
 
-    /* 모바일 화면의 채팅 최대 높이 조정 */
-    .care-chat .care-chat-log {
-        max-height: 420px;
+
+    /* ==================================================
+    [추가] AI 상담 상단 119 안내 버튼 및 팝업 안내창
+    ================================================== */
+
+    /* [추가] 상담 종료 버튼과 119 안내 버튼 가로 배치 */
+    .care-chat .care-chat-header-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
     }
 
-    /* 모바일 화면의 추천 질문 버튼 크기 조정 */
-    .care-chat .care-topic-button {
-        padding: 7px 12px;
+    /* [추가] 상담 종료 버튼 오른쪽 119 안내 버튼 디자인 */
+    .care-chat .header-119-btn {
+        padding: 9px 14px;
+        border: 1px solid #D9827B;
+        border-radius: 8px;
+        background: #FDECEC;
+        color: #A33C32;
         font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
     }
 
-}
+    /* [추가] 119 안내 버튼 마우스 오버 효과 */
+    .care-chat .header-119-btn:hover {
+        background: #A33C32;
+        color: #FFFFFF;
+    }
 
-/* ==================================================
-   AI 상담 페이지의 불필요한 좌우 여백 개선
-   오른쪽 아이 프로필 및 육아 요약 배너 유지
-   ================================================== */
+    /* [추가] 기존 119 안내 내용을 화면 중앙에 표시 */
+    .emergency-119-modal {
+        width: min(480px, calc(100% - 32px));
+        max-height: calc(100% - 32px);
+        margin: auto;
+        padding: 12px;
+        border: 1px solid #D7DFD2;
+        border-radius: 16px;
+        background: #F0F4EB;
+        color: #151715;
+        overflow-y: auto;
+    }
+
+    /* [추가] 119 안내창이 열렸을 때 화면 배경 어둡게 표시 */
+    .emergency-119-modal::backdrop {
+        background: rgba(0, 0, 0, 0.45);
+    }
+
+    /* [추가] 119 안내창 오른쪽 상단 닫기 버튼 */
+    .emergency-119-modal .modal-close-btn {
+        display: block;
+        margin: 0 0 8px auto;
+        padding: 4px 8px;
+        border: 0;
+        background: transparent;
+        color: #555555;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    /* AI 상담 제목 아래 설명 문구 */
+    .care-chat .care-chat-header p {
+        font-size: 14px;
+        color: #60665E;
+    }
 
 
-/* AI 상담 전용 영역의 가로 공간 전체 사용 */
-.care-chat {
-    width: 100%;
-    min-width: 0;
-}
+    /* 현재 상담 대상 아이의 월령 정보 표시 */
+    .care-chat .care-chat-age {
+        margin: 12px 0;
+        padding: 10px 14px;
+        background: #F0F4EB;
+        border-radius: 8px;
+        font-size: 14px;
+        color: #315522;
+        font-weight: 600;
+    }
 
 
-/* AI 답변 말풍선의 불필요한 너비 제한 제거 */
-/* 아이콘을 제외한 나머지 상담 공간 전체 사용 */
-.care-chat .care-chat-ai .care-chat-bubble {
-    flex: 1;
-    max-width: 100%;
-    min-width: 0;
-}
+        /* ==================================================
+        채팅 대화 영역
+        ================================================== */
+
+        /* 상담 대화가 길어질 경우 내부 스크롤 적용 */
+        .care-chat .care-chat-log {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            max-height: 520px;
+            min-height: 180px;
+            overflow-y: auto;
+            padding: 16px 4px;
+            scrollbar-width: thin;
+        }
 
 
-/* 첫 인사말의 HTML 들여쓰기 및 불필요한 줄바꿈 제거 */
-/* 이후 AI 답변의 실제 줄바꿈은 기존 방식대로 유지 */
-.care-chat #care-first-message .care-chat-bubble p {
-    white-space: normal;
-    text-align: left;
-    margin: 0 0 10px;
-}
+        /* 사용자 질문 및 AI 답변 공통 배치 */
+        .care-chat .care-chat-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            width: 100%;
+        }
 
 
-/* 첫 인사말 마지막 문단의 하단 여백 제거 */
-.care-chat #care-first-message .care-chat-bubble p:last-child {
-    margin-bottom: 0;
-}
+        /* AI 답변의 왼쪽 정렬 */
+        .care-chat .care-chat-ai {
+            justify-content: flex-start;
+        }
 
 
-/* 상담 대화 영역의 불필요한 최소 높이 제거 */
-.care-chat .care-chat-log {
-    min-height: 0;
-    padding: 12px 0;
-    height: 300px;   /* 대화창 높이를 고정해 대화는 창 안에서 스크롤, 119 안내가 계속 밀리지 않음 */
-}
+        /* 사용자 질문의 오른쪽 정렬 */
+        .care-chat .care-chat-user {
+            justify-content: flex-end;
+        }
+
+
+        /* AI 상담 아이콘의 원형 배경 */
+        .care-chat .care-chat-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #E7EEDF;
+            color: #315522;
+        }
+
+
+        /* AI 상담 SVG 아이콘 크기 지정 */
+        .care-chat .care-chat-avatar svg {
+            width: 23px;
+            height: 23px;
+        }
+
+
+        /* 전체 채팅 말풍선 공통 디자인 */
+        .care-chat .care-chat-bubble {
+            max-width: 88%;
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-size: 15px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+            box-sizing: border-box;
+        }
+
+
+        /* AI 상담 답변의 연한 녹색 말풍선 */
+        .care-chat .care-chat-ai .care-chat-bubble {
+            background: #EDF2E7;
+            color: #222222;
+            border-top-left-radius: 4px;
+        }
+
+
+        /* 사용자 질문의 진한 녹색 말풍선 */
+        .care-chat .care-chat-user .care-chat-bubble {
+            background: #315522;
+            color: #FFFFFF;
+            border-top-right-radius: 4px;
+        }
+
+
+        /* 말풍선 내부 문단 간격 및 원본 줄바꿈 유지 */
+        .care-chat .care-chat-bubble p {
+            margin: 0 0 10px;
+            white-space: pre-wrap;
+        }
+
+
+        /* 마지막 문단의 불필요한 하단 여백 제거 */
+        .care-chat .care-chat-bubble p:last-child {
+            margin-bottom: 0;
+        }
+
+
+        /* ==================================================
+        추천 질문 9개 버튼 디자인
+        ================================================== */
+
+        /* 추천 질문 버튼의 가로 배치 및 자동 줄바꿈 */
+        .care-chat .care-chat-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 8px 0 20px;
+        }
+
+
+        /* 추천 질문 버튼의 크기와 둥근 테두리 설정 */
+        .care-chat .care-topic-button {
+            padding: 8px 14px;
+            background: #FFFFFF;
+            border: 1px solid #CAD5C0;
+            border-radius: 20px;
+            color: #315522;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+
+        /* 추천 질문 버튼에 마우스를 올린 경우 색상 강조 */
+        .care-chat .care-topic-button:hover {
+            background: #E7EEDF;
+            border-color: #315522;
+        }
+
+
+        /* ==================================================
+        안내 자료 확인 및 AI 상담 로딩 영역
+        ================================================== */
+
+        /* 로딩 원과 안내 문구의 가로 배치 */
+        .care-chat .care-chat-loading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 12px 0;
+            padding: 12px;
+            border-radius: 8px;
+            background: #F0F4EB;
+            color: #315522;
+            font-size: 14px;
+        }
+
+
+        /* 상담 요청이 없는 경우 로딩 영역 숨김 */
+        .care-chat .care-chat-loading[hidden] {
+            display: none;
+        }
+
+
+        /* 회전하는 로딩 원의 크기와 색상 지정 */
+        .care-chat .care-chat-spinner {
+            display: inline-block;
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #D5DED0;
+            border-top-color: #315522;
+            border-radius: 50%;
+            animation: care-chat-spin 0.8s linear infinite;
+        }
+
+
+        /* 로딩 원의 360도 반복 회전 효과 */
+        @keyframes care-chat-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+
+        /* ==================================================
+        사용자 질문 입력창 및 전송 버튼
+        ================================================== */
+
+        /* 채팅 영역과 질문 입력창 사이의 상단 여백 */
+        .care-chat .care-chat-form {
+            margin-top: 14px;
+        }
+
+
+        /* 질문 입력창과 전송 버튼의 가로 배치 */
+        .care-chat .care-chat-input-row {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+
+        /* 사용자 질문 입력창의 크기와 글자 설정 */
+        .care-chat .care-chat-input-row textarea {
+            flex: 1;
+            min-width: 0;
+            min-height: 60px;
+            padding: 12px;
+            border: 1px solid #D5DED0;
+            border-radius: 10px;
+            background: #FFFFFF;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.5;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+
+        /* 입력창 선택 시 테두리 색상 강조 */
+        .care-chat .care-chat-input-row textarea:focus {
+            border-color: #315522;
+            outline: 1px solid #315522;
+        }
+
+
+        /* 질문 전송 버튼의 크기와 배경색 지정 */
+        .care-chat #care-send-button {
+            flex-shrink: 0;
+            min-width: 64px;
+            background: #315522;
+            color: #FFFFFF;
+            cursor: pointer;
+        }
+
+
+        /* AI 답변 생성 중 버튼 비활성화 표시 */
+        .care-chat button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+
+        /* ==================================================
+        참고 출처 및 JSON 자료 링크
+        ================================================== */
+
+        /* AI 답변과 참고 출처를 구분하는 상단 구분선 */
+        .care-chat .care-chat-source {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #D5DED0;
+            font-size: 12px;
+            color: #60665E;
+        }
+
+
+        /* JSON 자료의 공식 링크 표시 디자인 */
+        .care-chat .care-chat-link {
+            display: inline-block;
+            margin-top: 4px;
+            color: #315522;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+
+        /* 개인정보 입력 방지 안내 문구 */
+        .care-chat .care-chat-privacy {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #60665E;
+        }
+
+
+        /* AI 상담 이용 범위 안내 문구 */
+        .care-chat .care-chat-notice {
+            margin: 16px 0;
+            color: #60665E;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+
+        /* ==================================================
+        모바일 화면의 AI 상담 디자인
+        ================================================== */
+
+        @media (max-width: 600px) {
+
+            /* 모바일 화면의 채팅 말풍선 크기 조정 */
+            .care-chat .care-chat-bubble {
+                max-width: 90%;
+                font-size: 14px;
+                padding: 12px;
+            }
+
+            /* 모바일 화면의 채팅 최대 높이 조정 */
+            .care-chat .care-chat-log {
+                max-height: 420px;
+            }
+
+            /* 모바일 화면의 추천 질문 버튼 크기 조정 */
+            .care-chat .care-topic-button {
+                padding: 7px 12px;
+                font-size: 13px;
+            }
+
+        }
+
+        /* ==================================================
+        AI 상담 페이지의 불필요한 좌우 여백 개선
+        오른쪽 아이 프로필 및 육아 요약 배너 유지
+        ================================================== */
+
+
+        /* AI 상담 전용 영역의 가로 공간 전체 사용 */
+        .care-chat {
+            width: 100%;
+            min-width: 0;
+        }
+
+
+        /* AI 답변 말풍선의 불필요한 너비 제한 제거 */
+        /* 아이콘을 제외한 나머지 상담 공간 전체 사용 */
+        .care-chat .care-chat-ai .care-chat-bubble {
+            flex: 1;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+
+        /* 첫 인사말의 HTML 들여쓰기 및 불필요한 줄바꿈 제거 */
+        /* 이후 AI 답변의 실제 줄바꿈은 기존 방식대로 유지 */
+        .care-chat #care-first-message .care-chat-bubble p {
+            white-space: normal;
+            text-align: left;
+            margin: 0 0 10px;
+        }
+
+
+        /* 첫 인사말 마지막 문단의 하단 여백 제거 */
+        .care-chat #care-first-message .care-chat-bubble p:last-child {
+            margin-bottom: 0;
+        }
+
+
+        /* 상담 대화 영역의 불필요한 최소 높이 제거 */
+        .care-chat .care-chat-log {
+            min-height: 0;
+            padding: 12px 0;
+            height: 300px;   /* 대화창 높이를 고정해 대화는 창 안에서 스크롤, 119 안내가 계속 밀리지 않음 */
+        }
 
