@@ -948,5 +948,6 @@ care-question-form {
 .care-chat .care-chat-log {
     min-height: 0;
     padding: 12px 0;
+    height: 300px;   /* 대화창 높이를 고정해 대화는 창 안에서 스크롤, 119 안내가 계속 밀리지 않음 */
 }
 

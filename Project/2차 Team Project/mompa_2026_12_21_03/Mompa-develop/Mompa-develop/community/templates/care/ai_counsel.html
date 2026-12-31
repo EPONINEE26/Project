@@ -688,10 +688,9 @@
 
     </script>
 
-
-        <!-- 119 응급 안내 상자를 화면 맨 아래에 배치 -->
+        <!-- 119 응급 안내 상자의 디자인 유지 -->
         <div class="care-tip" style="margin-top:24px; background:#F0F4EB; padding:18px; border-radius:8px; display:flex; align-items:flex-start; gap:12px;">
-
+                    
             <!-- 경고 아이콘 -->
             <svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px; height:20px; flex-shrink:0; margin-top:3px;">
                 <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
@@ -706,12 +705,42 @@
                 <p style="margin:4px 0;">· 경련이 5분 이상 지속되거나 의식 회복 없이 반복될 때</p>
                 <p style="margin:4px 0;">· 심한 출혈이 멈추지 않을 때</p>
                 <hr style="border:0; border-top:1px solid #D5DED0; margin:14px 0;">
-                <p style="margin:0 0 8px;">생후 3개월 미만의 아기가 38℃ 이상이면 즉시 응급실 진료를 <br>받으세요.</p>
-                <p style="margin:0 0 12px;">응급 상황인지 판단하기 어렵다면 119에 연락하여 안내받으세요. <br>위급한 상황에서는 상담 답변을 기다리지 마세요.</p>
+                <p style="margin:0 0 8px;">생후 3개월 미만의 아기가 38℃ 이상이면 즉시 응급실 진료를 받으세요.</p>
+                <p style="margin:0 0 12px;">응급 상황인지 판단하기 어렵다면 119에 <br>연락하여 안내받으세요. <br>위급한 상황에서는 상담 답변을 기다리지 마세요.</p>
 
                 <!-- 클릭 기능이 없는 119 안내 박스 -->
                 <span class="button" style="display:inline-block; cursor:default;">긴급전화 119</span>
             </div>
         </div><!-- 119 안내 상자 끝 -->
+        <!-- 119 안내 상자를 '오늘의 육아 요약' 카드 바로 아래로 이동 -->
+        <script>
+            // 화면을 모두 불러온 뒤 실행
+            window.addEventListener('load', function() {
+
+                // 119 안내 상자 찾기
+                const emergencyBox = document.querySelector('.care-support-page > .care-tip');
+
+                // 제목이 들어갈 수 있는 태그를 하나씩 확인
+                document.querySelectorAll('h2, h3, h4, strong, p, span, div').forEach(function(title) {
+
+                    // 글자가 '오늘의 육아 요약'인 제목만 사용
+                    if (title.textContent.trim() === '오늘의 육아 요약') {
+
+                        // 제목의 바깥 영역부터 확인
+                        let card = title.parentElement;
+
+                        // 요약 카드의 마지막 문구까지 포함하는 영역을 찾기
+                        while (card && !card.textContent.includes('생활기록 연동을 준비하고 있어요')) {
+                            card = card.parentElement;
+                        }
+
+                        // 찾은 카드 바로 아래에 119 안내 상자 넣기
+                        if (card && emergencyBox) {
+                            card.insertAdjacentElement('afterend', emergencyBox);
+                        }
+                    }
+                });
+            });
+        </script>
 </section>
 {% endblock %}

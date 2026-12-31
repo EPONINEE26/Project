@@ -75,45 +75,47 @@
     }
 
     /* ==================================================
-    1. 아기케어 화면별 전문적인 배경색
-    기존 색상 계열을 유지하되 아주 연한 파스텔로 변경
-    순수 흰색(#FFFFFF)으로 변경하지 않음
+    1. 아기케어 화면별 전문적인 배경색 
+        5개 화면의 색상 농도와 밝기를 비슷하게 조정
+        화면별 파스텔 색상 계열 유지
     ================================================== */
 
-    /* 발달 체크: 아주 연한 라벤더 */
-    .care-page-content.care_development {
-        --care-page-bg:#FAF8FC; /* 바깥 배경 */
-        --care-card-bg:#FDFCFE; /* 내부 카드 */
-        --care-tip-bg:#F6F2FA;  /* 안내 상자 */
+    /* 발달 체크: 연한 라벤더 */
+    .care-page-content.care_development,
+    .care-page-content:has(.care-development-page) {
+        --care-page-bg:#FAF8FC;
+        --care-card-bg:#FCFAFE;
+        --care-tip-bg:#F4EFF9;
     }
 
-    /* 육아 일기: 아주 연한 베이지 */
+    /* 육아 일기: 연한 베이지 */
     .care-page-content.care_status {
-        --care-page-bg:#FDF9F5; /* 바깥 배경 */
-        --care-card-bg:#FFFCF9; /* 내부 카드 */
-        --care-tip-bg:#FCF6EF;  /* 안내 상자 */
+        --care-page-bg:#FDF9F5;
+        --care-card-bg:#FFFCF9;
+        --care-tip-bg:#FAF4ED;
     }
 
-    /* 상담 기관: 아주 연한 블루 */
+    /* 상담 기관: 연한 블루 */
     .care-page-content.care_support {
-        --care-page-bg:#F7FAFC; /* 바깥 배경 */
-        --care-card-bg:#FAFCFE; /* 내부 카드 */
-        --care-tip-bg:#F3F8FB;  /* 안내 상자 */
+        --care-page-bg:#F6FAFD;
+        --care-card-bg:#FAFCFE;
+        --care-tip-bg:#EFF5FA;
     }
 
-    /* 소아 진료: 아주 연한 민트 */
+    /* 소아 진료: 연한 민트 */
     .care-page-content.care_clinics {
-        --care-page-bg:#F7FBF9; /* 바깥 배경 */
-        --care-card-bg:#FBFDFC; /* 내부 카드 */
-        --care-tip-bg:#F3F9F6;  /* 안내 상자 */
+        --care-page-bg:#F6FBF8;
+        --care-card-bg:#FAFDFB;
+        --care-tip-bg:#EFF7F2;
     }
 
-    /* AI 상담: 아주 연한 블루 그레이 */
+    /* AI 상담: 연한 블루 그레이 */
     .care-page-content.ai_counsel {
-        --care-page-bg:#F8F9FC; /* 바깥 배경 */
-        --care-card-bg:#FCFCFE; /* 내부 카드 */
-        --care-tip-bg:#F4F6FA;  /* 안내 상자 */
+        --care-page-bg:#F7F9FC;
+        --care-card-bg:#FBFCFE;
+        --care-tip-bg:#F2F5FA;
     }
+
     /* 큰 흰색 바깥 상자에 화면별 배경색 적용 */
     .care-page-content {
         background-color:var(--care-page-bg, #FFFFFF) !important;
@@ -141,7 +143,7 @@
 
 
     /* ==================================================
-       2. 원형 아이콘 및 번호 배지 색상 구분
+        2. 원형 아이콘 및 번호 배지 색상 구분
        ================================================== */
 
     /* 첫 번째 아이콘: 연보라색 */
